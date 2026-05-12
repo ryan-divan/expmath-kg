@@ -1,35 +1,31 @@
 # latex-tree-dump
 
-A small Rust tool that parses a LaTeX file with `tree-sitter-latex`
-and prints its tree. This tool is different than others in that it
-does not perform any interpretation on the LaTeX and instead just
-focuses on parsing it and presenting that parsed document in a
-structured form. The tool has two output forms:
-
-- **Semantic** (default) — LaTeX environments are collapsed to a
-  single node with `name` and optional `title`, commands shown as a
-  clean `command name="..."` with `arg`/`opt` children, sections
-  labeled with their level, citations and labels surfaced as their own
-  nodes. Internal destructuring of the text (e.g., parenthesis,
-  commas, and so on) are ignored.
-- **Raw** — This provides the full, raw tree-sitter tree with field
-  labels and ranges. This is less useful for knowledge graph creation
-  but can be useful if you want to access what comes out of the
-  tree-sitter parser. For example, it could be useful for debugging
-  the tool itself (if something unusual comes out in semantic form),
-  or you may have some use for this parser-level detail.
-
-Unknown commands and environments pass through. The tool never
-generates an error for a construct it doesn't recognize; it just
-renders it as `raw:<original_kind>` so nothing is silently dropped.
-
 This project includes three tools:
 
 - `latex-tree-dump`: Take a single .tex file and emit a JSON representation of it.
 - `latex-dump-merge`: Merge multiple JSON representations of separate documents into a single JSON.  This is intended to be used on files from the same LaTeX document - otherwise ref/label linkages will be bad.
 - `latex-kg`: Post-process a single or merged JSON into a KG JSON file.  This is intended to be consumed by tools that ingest LaTeX document information into some larger KG.
 
-## Grammar setup
+This is based on the `tree-sitter-latex` parser.
+This tool is different than others in that it
+does not perform any interpretation on the LaTeX and instead just
+focuses on parsing it and presenting that parsed document in a
+structured form. This should make it relatively robust without requiring
+much special setup for each document.
+
+## Build
+
+```
+cargo build --release
+```
+
+A C compiler is the only system dependency.  Ignore the warnings emitted by
+the C compiler - those are from the C code we pulled in from the third party
+source and are out of our control.
+
+The executables will be in the `target/release/` directory.
+
+### Grammar setup
 
 The `tree-sitter-latex` crate is broken and appears to be unmaintained.
 We instead use the parser that is built from the LaTeX tree-sitter
@@ -64,16 +60,6 @@ tree_sitter/alloc.h
 
 These can be copied into `grammar/src` in this project to allow it to build.
 
-## Build
-
-```
-cargo build --release
-```
-
-A C compiler is the only system dependency.  Ignore the warnings emitted by
-the C compiler - those are from the C code we pulled in from the third party
-source and are out of our control.
-
 ## Usage
 
 ### latex-tree-dump
@@ -91,6 +77,25 @@ Options:
       --ranges        Include ranges in semantic mode
   -h, --help          Print help
 ```
+
+The tool has two output forms:
+
+- **Semantic** (default) — LaTeX environments are collapsed to a
+  single node with `name` and optional `title`, commands shown as a
+  clean `command name="..."` with `arg`/`opt` children, sections
+  labeled with their level, citations and labels surfaced as their own
+  nodes. Internal destructuring of the text (e.g., parenthesis,
+  commas, and so on) are ignored.
+- **Raw** — This provides the full, raw tree-sitter tree with field
+  labels and ranges. This is less useful for knowledge graph creation
+  but can be useful if you want to access what comes out of the
+  tree-sitter parser. For example, it could be useful for debugging
+  the tool itself (if something unusual comes out in semantic form),
+  or you may have some use for this parser-level detail.
+
+Unknown commands and environments pass through. The tool never
+generates an error for a construct it doesn't recognize; it just
+renders it as `raw:<original_kind>` so nothing is silently dropped.
 
 ### latex-dump-merge
 
