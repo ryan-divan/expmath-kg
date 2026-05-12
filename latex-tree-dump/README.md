@@ -1,6 +1,6 @@
 # latex-tree-dump
 
-A small Rust tool that parses a LaTeX file with [tree-sitter-latex]
+A small Rust tool that parses a LaTeX file with `tree-sitter-latex`
 and prints its tree. This tool is different than others in that it
 does not perform any interpretation on the LaTeX and instead just
 focuses on parsing it and presenting that parsed document in a
@@ -22,6 +22,12 @@ structured form. The tool has two output forms:
 Unknown commands and environments pass through. The tool never
 generates an error for a construct it doesn't recognize; it just
 renders it as `raw:<original_kind>` so nothing is silently dropped.
+
+This project includes three tools:
+
+- `latex-tree-dump`: Take a single .tex file and emit a JSON representation of it.
+- `latex-dump-merge`: Merge multiple JSON representations of separate documents into a single JSON.  This is intended to be used on files from the same LaTeX document - otherwise ref/label linkages will be bad.
+- `latex-kg`: Post-process a single or merged JSON into a KG JSON file.  This is intended to be consumed by tools that ingest LaTeX document information into some larger KG.
 
 ## Grammar setup
 
@@ -49,13 +55,11 @@ generate a v14 ABI parser. This will produce the needed files under
 the src directory:
 
 ```
-.
-./scanner.c
-./tree_sitter
-./tree_sitter/parser.h
-./tree_sitter/array.h
-./tree_sitter/alloc.h
-./parser.c
+parser.c
+scanner.c
+tree_sitter/parser.h
+tree_sitter/array.h
+tree_sitter/alloc.h
 ```
 
 These can be copied into `grammar/src` in this project to allow it to build.
@@ -72,6 +76,8 @@ source and are out of our control.
 
 ## Usage
 
+### latex-tree-dump
+
 ```
 tree-sitter tool to map a LaTeX file to a structured form
 
@@ -86,7 +92,53 @@ Options:
   -h, --help          Print help
 ```
 
-If `FILE` is `-` or omitted, the tool reads LaTeX from stdin.
+### latex-dump-merge
+
+```
+Merge latex-tree-dump semantic-json outputs into one document
+
+Usage: latex-dump-merge [OPTIONS] <FILE>...
+
+Arguments:
+  <FILE>...  Input semantic-json files to merge, in the intended LaTeX processing order
+
+Options:
+      --base <FILE>    Existing merged JSON to extend (incremental mode)
+  -o, --output <FILE>  Output path. STDOUT if omitted
+  -h, --help           Print help
+```
+
+### latex-kg
+
+```
+Build a knowledge graph from the semantic JSON produced by latex-tree-dump
+
+Usage: latex-kg [OPTIONS] [FILE]
+
+Arguments:
+  [FILE]  Input semantic JSON file. STDIN if omitted or '-'
+
+Options:
+      --json             Output as pretty-printed KG JSON (default)
+      --d2               Output as D2 source
+      --dot              Output as Graphviz dot source
+      --inline-commands  Surface inline \commands (\emph, \textbf, ...) as entities
+      --no-cites         Suppress 'cites' relations to external bib keys
+      --full             Render every entity, not just sections + environments
+      --show-follows     Include 'follows' arrows (dashed)
+      --no-refs          Suppress 'refers_to' arrows
+      --show-cites       Include 'cites' arrows
+      --title-chars <N>  Truncate titles in node labels to N characters [default: 60]
+  -h, --help             Print help
+
+If FILE is omitted or '-', reads from stdin.
+
+Output modes are mutually exclusive; default is --json.
+Render with:
+d2 --layout=elk in.d2 out.svg
+dot -Tsvg in.dot -o out.svg
+```
+
 
 ## What the semantic layer recognizes
 
@@ -116,19 +168,13 @@ If `FILE` is `-` or omitted, the tool reads LaTeX from stdin.
 
 ## Knowledge graph (`latex-kg`)
 
-A second binary, `latex-kg`, consumes the JSON from `latex-tree-dump --json`
-and produces knowledge graph elements: entities (sections, environments, math blocks,
-labels, refs, citations) plus relations between them.
-
-```
-latex-tree-dump --json paper.tex | latex-kg --json > paper.kg.json
-latex-tree-dump --json paper.tex | latex-kg --d2   > paper.d2
-latex-tree-dump --json paper.tex | latex-kg --dot  > paper.dot
-```
-
-The JSON output is the form used by tools that wish to consume this for analysis
-or insertion into a tool like a graph database.  The visualizations are useful for
-debugging and inspection purposes but little else.
+`latex-kg` consumes the JSON from `latex-tree-dump` or
+`latex-dump-merge` and produces knowledge graph elements: entities
+(sections, environments, math blocks, labels, refs, citations) plus
+relations between them. The JSON output is the form used by tools that
+wish to consume this for analysis or insertion into a tool like a
+graph database. The visualization outputs are useful for debugging and
+inspection purposes but little else.
 
 ### Visualization notes
 
