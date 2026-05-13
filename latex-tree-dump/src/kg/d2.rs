@@ -12,6 +12,7 @@ fn d2_quote(s: &str) -> String {
         match c {
             '"' => out.push_str("\\\""),
             '\\' => out.push_str("\\\\"),
+            '\n' => out.push_str("\\n"),
             '$' => out.push_str("\\$"),
             c => out.push(c),
         }
@@ -47,7 +48,10 @@ pub fn render_d2(kg: &KnowledgeGraph, opts: &D2Options) -> String {
         let pad = "  ".repeat(depth);
         let label = label_for(e, opts.title_chars);
         let id = sanitize_id(&e.id);
-        let kids = children_of.get(e.id.as_str()).map(|v| v.as_slice()).unwrap_or(&[]);
+        let kids = children_of
+            .get(e.id.as_str())
+            .map(|v| v.as_slice())
+            .unwrap_or(&[]);
         if kids.is_empty() {
             let _ = writeln!(out, "{}{}: {}", pad, id, d2_quote(&label));
         } else {

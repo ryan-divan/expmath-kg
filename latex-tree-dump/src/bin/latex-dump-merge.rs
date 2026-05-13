@@ -41,7 +41,8 @@ fn read_json(path: &str) -> Result<SemNode, String> {
 }
 
 fn write_json(path: Option<&str>, root: &SemNode) -> Result<(), String> {
-    let out = serde_json::to_string(root).map_err(|e| format!("failed to serialize merged JSON: {e}"))?;
+    let out =
+        serde_json::to_string(root).map_err(|e| format!("failed to serialize merged JSON: {e}"))?;
     match path {
         None | Some("-") => {
             print!("{out}");
@@ -83,7 +84,10 @@ fn main() -> ExitCode {
         };
 
         if root.kind != "document" {
-            eprintln!("error: {base}: expected root kind=\"document\", got kind=\"{}\"", root.kind);
+            eprintln!(
+                "error: {base}: expected root kind=\"document\", got kind=\"{}\"",
+                root.kind
+            );
             return ExitCode::from(2);
         }
 
@@ -109,7 +113,9 @@ fn main() -> ExitCode {
             }
             if expected_tool.is_none() {
                 expected_tool = Some((p.tool.name.clone(), p.tool.version.clone()));
-            } else if expected_tool.as_ref().unwrap() != &(p.tool.name.clone(), p.tool.version.clone()) {
+            } else if expected_tool.as_ref().unwrap()
+                != &(p.tool.name.clone(), p.tool.version.clone())
+            {
                 eprintln!(
                     "error: {base}: mixed tool versions in provenance.inputs: {} {} vs {} {}",
                     expected_tool.as_ref().unwrap().0,
@@ -120,7 +126,10 @@ fn main() -> ExitCode {
                 return ExitCode::from(2);
             }
             if !seen_hashes.insert(p.hash.clone()) {
-                eprintln!("error: {base}: duplicate hash in provenance.inputs: {}", p.hash);
+                eprintln!(
+                    "error: {base}: duplicate hash in provenance.inputs: {}",
+                    p.hash
+                );
                 return ExitCode::from(2);
             }
             if p.ns.is_none() {
@@ -160,7 +169,10 @@ fn main() -> ExitCode {
             }
         };
         if doc.kind != "document" {
-            eprintln!("error: {path}: expected root kind=\"document\", got kind=\"{}\"", doc.kind);
+            eprintln!(
+                "error: {path}: expected root kind=\"document\", got kind=\"{}\"",
+                doc.kind
+            );
             return ExitCode::from(2);
         }
         let mut p = match doc.provenance {
@@ -181,7 +193,8 @@ fn main() -> ExitCode {
 
         if expected_tool.is_none() {
             expected_tool = Some((p.tool.name.clone(), p.tool.version.clone()));
-        } else if expected_tool.as_ref().unwrap() != &(p.tool.name.clone(), p.tool.version.clone()) {
+        } else if expected_tool.as_ref().unwrap() != &(p.tool.name.clone(), p.tool.version.clone())
+        {
             eprintln!(
                 "error: {path}: tool mismatch: expected {} {}, got {} {}",
                 expected_tool.as_ref().unwrap().0,
@@ -236,7 +249,9 @@ fn main() -> ExitCode {
         }
     };
 
-    let read_at = OffsetDateTime::now_utc().format(&Rfc3339).expect("failed to format timestamp");
+    let read_at = OffsetDateTime::now_utc()
+        .format(&Rfc3339)
+        .expect("failed to format timestamp");
     let hash = bundle_hash((&expected_tool.0, &expected_tool.1), &merged_inputs);
 
     let mut out = SemNode {

@@ -1,2 +1,2 @@
-pub mod semantic;
 pub mod kg;
+pub mod semantic;

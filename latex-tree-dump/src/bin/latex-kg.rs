@@ -68,7 +68,12 @@ struct Cli {
     show_cites: bool,
 
     /// Truncate titles in node labels to N characters.
-    #[arg(long = "title-chars", alias = "d2-title-chars", default_value_t = 60, value_name = "N")]
+    #[arg(
+        long = "title-chars",
+        alias = "d2-title-chars",
+        default_value_t = 60,
+        value_name = "N"
+    )]
     title_chars: usize,
 }
 
@@ -86,7 +91,10 @@ fn read_input(path: Option<&str>) -> io::Result<String> {
 fn install_broken_pipe_handler() {
     let default_hook = std::panic::take_hook();
     std::panic::set_hook(Box::new(move |info| {
-        let msg = info.payload().downcast_ref::<&str>().copied()
+        let msg = info
+            .payload()
+            .downcast_ref::<&str>()
+            .copied()
             .or_else(|| info.payload().downcast_ref::<String>().map(|s| s.as_str()))
             .unwrap_or("");
         if msg.contains("Broken pipe") {
@@ -97,12 +105,19 @@ fn install_broken_pipe_handler() {
 }
 
 fn attr<'a>(node: &'a SemNode, key: &str) -> Option<&'a str> {
-    node.attrs.iter().find(|(k, _)| k == key).map(|(_, v)| v.as_str())
+    node.attrs
+        .iter()
+        .find(|(k, _)| k == key)
+        .map(|(_, v)| v.as_str())
 }
 
 fn ns_from_hash(hash: &str) -> Option<String> {
     const N: usize = 12;
-    if hash.len() < N { None } else { Some(hash[..N].to_string()) }
+    if hash.len() < N {
+        None
+    } else {
+        Some(hash[..N].to_string())
+    }
 }
 
 #[derive(Debug)]
@@ -126,13 +141,11 @@ fn collect_label_defs(
     }
     if node.kind == "label_def" {
         if let Some(name) = attr(node, "name") {
-            out.entry(name.to_string())
-                .or_default()
-                .push(LabelSite {
-                    ns: ns.to_string(),
-                    start: node.start,
-                    end: node.end,
-                });
+            out.entry(name.to_string()).or_default().push(LabelSite {
+                ns: ns.to_string(),
+                start: node.start,
+                end: node.end,
+            });
         }
     }
     for c in &node.children {
@@ -206,12 +219,11 @@ fn main() -> ExitCode {
         .unwrap_or_else(|| "".to_string());
 
     // Duplicate labels are ambiguous in a multi-file corpus: error out.
-    let mut labels: std::collections::HashMap<String, Vec<LabelSite>> = std::collections::HashMap::new();
+    let mut labels: std::collections::HashMap<String, Vec<LabelSite>> =
+        std::collections::HashMap::new();
     collect_label_defs(&root, &base_ns, &mut labels);
-    let mut dupes: Vec<(String, Vec<LabelSite>)> = labels
-        .into_iter()
-        .filter(|(_, v)| v.len() > 1)
-        .collect();
+    let mut dupes: Vec<(String, Vec<LabelSite>)> =
+        labels.into_iter().filter(|(_, v)| v.len() > 1).collect();
     if !dupes.is_empty() {
         dupes.sort_by(|a, b| a.0.cmp(&b.0));
         eprintln!("error: duplicate label definitions found:");
@@ -238,15 +250,13 @@ fn main() -> ExitCode {
         .build(&root);
 
     match mode {
-        Mode::Json => {
-            match serde_json::to_string_pretty(&kg) {
-                Ok(s) => println!("{s}"),
-                Err(e) => {
-                    eprintln!("error: failed to serialize KG: {e}");
-                    return ExitCode::FAILURE;
-                }
+        Mode::Json => match serde_json::to_string_pretty(&kg) {
+            Ok(s) => println!("{s}"),
+            Err(e) => {
+                eprintln!("error: failed to serialize KG: {e}");
+                return ExitCode::FAILURE;
             }
-        }
+        },
         Mode::D2 => {
             print!("{}", kg::render_d2(&kg, &d2));
         }

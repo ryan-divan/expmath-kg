@@ -43,7 +43,9 @@ fn truncate(s: &str, n: usize) -> String {
 }
 
 pub(in crate::kg) fn sanitize_id(s: &str) -> String {
-    s.chars().map(|c| if c.is_alphanumeric() { c } else { '_' }).collect()
+    s.chars()
+        .map(|c| if c.is_alphanumeric() { c } else { '_' })
+        .collect()
 }
 
 // Rendering shared structure ---------------------------------------------
@@ -77,7 +79,10 @@ pub(in crate::kg) fn build_render_tree<'a>(
                 if render_set.contains(c.kind.as_str()) {
                     return (e.id.as_str(), c.id.as_str());
                 }
-                cur = c.parent.as_ref().and_then(|p| by_id.get(p.as_str()).copied());
+                cur = c
+                    .parent
+                    .as_ref()
+                    .and_then(|p| by_id.get(p.as_str()).copied());
             }
             (e.id.as_str(), e.id.as_str())
         })
@@ -91,7 +96,10 @@ pub(in crate::kg) fn build_render_tree<'a>(
         }
         match &e.parent {
             Some(p) => {
-                let p_rendered = nearest_rendered.get(p.as_str()).copied().unwrap_or(p.as_str());
+                let p_rendered = nearest_rendered
+                    .get(p.as_str())
+                    .copied()
+                    .unwrap_or(p.as_str());
                 if p_rendered == e.id.as_str() {
                     roots.push(e);
                 } else {

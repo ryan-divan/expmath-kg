@@ -31,11 +31,21 @@ pub fn render_dot(kg: &KnowledgeGraph, opts: &D2Options) -> String {
     out.push_str("  edge [fontname=\"Helvetica\", fontsize=9];\n");
     out.push_str("  graph [fontname=\"Helvetica\", fontsize=11, labeljust=l];\n\n");
 
-    fn write_node(out: &mut String, e: &Entity, rt: &RenderTree<'_>, depth: usize, opts: &D2Options) {
+    fn write_node(
+        out: &mut String,
+        e: &Entity,
+        rt: &RenderTree<'_>,
+        depth: usize,
+        opts: &D2Options,
+    ) {
         let pad = "  ".repeat(depth + 1);
         let label = label_for(e, opts.title_chars);
         let id = sanitize_id(&e.id);
-        let kids = rt.children_of.get(e.id.as_str()).map(|v| v.as_slice()).unwrap_or(&[]);
+        let kids = rt
+            .children_of
+            .get(e.id.as_str())
+            .map(|v| v.as_slice())
+            .unwrap_or(&[]);
         if kids.is_empty() {
             let _ = writeln!(out, "{}{} [label={}];", pad, id, dot_quote(&label));
         } else {
@@ -98,7 +108,13 @@ pub fn render_dot(kg: &KnowledgeGraph, opts: &D2Options) -> String {
             attrs.push("color=\"#888888\"".into());
             attrs.push("constraint=false".into());
         }
-        let _ = writeln!(&mut out, "  {} -> {} [{}];", from_id, to_id, attrs.join(", "));
+        let _ = writeln!(
+            &mut out,
+            "  {} -> {} [{}];",
+            from_id,
+            to_id,
+            attrs.join(", ")
+        );
     }
 
     out.push_str("}\n");

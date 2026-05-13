@@ -146,7 +146,10 @@ pub struct BuildOptions {
 
 impl Default for BuildOptions {
     fn default() -> Self {
-        Self { inline_commands: false, cites: true }
+        Self {
+            inline_commands: false,
+            cites: true,
+        }
     }
 }
 
@@ -169,7 +172,10 @@ fn entity_kind(node: &SemNode, opts: &BuildOptions) -> Option<&'static str> {
 }
 
 fn attr<'a>(node: &'a SemNode, key: &str) -> Option<&'a str> {
-    node.attrs.iter().find(|(k, _)| k == key).map(|(_, v)| v.as_str())
+    node.attrs
+        .iter()
+        .find(|(k, _)| k == key)
+        .map(|(_, v)| v.as_str())
 }
 
 fn collapse_ws(s: &str) -> String {

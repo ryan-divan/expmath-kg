@@ -8,9 +8,9 @@
 //! converts its children, so unknown constructs still surface — they just
 //! don't get any fancy treatment.
 
+use serde::{Deserialize, Serialize};
 use std::fmt::Write;
 use tree_sitter::Node;
-use serde::{Serialize, Deserialize};
 
 /// Provenance metadata attached to the root document node when produced by
 /// `latex-tree-dump` in semantic modes.
@@ -282,7 +282,8 @@ fn convert_block_children(
     }
 
     fn gap_is_mergeable_for_text(gap: &[u8]) -> bool {
-        gap.iter().all(|&b| b.is_ascii_whitespace() || b.is_ascii_punctuation())
+        gap.iter()
+            .all(|&b| b.is_ascii_whitespace() || b.is_ascii_punctuation())
     }
 
     let (container_start, container_end) = bounds.unwrap();
@@ -499,10 +500,11 @@ pub fn build(root: Node, source: &[u8]) -> SemNode {
 
 fn convert(node: Node, source: &[u8], line_starts: &[usize]) -> SemNode {
     match node.kind() {
-        "source_file" => {
-            SemNode::new("document", node)
-                .with_children(convert_flow_children(node, source, line_starts))
-        }
+        "source_file" => SemNode::new("document", node).with_children(convert_flow_children(
+            node,
+            source,
+            line_starts,
+        )),
         "generic_environment" => convert_environment(node, source, line_starts, "environment"),
         "math_environment" => convert_environment(node, source, line_starts, "math_environment"),
         "generic_command" => convert_command(node, source, line_starts),
@@ -527,7 +529,12 @@ fn convert(node: Node, source: &[u8], line_starts: &[usize]) -> SemNode {
 
 // ---------- specific converters ------------------------------------------
 
-fn convert_environment(node: Node, source: &[u8], line_starts: &[usize], out_kind: &str) -> SemNode {
+fn convert_environment(
+    node: Node,
+    source: &[u8],
+    line_starts: &[usize],
+    out_kind: &str,
+) -> SemNode {
     let mut sn = SemNode::new(out_kind, node);
 
     let begin_node = node.child_by_field_name("begin");
@@ -554,7 +561,9 @@ fn convert_environment(node: Node, source: &[u8], line_starts: &[usize], out_kin
             _ => body_raw.push(child),
         }
     }
-    let bounds_start = begin_node.map(|b| b.end_byte()).unwrap_or(node.start_byte());
+    let bounds_start = begin_node
+        .map(|b| b.end_byte())
+        .unwrap_or(node.start_byte());
     let bounds_end = end_node.map(|e| e.start_byte()).unwrap_or(node.end_byte());
     sn.children = convert_block_children(
         &body_raw,
@@ -583,7 +592,9 @@ fn convert_command(node: Node, source: &[u8], line_starts: &[usize]) -> SemNode 
             let cnode = cursor.node();
             if cnode.is_named() && cnode.kind() != "command_name" {
                 let wrapper_kind = match cnode.kind() {
-                    "curly_group" | "curly_group_text" | "curly_group_path"
+                    "curly_group"
+                    | "curly_group_text"
+                    | "curly_group_path"
                     | "curly_group_command_name" => Some("arg"),
                     "brack_group" => Some("opt"),
                     _ => None,
@@ -628,8 +639,7 @@ fn section_level(kind: &str) -> &'static str {
 
 fn convert_section(node: Node, source: &[u8], line_starts: &[usize]) -> SemNode {
     let kind = node.kind();
-    let mut sn = SemNode::new("section", node)
-        .attr("level", section_level(kind));
+    let mut sn = SemNode::new("section", node).attr("level", section_level(kind));
 
     if let Some(title) = field_inner(node, "text", source) {
         sn = sn.attr("title", title);
@@ -714,8 +724,16 @@ fn convert_math(node: Node, source: &[u8], out_kind: &str) -> SemNode {
         .strip_prefix("$$")
         .and_then(|s| s.strip_suffix("$$"))
         .or_else(|| trimmed.strip_prefix('$').and_then(|s| s.strip_suffix('$')))
-        .or_else(|| trimmed.strip_prefix("\\[").and_then(|s| s.strip_suffix("\\]")))
-        .or_else(|| trimmed.strip_prefix("\\(").and_then(|s| s.strip_suffix("\\)")))
+        .or_else(|| {
+            trimmed
+                .strip_prefix("\\[")
+                .and_then(|s| s.strip_suffix("\\]"))
+        })
+        .or_else(|| {
+            trimmed
+                .strip_prefix("\\(")
+                .and_then(|s| s.strip_suffix("\\)"))
+        })
         .unwrap_or(trimmed);
     SemNode::new(out_kind, node).attr("text", inner.trim())
 }
@@ -816,10 +834,19 @@ fn convert_raw(node: Node, source: &[u8], line_starts: &[usize]) -> SemNode {
     // For group-like wrappers, preserve punctuation inside the delimiters.
     let raw = collect_named(node);
     let children = match node.kind() {
-        "curly_group" | "curly_group_text" | "curly_group_path" | "curly_group_label"
-        | "curly_group_path_list" | "curly_group_text_list" | "curly_group_label_list"
-        | "curly_group_author_list" | "curly_group_command_name" | "brack_group"
-        | "brack_group_text" | "brack_group_argc" | "brack_group_key_value" => {
+        "curly_group"
+        | "curly_group_text"
+        | "curly_group_path"
+        | "curly_group_label"
+        | "curly_group_path_list"
+        | "curly_group_text_list"
+        | "curly_group_label_list"
+        | "curly_group_author_list"
+        | "curly_group_command_name"
+        | "brack_group"
+        | "brack_group_text"
+        | "brack_group_argc"
+        | "brack_group_key_value" => {
             convert_block_children(&raw, source, line_starts, Some(inner_bounds(node, source)))
         }
         _ => convert_block_children(&raw, source, line_starts, None),

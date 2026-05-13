@@ -1,6 +1,6 @@
 use latex_tree_dump::semantic;
 
-use clap::{Parser,ValueEnum};
+use clap::{Parser, ValueEnum};
 
 use std::fs;
 use std::io::{self, Read};
@@ -61,15 +61,15 @@ struct Args {
     mode: Mode,
 
     /// Include anonymous nodes (Raw mode).
-    #[arg(long, default_value_t=true)]
+    #[arg(long, default_value_t = true)]
     all: bool,
 
     /// Include text in leaf nodes (Raw mode).
-    #[arg(long, default_value_t=false)]
+    #[arg(long, default_value_t = false)]
     text: bool,
 
     /// Include ranges in semantic mode.
-    #[arg(long, default_value_t=true)]
+    #[arg(long, default_value_t = true)]
     ranges: bool,
 }
 
@@ -96,8 +96,8 @@ fn read_source(path: Option<&str>) -> io::Result<Input> {
     hasher.update(&bytes);
     let sha256 = hex::encode(hasher.finalize());
 
-    let raw = String::from_utf8(bytes)
-        .map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e))?;
+    let raw =
+        String::from_utf8(bytes).map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e))?;
 
     // Normalize CRLF -> LF so byte offsets, gap-text content, and downstream
     // consumers don't have to deal with stray '\r' characters.
@@ -117,7 +117,8 @@ fn read_source(path: Option<&str>) -> io::Result<Input> {
             .to_string()
     };
 
-    let read_at = OffsetDateTime::now_utc().format(&Rfc3339)
+    let read_at = OffsetDateTime::now_utc()
+        .format(&Rfc3339)
         .expect("failed to format timestamp");
 
     Ok(Input {
@@ -164,13 +165,7 @@ fn print_raw(cursor: &mut TreeCursor, source: &[u8], depth: usize, opts: &Args) 
 }
 
 /// Raw mode printer helper.
-fn print_raw_line(
-    node: &Node,
-    field_name: Option<&str>,
-    source: &[u8],
-    depth: usize,
-    opts: &Args,
-) {
+fn print_raw_line(node: &Node, field_name: Option<&str>, source: &[u8], depth: usize, opts: &Args) {
     let indent = "  ".repeat(depth);
     let kind = node.kind();
     let start = node.start_position();
@@ -243,7 +238,10 @@ fn main() -> ExitCode {
     // | head`. A broken pipe is a clean termination, not a bug.
     let default_hook = std::panic::take_hook();
     std::panic::set_hook(Box::new(move |info| {
-        let msg = info.payload().downcast_ref::<&str>().copied()
+        let msg = info
+            .payload()
+            .downcast_ref::<&str>()
+            .copied()
             .or_else(|| info.payload().downcast_ref::<String>().map(|s| s.as_str()))
             .unwrap_or("");
         if msg.contains("Broken pipe") {
@@ -296,7 +294,10 @@ fn main() -> ExitCode {
         Mode::SemanticJson => {
             let mut sem = semantic::build(root, source.as_bytes());
             add_provenance(&mut sem, input.prov);
-            print!("{}", serde_json::to_string(&sem).expect("Did not unparse JSON correctly"));
+            print!(
+                "{}",
+                serde_json::to_string(&sem).expect("Did not unparse JSON correctly")
+            );
         }
     }
 
