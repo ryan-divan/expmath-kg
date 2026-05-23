@@ -1,0 +1,15 @@
+name = "lean-kg"
+version = "0.1.0"
+defaultTargets = ["lean-kg"]
+
+[[lean_lib]]
+name = "LeanKg"
+
+[[lean_exe]]
+name = "lean-kg"
+root = "Main"
+supportInterpreter = true
+
+[[lean_exe]]
+name = "lean-kg-test"
+root = "Tests.Main"
