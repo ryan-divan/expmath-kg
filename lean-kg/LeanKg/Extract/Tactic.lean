@@ -10,6 +10,7 @@
 import LeanKg.Schema.Types
 import LeanKg.Frontend.Source
 import LeanKg.Extract.Goal
+import LeanKg.Extract.Syntax
 import Lean
 import Lean.Elab.InfoTree
 
@@ -111,6 +112,7 @@ def extractTacticInfo
 
   let slice    := sourceSliceOf srcCtx stx
   let reprint? := reprints stx
+  let sRec     := toSyntaxRecord srcCtx.fileMap stx
   let range?   := rangeOfSyntax srcCtx.fileMap stx
 
   profileLog doProfile s!"{id}: goalsBefore start"
@@ -138,6 +140,7 @@ def extractTacticInfo
     source           := slice.text
     sourceOrigin     := slice.origin
     reprint?         := reprint?
+    syntaxRec        := sRec
     syntaxKind       := stx.getKind.toString
     elaborator       := tinfo.elaborator.toString
     elaborationMatched := true

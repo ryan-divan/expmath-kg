@@ -325,6 +325,7 @@ partial def flattenSourceProofNode
     source := slice.text
     sourceOrigin := slice.origin
     reprint? := reprints stx
+    syntaxRec := toSyntaxRecord srcCtx.fileMap stx
     syntaxKind := stx.getKind.toString
     elaborator := cand?.map (·.elaborator) |>.getD ""
     elaborationMatched := cand?.isSome

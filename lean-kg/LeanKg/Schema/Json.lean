@@ -208,7 +208,8 @@ instance : ToJson TacticRecord where
       ("is_wrapper",       jbool t.isWrapper),
       ("child_ids",        toJson t.childIds),
       ("goals_before",     toJson t.goalsBefore),
-      ("goals_after",      toJson t.goalsAfter)
+      ("goals_after",      toJson t.goalsAfter),
+      ("syntaxRec",        toJson t.syntaxRec),
     ]
     fieldsToJson (base
       ++ optField "declaration_name" (t.declarationName?.map jstr)

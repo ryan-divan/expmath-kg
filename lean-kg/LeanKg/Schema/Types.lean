@@ -145,6 +145,7 @@ structure TacticRecord where
   source          : String
   sourceOrigin    : String    -- "slice" | "reprint" | "unknown"
   reprint?        : Option String
+  syntaxRec       : SyntaxRecord
   syntaxKind      : String
   elaborator      : String
   elaborationMatched : Bool
