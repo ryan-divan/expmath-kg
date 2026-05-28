@@ -207,9 +207,8 @@ instance : ToJson TacticRecord where
       ("is_user_facing",   jbool t.isUserFacing),
       ("is_wrapper",       jbool t.isWrapper),
       ("child_ids",        toJson t.childIds),
-      ("goals_before",     toJson t.goalsBefore),
+      --("goals_before",     toJson t.goalsBefore),
       ("goals_after",      toJson t.goalsAfter),
-      ("goal_flag",        jbool t.goalFlag),
       ("syntaxRec",        toJson t.syntaxRec),
     ]
     fieldsToJson (base
@@ -219,6 +218,7 @@ instance : ToJson TacticRecord where
       ++ optField "next_sibling_id"  (t.nextSiblingId?.map jstr)
       ++ optField "branch_label"     (t.branchLabel?.map jstr)
       --     ++ optField "reprint"          (t.reprint?.map jstr)
+      ++ optField "goals_before"     (t.goalsBefore?.map toJson)
       ++ optField "range"            (t.range?.map toJson))
 
 -- ---------------------------------------------------------------------------
@@ -273,6 +273,7 @@ instance : ToJson CommandRecord where
     ]
     fieldsToJson (base
       ++ optField "range"     (c.range?.map toJson)
+      ++ optField "initialGoalId" (c.initialGoalTactic?.map jstr)
       -- ++ optField "reprint"   (c.reprint?.map jstr)
       ++ optField "namespace" (c.namespace?.map jstr))
 

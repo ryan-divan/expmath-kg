@@ -147,8 +147,7 @@ def extractTacticInfo
     elaborationMatched := true
     isUserFacing     := cls.isUserFacing
     isWrapper        := cls.isWrapper
-    goalFlag         := keepBeforeGoalState
-    goalsBefore      := if keepBeforeGoalState then goalsBefore else Array.empty
+    goalsBefore?     := if keepBeforeGoalState then some goalsBefore else none
     goalsAfter       := goalsAfter
   }
 

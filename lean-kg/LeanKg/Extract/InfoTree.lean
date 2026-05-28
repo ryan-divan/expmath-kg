@@ -44,79 +44,6 @@ private def addTactic (t : TacticRecord) : InfoTreeM Unit :=
 private def maxTreeRecursionDepth : Nat := 500
 
 -- ---------------------------------------------------------------------------
--- Walk the InfoTree
--- ---------------------------------------------------------------------------
-
-partial def walkInfoTree
-    (srcCtx    : SourceContext)
-    (cmdId     : String)
-    (cmdIdx    : Nat)
-    (depth     : Nat)
-    (treeDepth : Nat)
-    (parentId? : Option String)
-    (declName? : Option String)
-    (ctx?      : Option ContextInfo)
-    (tree      : InfoTree)
-    (includeExprs : Bool := false)
-    (includeWrapperTactics : Bool := false)
-    (haveSeenNonEmptyBeforeGoals : Bool)
-    : InfoTreeM Unit := do
-  if treeDepth > maxTreeRecursionDepth then return ()
-  match tree with
-  | .hole _ => pure ()
-  | .context partialCtx subtree =>
-    let merged? := partialCtx.mergeIntoOuter? ctx?
-    walkInfoTree srcCtx cmdId cmdIdx depth (treeDepth + 1) parentId? declName? merged? subtree includeExprs includeWrapperTactics haveSeenNonEmptyBeforeGoals
-  | .node info children =>
-    let ctx? := info.updateContext? ctx?
-    -- PersistentArray is not directly ForIn-iterable - convert first
-    let childArr := children.toArray
-    match info with
-    | .ofTacticInfo tinfo =>
-      match ctx? with
-      | none =>
-        for child in childArr do
-          walkInfoTree srcCtx cmdId cmdIdx (depth + 1) (treeDepth + 1) parentId? declName? ctx? child includeExprs includeWrapperTactics haveSeenNonEmptyBeforeGoals
-      | some ctxInfo =>
-        let cls := classifyTactic tinfo.stx
-        if !includeWrapperTactics && !cls.isUserFacing then
-          unless shouldSkipGeneratedSubtree tinfo.stx do
-            for child in childArr do
-              walkInfoTree srcCtx cmdId cmdIdx depth (treeDepth + 1) parentId? declName? (some ctxInfo) child includeExprs includeWrapperTactics haveSeenNonEmptyBeforeGoals
-        else
-          let idx ← nextIndex
-          let t ← liftM (extractTacticInfo srcCtx cmdId cmdIdx idx depth parentId? declName? ctxInfo tinfo includeExprs (not haveSeenNonEmptyBeforeGoals))
-          let beforeGoalState := (Array.size t.goalsBefore > 0) || haveSeenNonEmptyBeforeGoals
-          let childStartCount := (← get).counter
-          for child in childArr do
-            walkInfoTree srcCtx cmdId cmdIdx (depth + 1) (treeDepth + 1) (some t.id) declName? (some ctxInfo) child includeExprs includeWrapperTactics beforeGoalState
-          let allTactics := (← get).tactics
-          let childIds := allTactics.toList.drop childStartCount |>.map (·.id) |>.toArray
-          addTactic { t with childIds := childIds }
-    | _ =>
-      for child in childArr do
-        walkInfoTree srcCtx cmdId cmdIdx depth (treeDepth + 1) parentId? declName? ctx? child includeExprs includeWrapperTactics haveSeenNonEmptyBeforeGoals
-
--- ---------------------------------------------------------------------------
--- Entry point
--- ---------------------------------------------------------------------------
-
-def extractTacticsFromTrees
-    (srcCtx    : SourceContext)
-    (cmdId     : String)
-    (cmdIdx    : Nat)
-    (declName? : Option String)
-    (trees     : Array InfoTree)
-    (includeExprs : Bool := false)
-    (includeWrapperTactics : Bool := false)
-    : IO (Array TacticRecord) := do
-  let mut st : InfoTreeState := {}
-  for tree in trees do
-    let (_, newSt) ← (walkInfoTree srcCtx cmdId cmdIdx 0 0 none declName? none tree includeExprs includeWrapperTactics false).run st
-    st := newSt
-  pure st.tactics
-
--- ---------------------------------------------------------------------------
 -- Syntax-first proof/tactic extraction
 --
 -- The public proof structure should follow the syntax the user wrote.  Lean's
@@ -285,14 +212,20 @@ partial def flattenSourceProofNode
     (depth : Nat)
     (nextIdx : Nat)
     (node : SourceProofNode)
-    : IO (Array TacticRecord × Nat × String) := do
+    (haveSeenInitialGoals: Bool)
+    : IO (Array TacticRecord × Nat × String × Bool × Option String) := do
   let id := makeTacticId cmdIdx nextIdx
   let mut idx := nextIdx + 1
   let mut childRecords : Array TacticRecord := #[]
   let mut childIds : Array String := #[]
+  let mut gotInitialGoals := haveSeenInitialGoals
+  let mut sawInitialId := none
   for child in node.children do
-    let (records, nextIdx', childId) ←
-      flattenSourceProofNode srcCtx cmdId cmdIdx declName? cands includeExprs (some id) (depth + 1) idx child
+    let (records, nextIdx', childId, sawInitialGoals, initialId) ←
+      flattenSourceProofNode srcCtx cmdId cmdIdx declName? cands includeExprs (some id) (depth + 1) idx child gotInitialGoals
+    gotInitialGoals := sawInitialGoals
+    if Option.isSome initialId then
+      sawInitialId := initialId
     idx := nextIdx'
     childIds := childIds.push childId
     childRecords := childRecords ++ records
@@ -333,11 +266,13 @@ partial def flattenSourceProofNode
     elaborationMatched := cand?.isSome
     isUserFacing := cls.isUserFacing
     isWrapper := cls.isWrapper
-    goalsBefore := goalsBefore
+    goalsBefore? := if gotInitialGoals then none else some goalsBefore
     goalsAfter := goalsAfter
-    goalFlag := false
   }
-  pure (#[record] ++ childRecords, idx, id)
+  if gotInitialGoals == false && Array.size goalsBefore > 0 && Option.isNone sawInitialId then
+    sawInitialId := some id
+  gotInitialGoals := gotInitialGoals || (Array.size goalsBefore > 0)
+  pure (#[record] ++ childRecords, idx, id, gotInitialGoals, sawInitialId)
 
 private def withSiblingDataFor
     (siblingIds : Array String)
@@ -375,18 +310,22 @@ def extractTacticsFromSyntax
     (cmdStx : Syntax)
     (trees : Array InfoTree)
     (includeExprs : Bool := false)
-    : IO (Array TacticRecord) := do
+    : IO (Array TacticRecord × Option String) := do
   let nodes := collectSourceProofNodes cmdStx
   let cands := collectTacticInfoCandidatesFromTrees srcCtx trees
   let mut idx := 0
   let mut records : Array TacticRecord := #[]
   let mut rootIds : Array String := #[]
+  let mut gotInitialGoals : Bool := false
+  let mut initialId : Option String := none
   for node in nodes do
-    let (nodeRecords, nextIdx, rootId) ←
-      flattenSourceProofNode srcCtx cmdId cmdIdx declName? cands includeExprs none 0 idx node
+    let (nodeRecords, nextIdx, rootId, initialGoals, sawInitialId) ←
+      flattenSourceProofNode srcCtx cmdId cmdIdx declName? cands includeExprs none 0 idx node gotInitialGoals
+    gotInitialGoals := initialGoals
+    if Option.isSome sawInitialId && Option.isNone initialId then initialId := sawInitialId
     idx := nextIdx
     rootIds := rootIds.push rootId
     records := records ++ nodeRecords
-  pure (applySiblingData rootIds records)
+  pure (applySiblingData rootIds records, initialId)
 
 end LeanKg

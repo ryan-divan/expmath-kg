@@ -85,7 +85,7 @@ def extractCommand
 
   -- Public tactic/proof tree from source syntax, annotated with InfoTree goals.
   profileLog doProfile s!"{cmdId}: tactics start"
-  let tactics ← extractTacticsFromSyntax srcCtx cmdId snap.index primaryDeclName? snap.stx snap.infoTrees includeInternalExprs
+  let (tactics, initialId) ← extractTacticsFromSyntax srcCtx cmdId snap.index primaryDeclName? snap.stx snap.infoTrees includeInternalExprs
   profileLog doProfile s!"{cmdId}: tactics done: extracted={tactics.size}"
 
   -- NOTE: source/sourceOrigin/reprint are not strictly necessary to include since we can recover that
@@ -103,6 +103,7 @@ def extractCommand
     declarations := decls
     tactics      := tactics
     messages     := messages
+    initialGoalTactic? := initialId
   }
   pure (cmd, dc)
 

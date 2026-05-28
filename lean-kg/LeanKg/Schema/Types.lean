@@ -151,9 +151,11 @@ structure TacticRecord where
   elaborationMatched : Bool
   isUserFacing    : Bool
   isWrapper       : Bool
-  goalsBefore     : Array GoalRecord
+  -- NOTE: we only have Some goalsBefore for the initial goal state.  Any step after that
+  --       only has goalsAfter since goalsBefore is the goalsAfter for the previous tactic.
+  --       Storing goalsBefore is redundant with the previous tactic
+  goalsBefore?    : Option (Array GoalRecord)
   goalsAfter      : Array GoalRecord
-  goalFlag        : Bool
   deriving Repr
 
 -- ---------------------------------------------------------------------------
@@ -203,6 +205,7 @@ structure CommandRecord where
   declarations : Array DeclarationRecord
   tactics      : Array TacticRecord
   messages     : Array MessageRecord
+  initialGoalTactic? : Option String
   deriving Repr
 
 -- ---------------------------------------------------------------------------
