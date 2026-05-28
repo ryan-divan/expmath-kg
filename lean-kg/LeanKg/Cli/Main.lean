@@ -100,10 +100,16 @@ def parseExtractArgs (args : List String) : Except String ExtractArgs := do
 def recordLine (sv sf mn recType : String) (j : Json) : String :=
   (jsonlRecordToJson sv sf mn recType j).compress
 
+def fileMkdir (path : System.FilePath) : IO Unit := do
+  if let some parent := path.parent then
+    IO.FS.createDirAll parent
+
 def writeOutput (content : String) (outputFile? : Option String) : IO Unit :=
   match outputFile? with
   | none   => IO.println content
-  | some f => IO.FS.writeFile f (content ++ "\n")
+  | some f => do
+    fileMkdir f
+    IO.FS.writeFile f (content ++ "\n")
 
 private def profileEnabled : IO Bool := do
   pure ((← IO.getEnv "LEAN_KG_PROFILE").isSome)
@@ -129,8 +135,8 @@ private def tryIO (act : IO α) : IO (Option α) :=
 --       code below: delete commented out code when we decide we really don't want them
 --       emitted separate from the decls ever again.
 private def buildOutput
-    (args          : ExtractArgs)
-    (exMeta          : ExtractionMetadata)
+    (args           : ExtractArgs)
+    (exMeta         : ExtractionMetadata)
     (commandRecords : Array CommandRecord)
     : IO Unit := do
   let allDecls    := commandRecords.foldl (fun a r => a ++ r.declarations) #[]

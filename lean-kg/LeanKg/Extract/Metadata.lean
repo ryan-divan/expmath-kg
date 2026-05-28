@@ -42,6 +42,26 @@ def lakeManifestHash (root : System.FilePath) : IO (Option String) := do
     else pure none
   catch _ => pure none
 
+structure FileLocation where
+  root    : System.FilePath
+  filename : System.FilePath
+  relPath  : System.FilePath
+  deriving Repr, BEq
+
+def computeFileLocation
+    (projectRoot: System.FilePath)
+    (file: System.FilePath)
+    : FileLocation :=
+  let rootStr := projectRoot.toString
+  let fileStr := file.toString
+  let relPath := if fileStr.startsWith rootStr then (fileStr.drop rootStr.length).toString else fileStr
+  let relPath := if relPath.startsWith "/" then (relPath.drop 1).toString else relPath
+  {
+    root := rootStr
+    filename := fileStr
+    relPath := relPath
+  }
+
 def collectMetadata
     (config  : FrontendConfig)
     (cliArgs : Array String)
@@ -52,18 +72,15 @@ def collectMetadata
   let now ← IO.monoMsNow
   let timestamp := s!"epoch-ms:{now}"
   -- Compute relative path
-  let rootStr := config.projectRoot.toString
-  let fileStr := config.sourceFile.toString
-  let relPath := if fileStr.startsWith rootStr then (fileStr.drop rootStr.length).toString else fileStr
-  let relPath := if relPath.startsWith "/" then (relPath.drop 1).toString else relPath
+  let fileLoc := computeFileLocation config.projectRoot config.sourceFile
   pure {
     schemaVersion      := schemaVersion
     extractorVersion   := extractorVersion
     leanVersion        := Lean.versionString
     toolchain          := toolchain
-    projectRoot        := rootStr
-    sourceFile         := fileStr
-    sourceFileRelative := relPath
+    projectRoot        := fileLoc.root.toString
+    sourceFile         := fileLoc.filename.toString
+    sourceFileRelative := fileLoc.relPath.toString
     moduleName         := moduleNameForConfig config
     lakeManifestHash?  := manifest?
     projectGitCommit?  := commit?

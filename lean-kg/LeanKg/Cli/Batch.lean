@@ -97,9 +97,15 @@ partial def collectLeanFiles (dir : System.FilePath) : IO (Array System.FilePath
 -- Output path computation
 -- ---------------------------------------------------------------------------
 
-def outputPathFor (file : System.FilePath) (outputDir : System.FilePath) (ext : String) : System.FilePath :=
-  let stem := file.fileStem.getD file.toString
-  outputDir / (stem ++ "." ++ ext)
+def outputPathFor
+    (baseDir: System.FilePath)
+    (file : System.FilePath)
+    (outputDir : System.FilePath)
+    (ext : String)
+    : System.FilePath :=
+  let fileLoc := computeFileLocation baseDir file
+  let stem := fileLoc.relPath.fileStem.getD file.toString
+  System.mkFilePath (outputDir.components ++ fileLoc.relPath.components.dropLast ++ [stem ++ "." ++ ext])
 
 -- ---------------------------------------------------------------------------
 -- Batch result tracking
@@ -118,11 +124,12 @@ structure BatchSummary where
 private def processBatchFile
     (file       : System.FilePath)
     (args       : BatchArgs)
+    (inputDir   : System.FilePath)
     (outputDir  : System.FilePath)
     (allCliArgs : Array String)
     : IO Bool := do
   let ext := if args.format == "json" then "json" else "jsonl"
-  let outPath := outputPathFor file outputDir ext
+  let outPath := outputPathFor inputDir file outputDir ext
   let extractArgs : ExtractArgs := {
     projectRoot   := args.projectRoot
     sourceFile    := file.toString
@@ -162,12 +169,12 @@ def runBatchCore (args : BatchArgs) (allCliArgs : Array String) : IO UInt32 := d
   let mut summary : BatchSummary := { total := files.size }
   for file in files do
     let ext := if args.format == "json" then "json" else "jsonl"
-    let outPath := outputPathFor file outputDir ext
+    let outPath := outputPathFor args.scanDir file outputDir ext
     if args.resume && (← outPath.pathExists) then
       IO.eprintln s!"[lean-kg batch] SKIP (resume): {file}"
       summary := { summary with skipped := summary.skipped + 1 }
     else
-      let ok ← try processBatchFile file args outputDir allCliArgs
+      let ok ← try processBatchFile file args args.scanDir outputDir allCliArgs
                 catch e =>
                   IO.eprintln s!"[lean-kg batch] EXCEPTION: {file}: {e}"
                   pure false
