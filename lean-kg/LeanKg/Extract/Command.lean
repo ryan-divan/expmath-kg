@@ -1,5 +1,5 @@
 /-
-  LeanKg.Extract.Command — Assemble CommandRecord from a CommandSnapshot.
+  LeanKg.Extract.Command - Assemble CommandRecord from a CommandSnapshot.
 -/
 
 import LeanKg.Schema.Types
@@ -88,14 +88,17 @@ def extractCommand
   let tactics ← extractTacticsFromSyntax srcCtx cmdId snap.index primaryDeclName? snap.stx snap.infoTrees includeInternalExprs
   profileLog doProfile s!"{cmdId}: tactics done: extracted={tactics.size}"
 
+  -- NOTE: source/sourceOrigin/reprint are not strictly necessary to include since we can recover that
+  --       information from the source itself using the range that is provided.  There may be cases where
+  --       the range is bogus and we might want it, but for now disable including the raw text.
   let cmd : CommandRecord := {
     id           := cmdId
     index        := snap.index
     kind         := commandKindStr snap.stx
     range?       := snap.range?
-    source       := snap.source
-    sourceOrigin := snap.sourceOrigin
-    reprint?     := reprints snap.stx
+    --source       := snap.source
+    --sourceOrigin := snap.sourceOrigin
+    --reprint?     := reprints snap.stx
     namespace?   := none
     declarations := decls
     tactics      := tactics

@@ -1,22 +1,20 @@
 /-
-  LeanKg.Extract.Metadata — Collect ExtractionMetadata.
+  LeanKg.Extract.Metadata - Collect ExtractionMetadata.
 
   Lean v4.29.0:
   - Use `System.FilePath` throughout (not bare `FilePath`)
-  - No `String.trim`, `String.stripPrefix`, `String.dropRight` — use alternatives
+  - No `String.trim`, `String.stripPrefix`, `String.dropRight` - use alternatives
   - `System.FilePath.pathExists : System.FilePath → IO Bool`
 -/
 
 import LeanKg.Schema.Types
 import LeanKg.Frontend.Project
+import LeanKg.Schema.Version
 import Lean
 
 namespace LeanKg
 
 open Lean
-
-def schemaVersion : String := "1.0.0"
-def extractorVersion : String := "0.1.0"
 
 private def trimStr (s : String) : String :=
   let front := s.toList.dropWhile Char.isWhitespace

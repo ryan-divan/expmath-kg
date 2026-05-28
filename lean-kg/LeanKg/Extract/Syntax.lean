@@ -1,12 +1,12 @@
 /-
-  LeanKg.Extract.Syntax — Convert Lean.Syntax to SyntaxRecord.
+  LeanKg.Extract.Syntax - Convert Lean.Syntax to SyntaxRecord.
 
   Lean v4.29.0 SourceInfo is an inductive:
     .original (leading : Substring.Raw) (pos : String.Pos.Raw) (trailing : Substring.Raw) (endPos : String.Pos.Raw)
     .synthetic (pos : String.Pos.Raw) (endPos : String.Pos.Raw) (canonical : Bool)
     .none
   Use SourceInfo.getPos? and getTailPos? (via Syntax.getPos?) rather than
-  accessing SourceInfo fields directly — those are on the Syntax node.
+  accessing SourceInfo fields directly - those are on the Syntax node.
 -/
 
 import LeanKg.Schema.Types

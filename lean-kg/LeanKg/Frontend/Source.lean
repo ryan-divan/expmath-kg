@@ -1,5 +1,5 @@
 /-
-  LeanKg.Frontend.Source — Source file reading, position mapping, slicing.
+  LeanKg.Frontend.Source - Source file reading, position mapping, slicing.
 
   Lean v4.29.0 API notes:
   - Byte positions are `String.Pos.Raw` (not `String.Pos`)
@@ -45,7 +45,7 @@ def rangeOfSyntax (fm : FileMap) (stx : Syntax) : Option SourceRange :=
   | _, _ => none
 
 -- ---------------------------------------------------------------------------
--- Source slicing — uses raw byte offsets via Substring.Raw
+-- Source slicing - uses raw byte offsets via Substring.Raw
 -- ---------------------------------------------------------------------------
 
 def sliceSource (src : String) (r : SourceRange) : String :=

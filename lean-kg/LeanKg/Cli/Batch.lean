@@ -1,5 +1,5 @@
 /-
-  LeanKg.Cli.Batch — Batch extraction of multiple Lean 4 source files.
+  LeanKg.Cli.Batch - Batch extraction of multiple Lean 4 source files.
 -/
 
 import LeanKg.Schema.Types
@@ -21,7 +21,7 @@ open Lean LeanKg
 -- ---------------------------------------------------------------------------
 
 def batchHelpText : String :=
-"lean-kg batch — Batch extract multiple Lean 4 source files
+"lean-kg batch - Batch extract multiple Lean 4 source files
 
 Usage:
   lean-kg batch --root PROJECT_ROOT --dir DIR [options]

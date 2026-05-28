@@ -7,10 +7,10 @@ All notes are specific to `leanprover/lean4:v4.29.0` unless noted.
 
 ## Keywords that cannot be used as identifiers
 
-- `meta` — meta-level programming keyword; use `exMeta`, `mdata`, `md`, etc.
-- `prefix` — notation keyword; use `pre`, `pfx`
-- `forall` — type keyword; use `forall_` as a constructor name
-- `match` — pattern keyword (no alternate needed in identifiers, just avoid)
+- `meta` - meta-level programming keyword; use `exMeta`, `mdata`, `md`, etc.
+- `prefix` - notation keyword; use `pre`, `pfx`
+- `forall` - type keyword; use `forall_` as a constructor name
+- `match` - pattern keyword (no alternate needed in identifiers, just avoid)
 
 ---
 
@@ -91,7 +91,7 @@ Never put a blank line between `| pattern =>` and the first statement of its bod
 - `String.Pos` is the Unicode char-based position type
 - `String.Pos.Raw` (`Nat`) is the byte-offset type used in parser positions
 - `FileMap` methods use `String.Pos.Raw` for byte offsets
-- `sourcePositionOfRaw (fm : FileMap) (pos : String.Pos.Raw)` — use this helper
+- `sourcePositionOfRaw (fm : FileMap) (pos : String.Pos.Raw)` - use this helper
 
 ### `Substring.toString` is deprecated
 Use `Substring.Raw.toString sub` for a `Substring.Raw`.
@@ -139,7 +139,7 @@ BinderInfo is the LAST argument for `lam` and `forallE`.
   walk merged? subtree
 | .node info children =>
   let ctx? := info.updateContext? ctx?
-  -- children is PersistentArray — NOT directly ForIn-iterable!
+  -- children is PersistentArray - NOT directly ForIn-iterable!
   let childArr := children.toArray
   for child in childArr do walk ctx? child
 ```
@@ -394,7 +394,7 @@ olean import. Only `syntax` and `@[builtin_parser]` kinds are registered there.
 | `rw [...]` | `Lean.Parser.Tactic.rwSeq` | `macro (name := rwSeq) "rw " ...` |
 | `have h : T := e` | TBD (check with parse script) | `syntax "have" letConfig letDecl : tactic` |
 
-Verified with `/tmp/FindTacticKind.lean` — parse `example : True ∧ True := by constructor <;> trivial`
+Verified with `/tmp/FindTacticKind.lean` - parse `example : True ∧ True := by constructor <;> trivial`
 and walk the syntax tree.
 
 ### Fix: `builtin_initialize` + `addBuiltin`

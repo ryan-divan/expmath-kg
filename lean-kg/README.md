@@ -2,7 +2,7 @@
 
 Extracts Lean 4 source files into a structured knowledge graph (JSONL or JSON).
 Each file produces records for commands, declarations, source proof/tactic trees
-with intermediate goal states where Lean provides them, and messages — suitable
+with intermediate goal states where Lean provides them, and messages - suitable
 for downstream analysis, training data, or graph construction.
 
 Targets **Lean v4.29.0**.
@@ -43,7 +43,7 @@ Output goes to stdout as JSONL by default.
 | `--allow-errors` | off | Continue past elaboration errors |
 | `--include-values` | off | Include proof term `Expr` JSON |
 | `--include-internal-exprs` | off | Include Lean kernel `Expr` JSON for declarations and goals |
-| `--search-path PATH` | — | Extra `.olean` search path (repeatable) |
+| `--search-path PATH` | - | Extra `.olean` search path (repeatable) |
 
 ### Batch extract a directory
 

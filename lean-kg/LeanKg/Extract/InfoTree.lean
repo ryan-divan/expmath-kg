@@ -1,5 +1,5 @@
 /-
-  LeanKg.Extract.InfoTree — Walk InfoTree and collect TacticRecords.
+  LeanKg.Extract.InfoTree - Walk InfoTree and collect TacticRecords.
 
   Lean v4.29.0 InfoTree API:
   - `InfoTree.context (partial : PartialContextInfo) (child : InfoTree) : InfoTree`
@@ -7,7 +7,7 @@
   - `InfoTree.hole (mvarId : MVarId) : InfoTree`
   - `PartialContextInfo.mergeIntoOuter? : PartialContextInfo → Option ContextInfo → Option ContextInfo`
   - `Info.updateContext? : Option ContextInfo → Info → Option ContextInfo`
-  - `PersistentArray` is NOT directly iterable — use `.toArray` for `for` loops
+  - `PersistentArray` is NOT directly iterable - use `.toArray` for `for` loops
 -/
 
 import LeanKg.Schema.Types
@@ -59,41 +59,43 @@ partial def walkInfoTree
     (tree      : InfoTree)
     (includeExprs : Bool := false)
     (includeWrapperTactics : Bool := false)
+    (haveSeenNonEmptyBeforeGoals : Bool)
     : InfoTreeM Unit := do
   if treeDepth > maxTreeRecursionDepth then return ()
   match tree with
   | .hole _ => pure ()
   | .context partialCtx subtree =>
     let merged? := partialCtx.mergeIntoOuter? ctx?
-    walkInfoTree srcCtx cmdId cmdIdx depth (treeDepth + 1) parentId? declName? merged? subtree includeExprs includeWrapperTactics
+    walkInfoTree srcCtx cmdId cmdIdx depth (treeDepth + 1) parentId? declName? merged? subtree includeExprs includeWrapperTactics haveSeenNonEmptyBeforeGoals
   | .node info children =>
     let ctx? := info.updateContext? ctx?
-    -- PersistentArray is not directly ForIn-iterable — convert first
+    -- PersistentArray is not directly ForIn-iterable - convert first
     let childArr := children.toArray
     match info with
     | .ofTacticInfo tinfo =>
       match ctx? with
       | none =>
         for child in childArr do
-          walkInfoTree srcCtx cmdId cmdIdx (depth + 1) (treeDepth + 1) parentId? declName? ctx? child includeExprs includeWrapperTactics
+          walkInfoTree srcCtx cmdId cmdIdx (depth + 1) (treeDepth + 1) parentId? declName? ctx? child includeExprs includeWrapperTactics haveSeenNonEmptyBeforeGoals
       | some ctxInfo =>
         let cls := classifyTactic tinfo.stx
         if !includeWrapperTactics && !cls.isUserFacing then
           unless shouldSkipGeneratedSubtree tinfo.stx do
             for child in childArr do
-              walkInfoTree srcCtx cmdId cmdIdx depth (treeDepth + 1) parentId? declName? (some ctxInfo) child includeExprs includeWrapperTactics
+              walkInfoTree srcCtx cmdId cmdIdx depth (treeDepth + 1) parentId? declName? (some ctxInfo) child includeExprs includeWrapperTactics haveSeenNonEmptyBeforeGoals
         else
           let idx ← nextIndex
-          let t ← liftM (extractTacticInfo srcCtx cmdId cmdIdx idx depth parentId? declName? ctxInfo tinfo includeExprs)
+          let t ← liftM (extractTacticInfo srcCtx cmdId cmdIdx idx depth parentId? declName? ctxInfo tinfo includeExprs (not haveSeenNonEmptyBeforeGoals))
+          let beforeGoalState := (Array.size t.goalsBefore > 0) || haveSeenNonEmptyBeforeGoals
           let childStartCount := (← get).counter
           for child in childArr do
-            walkInfoTree srcCtx cmdId cmdIdx (depth + 1) (treeDepth + 1) (some t.id) declName? (some ctxInfo) child includeExprs includeWrapperTactics
+            walkInfoTree srcCtx cmdId cmdIdx (depth + 1) (treeDepth + 1) (some t.id) declName? (some ctxInfo) child includeExprs includeWrapperTactics beforeGoalState
           let allTactics := (← get).tactics
           let childIds := allTactics.toList.drop childStartCount |>.map (·.id) |>.toArray
           addTactic { t with childIds := childIds }
     | _ =>
       for child in childArr do
-        walkInfoTree srcCtx cmdId cmdIdx depth (treeDepth + 1) parentId? declName? ctx? child includeExprs includeWrapperTactics
+        walkInfoTree srcCtx cmdId cmdIdx depth (treeDepth + 1) parentId? declName? ctx? child includeExprs includeWrapperTactics haveSeenNonEmptyBeforeGoals
 
 -- ---------------------------------------------------------------------------
 -- Entry point
@@ -110,7 +112,7 @@ def extractTacticsFromTrees
     : IO (Array TacticRecord) := do
   let mut st : InfoTreeState := {}
   for tree in trees do
-    let (_, newSt) ← (walkInfoTree srcCtx cmdId cmdIdx 0 0 none declName? none tree includeExprs includeWrapperTactics).run st
+    let (_, newSt) ← (walkInfoTree srcCtx cmdId cmdIdx 0 0 none declName? none tree includeExprs includeWrapperTactics false).run st
     st := newSt
   pure st.tactics
 
@@ -306,7 +308,7 @@ partial def flattenSourceProofNode
       else
         pure (#[], #[])
     | none => pure (#[], #[])
-  let slice := sourceSliceOf srcCtx stx
+  --let slice := sourceSliceOf srcCtx stx
   let record : TacticRecord := {
     id := id
     commandId := cmdId
@@ -322,9 +324,9 @@ partial def flattenSourceProofNode
     role := cls.role
     branchLabel? := cls.branchLabel?
     range? := rangeOfSyntax srcCtx.fileMap stx
-    source := slice.text
-    sourceOrigin := slice.origin
-    reprint? := reprints stx
+    --source := slice.text
+    --sourceOrigin := slice.origin
+    --reprint? := reprints stx
     syntaxRec := toSyntaxRecord srcCtx.fileMap stx
     syntaxKind := stx.getKind.toString
     elaborator := cand?.map (·.elaborator) |>.getD ""
@@ -333,6 +335,7 @@ partial def flattenSourceProofNode
     isWrapper := cls.isWrapper
     goalsBefore := goalsBefore
     goalsAfter := goalsAfter
+    goalFlag := false
   }
   pure (#[record] ++ childRecords, idx, id)
 

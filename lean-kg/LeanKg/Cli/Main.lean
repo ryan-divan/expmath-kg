@@ -1,5 +1,5 @@
 /-
-  LeanKg.Cli.Main — Command-line interface for lean-kg.
+  LeanKg.Cli.Main - Command-line interface for lean-kg.
 -/
 
 import LeanKg.Schema.Types
@@ -10,6 +10,7 @@ import LeanKg.Frontend.Project
 import LeanKg.Frontend.Driver
 import LeanKg.Extract.Command
 import LeanKg.Extract.Metadata
+import LeanKg.Schema.Version
 import Lean
 
 namespace LeanKg.Cli
@@ -21,7 +22,7 @@ open Lean LeanKg
 -- ---------------------------------------------------------------------------
 
 def helpText : String :=
-"lean-kg v0.1.0 — Lean 4 knowledge graph extractor (Lean v4.29.0)
+s!"lean-kg v{extractorVersion} - Lean 4 knowledge graph extractor (Lean v{expectedLeanVersion})
 
 Usage:
   lean-kg extract [options]
@@ -30,7 +31,7 @@ Usage:
   lean-kg --help"
 
 def extractHelpText : String :=
-"lean-kg extract — Extract a Lean 4 source file
+"lean-kg extract - Extract a Lean 4 source file
 
 Usage:
   lean-kg extract --root PROJECT_ROOT --file FILE [options]
@@ -123,6 +124,10 @@ private def tryIO (act : IO α) : IO (Option α) :=
 -- Core extraction logic (separated from arg parsing for clarity)
 -- ---------------------------------------------------------------------------
 
+-- TODO: we had all tactics printed separately for debugging purposes but that is
+--       redundant with the tactics in the commands.  currently commented out in the
+--       code below: delete commented out code when we decide we really don't want them
+--       emitted separate from the decls ever again.
 private def buildOutput
     (args          : ExtractArgs)
     (exMeta          : ExtractionMetadata)
@@ -147,20 +152,20 @@ private def buildOutput
   let sv := exMeta.schemaVersion
   let sf := args.sourceFile
   let mn := exMeta.moduleName
-  let outLines : Array String :=
-    #[recordLine sv sf mn "metadata" (toJson exMeta)]
-    ++ commandRecords.map (fun c => recordLine sv sf mn "command" (toJson c))
-    ++ allDecls.map (fun d => recordLine sv sf mn "declaration" (toJson d))
-    ++ allTactics.map (fun t => recordLine sv sf mn "tactic" (toJson t))
-    ++ #[recordLine sv sf mn "file_summary" (toJson summary)]
   if args.format == "jsonl" then
+    let outLines : Array String :=
+      #[recordLine sv sf mn "metadata" (toJson exMeta)]
+      ++ commandRecords.map (fun c => recordLine sv sf mn "command" (toJson c))
+      ++ allDecls.map (fun d => recordLine sv sf mn "declaration" (toJson d))
+      --++ allTactics.map (fun t => recordLine sv sf mn "tactic" (toJson t))
+      ++ #[recordLine sv sf mn "file_summary" (toJson summary)]
     writeOutput ("\n".intercalate outLines.toList) args.outputFile?
   else
     let obj := fieldsToJson [
       ("metadata",     toJson exMeta),
       ("commands",     toJson commandRecords),
       ("declarations", toJson allDecls),
-      ("tactics",      toJson allTactics),
+      --("tactics",      toJson allTactics),
       ("messages",     toJson allMessages),
       ("summary",      toJson summary)
     ]

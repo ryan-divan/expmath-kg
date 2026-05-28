@@ -1,11 +1,11 @@
 /-
-  LeanKg.Extract.Expr — Convert Lean.Expr and Lean.Level to ExprRecord/LevelRecord.
+  LeanKg.Extract.Expr - Convert Lean.Expr and Lean.Level to ExprRecord/LevelRecord.
 
   Lean v4.29.0 constructor argument orders (differ from what docs might suggest):
   - `Expr.lam (binderName : Name) (domain : Expr) (body : Expr) (binderInfo : BinderInfo)`
   - `Expr.forallE (binderName : Name) (domain : Expr) (body : Expr) (binderInfo : BinderInfo)`
   - `Expr.letE (declName : Name) (type : Expr) (value : Expr) (body : Expr) (nonDep : Bool)`
-  All recursive — need `Nonempty` on return types for `partial` to compile.
+  All recursive - need `Nonempty` on return types for `partial` to compile.
 -/
 
 import LeanKg.Schema.Types
@@ -203,7 +203,7 @@ partial def surfaceExprStr : SurfaceExprRecord → String
   | .truncated _ => "…"
 
 -- ---------------------------------------------------------------------------
--- Safe pure expression pretty-printer (no MetaM — never crashes)
+-- Safe pure expression pretty-printer (no MetaM - never crashes)
 -- Meta.ppExpr crashes on structure types (And, Prod, etc.) when the
 -- delaborator tries to reconstruct struct literal notation.  This formatter
 -- avoids MetaM entirely and is safe to call anywhere.

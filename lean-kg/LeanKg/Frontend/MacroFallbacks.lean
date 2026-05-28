@@ -1,5 +1,5 @@
 /-
-  LeanKg.Frontend.MacroFallbacks — Builtin macro fallbacks for notations that
+  LeanKg.Frontend.MacroFallbacks - Builtin macro fallbacks for notations that
   fail to elaborate when their olean-imported entries return unsupportedSyntax.
 
   The notations /\, \/, =, ≠, and exists are defined in Init with @[macro]

@@ -1,5 +1,5 @@
 /-
-  LeanKg.Extract.Goal — Extract GoalRecord and HypothesisRecord from MetaM context.
+  LeanKg.Extract.Goal - Extract GoalRecord and HypothesisRecord from MetaM context.
 
   Lean v4.29.0:
   - `ContextInfo.runMetaM (ci : ContextInfo) (lctx : LocalContext) (m : MetaM α) : IO α`

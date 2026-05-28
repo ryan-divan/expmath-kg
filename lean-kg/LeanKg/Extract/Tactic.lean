@@ -1,10 +1,10 @@
 /-
-  LeanKg.Extract.Tactic — Extract TacticRecord from TacticInfo.
+  LeanKg.Extract.Tactic - Extract TacticRecord from TacticInfo.
 
   Lean v4.29.0:
   - `TacticInfo.goalsBefore : List MVarId` (already a List, no .toList needed)
   - `TacticInfo.elaborator : Name`
-  - `String.leftpad` does not exist — use custom helper
+  - `String.leftpad` does not exist - use custom helper
 -/
 
 import LeanKg.Schema.Types
@@ -103,6 +103,7 @@ def extractTacticInfo
     (ctxInfo    : ContextInfo)
     (tinfo      : TacticInfo)
     (includeExprs : Bool := false)
+    (keepBeforeGoalState : Bool)
     : IO TacticRecord := do
   let stx := tinfo.stx
   let cls := classifyTactic stx
@@ -110,8 +111,8 @@ def extractTacticInfo
   let doProfile ← profileEnabled
   profileLog doProfile s!"{id}: tactic start kind={stx.getKind} elaborator={tinfo.elaborator} before={tinfo.goalsBefore.length} after={tinfo.goalsAfter.length}"
 
-  let slice    := sourceSliceOf srcCtx stx
-  let reprint? := reprints stx
+  --let slice    := sourceSliceOf srcCtx stx
+  --let reprint? := reprints stx
   let sRec     := toSyntaxRecord srcCtx.fileMap stx
   let range?   := rangeOfSyntax srcCtx.fileMap stx
 
@@ -137,16 +138,17 @@ def extractTacticInfo
     role             := "tactic"
     branchLabel?     := none
     range?           := range?
-    source           := slice.text
-    sourceOrigin     := slice.origin
-    reprint?         := reprint?
+    --source           := slice.text
+    --sourceOrigin     := slice.origin
+    --reprint?         := reprint?
     syntaxRec        := sRec
     syntaxKind       := stx.getKind.toString
     elaborator       := tinfo.elaborator.toString
     elaborationMatched := true
     isUserFacing     := cls.isUserFacing
     isWrapper        := cls.isWrapper
-    goalsBefore      := goalsBefore
+    goalFlag         := keepBeforeGoalState
+    goalsBefore      := if keepBeforeGoalState then goalsBefore else Array.empty
     goalsAfter       := goalsAfter
   }
 

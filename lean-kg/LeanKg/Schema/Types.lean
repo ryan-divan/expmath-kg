@@ -1,5 +1,5 @@
 /-
-  LeanKg.Schema.Types — Internal extracted data structures.
+  LeanKg.Schema.Types - Internal extracted data structures.
 
   These are the canonical internal representations. JSON encoders live in
   Schema.Json. Nothing outside Schema/ should build Json objects directly
@@ -142,9 +142,9 @@ structure TacticRecord where
   role            : String    -- "proof" | "sequence" | "branch" | "tactic"
   branchLabel?    : Option String
   range?          : Option SourceRange
-  source          : String
-  sourceOrigin    : String    -- "slice" | "reprint" | "unknown"
-  reprint?        : Option String
+  --source          : String
+  --sourceOrigin    : String    -- "slice" | "reprint" | "unknown"
+  --reprint?        : Option String
   syntaxRec       : SyntaxRecord
   syntaxKind      : String
   elaborator      : String
@@ -153,6 +153,7 @@ structure TacticRecord where
   isWrapper       : Bool
   goalsBefore     : Array GoalRecord
   goalsAfter      : Array GoalRecord
+  goalFlag        : Bool
   deriving Repr
 
 -- ---------------------------------------------------------------------------
@@ -195,9 +196,9 @@ structure CommandRecord where
   index        : Nat
   kind         : String
   range?       : Option SourceRange
-  source       : String
-  sourceOrigin : String
-  reprint?     : Option String
+  --source       : String
+  --sourceOrigin : String
+  --reprint?     : Option String
   namespace?   : Option String
   declarations : Array DeclarationRecord
   tactics      : Array TacticRecord

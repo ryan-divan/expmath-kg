@@ -1,12 +1,12 @@
 /-
-  LeanKg.Extract.Declaration — Env diff and ConstantInfo → DeclarationRecord.
+  LeanKg.Extract.Declaration - Env diff and ConstantInfo → DeclarationRecord.
 
   Lean v4.29.0:
-  - No `HashSet` in core without Std — use `Lean.NameSet` (RBTree Name Name.quickCmp) for Name sets
+  - No `HashSet` in core without Std - use `Lean.NameSet` (RBTree Name Name.quickCmp) for Name sets
   - `Lean.findDocString? : Environment → Name → optParam Bool → IO (Option String)`
   - `Meta.ppExpr` must be run through CoreM/IO via `.run {} {} |>.run coreCtx coreState |>.toBaseIO`
-  - `Expr.lam (bn : Name) (dom : Expr) (body : Expr) (bi : BinderInfo)` — BinderInfo is LAST
-  - `Expr.forallE (bn : Name) (dom : Expr) (body : Expr) (bi : BinderInfo)` — BinderInfo is LAST
+  - `Expr.lam (bn : Name) (dom : Expr) (body : Expr) (bi : BinderInfo)` - BinderInfo is LAST
+  - `Expr.forallE (bn : Name) (dom : Expr) (body : Expr) (bi : BinderInfo)` - BinderInfo is LAST
   - `Expr.letE (n : Name) (t : Expr) (v : Expr) (b : Expr) (nonDep : Bool)`
 -/
 
@@ -33,6 +33,9 @@ def envDiff (envBefore envAfter : Environment) : Array Name :=
 
 -- ---------------------------------------------------------------------------
 -- Generated declaration heuristic
+--
+-- NOTE: this approach is brittle since it relies in a predefined set of
+--       strings to find.  TODO: is there a better way?
 -- ---------------------------------------------------------------------------
 
 def isGenerated (n : Name) : Bool :=
@@ -73,7 +76,7 @@ def safetyStr : DefinitionSafety → String
   | .partial => "partial"
 
 -- ---------------------------------------------------------------------------
--- Dependency extraction — traverse .const nodes
+-- Dependency extraction - traverse .const nodes
 -- Note: Expr.lam/forallE have BinderInfo as the LAST argument in v4.29.0
 -- Depth-limited to prevent native stack overflow on deeply nested types.
 -- ---------------------------------------------------------------------------
@@ -120,7 +123,7 @@ def constantKind : ConstantInfo → String
   | .ctorInfo _    => "ctor"
   | .recInfo _     => "recursor"
 
--- Safe, crash-free expression pretty-printer — uses safeExprStr from Expr.lean.
+-- Safe, crash-free expression pretty-printer - uses safeExprStr from Expr.lean.
 private def ppExprIO (_ : Environment) (e : Expr) : IO String :=
   pure (safeExprStr e)
 

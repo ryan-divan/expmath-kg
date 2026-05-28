@@ -1,5 +1,5 @@
 /-
-  LeanKg.Schema.Validate — Record-level schema validation.
+  LeanKg.Schema.Validate - Record-level schema validation.
 -/
 
 import LeanKg.Schema.Types

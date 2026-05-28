@@ -1,5 +1,5 @@
 /-
-  LeanKg.Schema.Json — ToJson instances for all schema types.
+  LeanKg.Schema.Json - ToJson instances for all schema types.
 -/
 
 import LeanKg.Schema.Types
@@ -199,8 +199,8 @@ instance : ToJson TacticRecord where
       ("sibling_count",    jnat t.siblingCount),
       ("index_in_command", jnat t.indexInCommand),
       ("role",             jstr t.role),
-      ("source",           jstr t.source),
-      ("source_origin",    jstr t.sourceOrigin),
+      --("source",           jstr t.source),
+      --("source_origin",    jstr t.sourceOrigin),
       ("syntax_kind",      jstr t.syntaxKind),
       ("elaborator",       jstr t.elaborator),
       ("elaboration_matched", jbool t.elaborationMatched),
@@ -209,6 +209,7 @@ instance : ToJson TacticRecord where
       ("child_ids",        toJson t.childIds),
       ("goals_before",     toJson t.goalsBefore),
       ("goals_after",      toJson t.goalsAfter),
+      ("goal_flag",        jbool t.goalFlag),
       ("syntaxRec",        toJson t.syntaxRec),
     ]
     fieldsToJson (base
@@ -217,8 +218,8 @@ instance : ToJson TacticRecord where
       ++ optField "prev_sibling_id"  (t.prevSiblingId?.map jstr)
       ++ optField "next_sibling_id"  (t.nextSiblingId?.map jstr)
       ++ optField "branch_label"     (t.branchLabel?.map jstr)
-      ++ optField "range"            (t.range?.map toJson)
-      ++ optField "reprint"          (t.reprint?.map jstr))
+      --     ++ optField "reprint"          (t.reprint?.map jstr)
+      ++ optField "range"            (t.range?.map toJson))
 
 -- ---------------------------------------------------------------------------
 -- DeclarationRecord
@@ -264,15 +265,15 @@ instance : ToJson CommandRecord where
       ("id",            jstr c.id),
       ("index",         jnat c.index),
       ("kind",          jstr c.kind),
-      ("source",        jstr c.source),
-      ("source_origin", jstr c.sourceOrigin),
+      --("source",        jstr c.source),
+      --("source_origin", jstr c.sourceOrigin),
       ("declarations",  toJson c.declarations),
       ("tactics",       toJson c.tactics),
       ("messages",      toJson c.messages)
     ]
     fieldsToJson (base
       ++ optField "range"     (c.range?.map toJson)
-      ++ optField "reprint"   (c.reprint?.map jstr)
+      -- ++ optField "reprint"   (c.reprint?.map jstr)
       ++ optField "namespace" (c.namespace?.map jstr))
 
 -- ---------------------------------------------------------------------------

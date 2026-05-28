@@ -1,5 +1,5 @@
 /-
-  LeanKg.Frontend.TacticFallbacks — builtin macro fallbacks for tactic macros
+  LeanKg.Frontend.TacticFallbacks - builtin macro fallbacks for tactic macros
   whose imported olean entries are unavailable when lean-kg builds frontend
   environments with processHeader/importModules.
 

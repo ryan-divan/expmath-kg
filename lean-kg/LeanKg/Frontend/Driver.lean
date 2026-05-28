@@ -1,5 +1,5 @@
 /-
-  LeanKg.Frontend.Driver — Command-by-command file processing.
+  LeanKg.Frontend.Driver - Command-by-command file processing.
 
   Interim implementation: processes all commands via per-command elaboration.
   The interface is designed for replacement with Lean.Language.Lean.process
@@ -66,7 +66,7 @@ private def profileLog (enabled : Bool) (msg : String) : IO Unit := do
     IO.eprintln s!"[lean-kg profile {ms}ms] {msg}"
 
 -- ---------------------------------------------------------------------------
--- CommandSnapshot — one per top-level Lean command
+-- CommandSnapshot - one per top-level Lean command
 -- ---------------------------------------------------------------------------
 
 structure CommandSnapshot where

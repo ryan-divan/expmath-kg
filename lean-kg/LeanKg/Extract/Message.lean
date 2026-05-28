@@ -1,5 +1,5 @@
 /-
-  LeanKg.Extract.Message — Convert Lean.Message to MessageRecord.
+  LeanKg.Extract.Message - Convert Lean.Message to MessageRecord.
 
   Lean v4.29.0:
   - `Message.pos : Position` (line/column, 1-indexed line)

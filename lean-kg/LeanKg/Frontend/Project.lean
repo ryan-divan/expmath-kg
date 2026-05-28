@@ -1,10 +1,10 @@
 /-
-  LeanKg.Frontend.Project — Project root resolution, toolchain, search paths,
+  LeanKg.Frontend.Project - Project root resolution, toolchain, search paths,
   and Lean frontend initialization.
 
   Lean v4.29.0 API notes:
-  - `Lean.initSearchPath (sysroot : System.FilePath) : IO Unit` — mutates global
-  - `Lean.searchPathRef : IO.Ref SearchPath` — for reading/setting
+  - `Lean.initSearchPath (sysroot : System.FilePath) : IO Unit` - mutates global
+  - `Lean.searchPathRef : IO.Ref SearchPath` - for reading/setting
   - `System.FilePath` is the correct path type (field names must not shadow it)
   - `Lean.Elab.processHeader` signature:
       processHeader (header : HeaderSyntax) (opts : Options) (messages : MessageLog)
