@@ -1,0 +1,191 @@
+{
+  "commands": [
+    {
+      "declarations": [
+        {
+          "attributes": [],
+          "command_id": "cmd-000000",
+          "dependencies": [
+            "Nat"
+          ],
+          "dependency_refs": [
+            {
+              "module": "Init.Prelude",
+              "name": "Nat"
+            }
+          ],
+          "id": "decl-000000",
+          "is_generated": false,
+          "kind": "def",
+          "level_params": [],
+          "name": "myNat",
+          "reducibility": "regular(2)",
+          "safety": "safe",
+          "type_pretty": "Nat",
+          "type_syntax": {
+            "module": "Init.Prelude",
+            "name": "Nat",
+            "type": "global"
+          }
+        }
+      ],
+      "id": "cmd-000000",
+      "index": 0,
+      "kind": "Lean.Parser.Command.declaration",
+      "messages": [],
+      "range": {
+        "start": {
+          "byte_offset": 0,
+          "column": 0,
+          "line": 1
+        },
+        "stop": {
+          "byte_offset": 21,
+          "column": 21,
+          "line": 1
+        }
+      },
+      "tactics": []
+    },
+    {
+      "declarations": [
+        {
+          "attributes": [],
+          "command_id": "cmd-000001",
+          "dependencies": [
+            "Nat"
+          ],
+          "dependency_refs": [
+            {
+              "module": "Init.Prelude",
+              "name": "Nat"
+            }
+          ],
+          "id": "decl-000001",
+          "is_generated": false,
+          "kind": "def",
+          "level_params": [],
+          "name": "double",
+          "reducibility": "regular(3)",
+          "safety": "safe",
+          "type_pretty": "(Nat \u2192 Nat)",
+          "type_syntax": {
+            "args": [
+              {
+                "module": "Init.Prelude",
+                "name": "Nat",
+                "type": "global"
+              },
+              {
+                "module": "Init.Prelude",
+                "name": "Nat",
+                "type": "global"
+              }
+            ],
+            "op": "\u2192",
+            "type": "op"
+          }
+        }
+      ],
+      "id": "cmd-000001",
+      "index": 1,
+      "kind": "Lean.Parser.Command.declaration",
+      "messages": [],
+      "range": {
+        "start": {
+          "byte_offset": 23,
+          "column": 0,
+          "line": 3
+        },
+        "stop": {
+          "byte_offset": 58,
+          "column": 35,
+          "line": 3
+        }
+      },
+      "tactics": []
+    }
+  ],
+  "declarations": [
+    {
+      "attributes": [],
+      "command_id": "cmd-000000",
+      "dependencies": [
+        "Nat"
+      ],
+      "dependency_refs": [
+        {
+          "module": "Init.Prelude",
+          "name": "Nat"
+        }
+      ],
+      "id": "decl-000000",
+      "is_generated": false,
+      "kind": "def",
+      "level_params": [],
+      "name": "myNat",
+      "reducibility": "regular(2)",
+      "safety": "safe",
+      "type_pretty": "Nat",
+      "type_syntax": {
+        "module": "Init.Prelude",
+        "name": "Nat",
+        "type": "global"
+      }
+    },
+    {
+      "attributes": [],
+      "command_id": "cmd-000001",
+      "dependencies": [
+        "Nat"
+      ],
+      "dependency_refs": [
+        {
+          "module": "Init.Prelude",
+          "name": "Nat"
+        }
+      ],
+      "id": "decl-000001",
+      "is_generated": false,
+      "kind": "def",
+      "level_params": [],
+      "name": "double",
+      "reducibility": "regular(3)",
+      "safety": "safe",
+      "type_pretty": "(Nat \u2192 Nat)",
+      "type_syntax": {
+        "args": [
+          {
+            "module": "Init.Prelude",
+            "name": "Nat",
+            "type": "global"
+          },
+          {
+            "module": "Init.Prelude",
+            "name": "Nat",
+            "type": "global"
+          }
+        ],
+        "op": "\u2192",
+        "type": "op"
+      }
+    }
+  ],
+  "messages": [],
+  "metadata": {
+    "module_name": "tests.fixtures.simple_def",
+    "packages": [],
+    "project_root": ".",
+    "source_file": "tests/fixtures/simple_def.lean",
+    "source_file_relative": "tests/fixtures/simple_def.lean"
+  },
+  "summary": {
+    "command_count": 2,
+    "declaration_count": 2,
+    "error_count": 0,
+    "module_name": "tests.fixtures.simple_def",
+    "source_file": "tests/fixtures/simple_def.lean",
+    "status": "ok",
+    "tactic_count": 0
+  }
+}

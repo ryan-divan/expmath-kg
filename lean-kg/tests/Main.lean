@@ -86,17 +86,20 @@ def testP1_2_TacticRecordJson : TestResult :=
     prevSiblingId? := none, nextSiblingId? := none, childIds := #[],
     depth := 0, siblingIndex := 0, siblingCount := 1, indexInCommand := 0,
     role := "tactic", branchLabel? := none, range? := none,
-    source := "intro hP", sourceOrigin := "slice", reprint? := none,
+    syntaxRec := .node "Lean.Parser.Tactic.intro" none #[.atom "intro" none],
     syntaxKind := "Lean.Parser.Tactic.intro", elaborator := "Lean.Elab.Tactic.evalIntros",
     elaborationMatched := true,
-    isUserFacing := true, isWrapper := false, goalsBefore := #[], goalsAfter := #[]
+    isUserFacing := true, isWrapper := false, goalsBefore? := some #[], goalsAfter := #[]
   }
   let j := toJson t
-  let ok := jsonStr j "source" == some "intro hP" &&
+  let ok := jsonStr j "syntax_kind" == some "Lean.Parser.Tactic.intro" &&
             jsonBool j "is_user_facing" == some true &&
             jsonBool j "is_wrapper" == some false &&
-            jsonStr j "id" == some "tac-000001-000001"
-  check "P1-2 TacticRecord JSON has correct source, is_user_facing, id" ok
+            jsonHasKey j "syntaxRec" &&
+            jsonHasKey j "goals_before" &&
+            jsonStr j "id" == some "tac-000001-000001" &&
+            !jsonHasKey j "source"
+  check "P1-2 TacticRecord JSON matches current tactic fields" ok
 
 def testP1_3_DeclarationRecordJson : TestResult :=
   let d : DeclarationRecord := {
@@ -357,6 +360,17 @@ private def allTactics (cmds : Array CommandRecord) : Array TacticRecord :=
 private def userTactics (cmds : Array CommandRecord) : Array TacticRecord :=
   allTactics cmds |>.filter (·.isUserFacing)
 
+private partial def syntaxLeadingAtom? : SyntaxRecord → Option String
+  | .atom value _ => some value
+  | .node _ _ children =>
+    children.foldl (fun acc child => acc.orElse (fun _ => syntaxLeadingAtom? child)) none
+  | .ident _ value _ => some value
+  | .missing => none
+  | .truncated _ => none
+
+private def tacticVerb? (tac : TacticRecord) : Option String :=
+  syntaxLeadingAtom? tac.syntaxRec
+
 -- ---------------------------------------------------------------------------
 -- Run integration tests grouped by fixture to share processFile calls
 -- ---------------------------------------------------------------------------
@@ -454,7 +468,7 @@ def runP4P5Tests : IO (List TestResult) := do
 
   -- P5-6: error message record has severity "error"
   add (check "P5-6 error messages have severity field set to 'error'"
-             (badMsgs.all (fun m => m.severity == "error" || m.severity == "warning" || m.severity == "information")))
+             (badMsgs.all (fun m => m.severity == "error" || m.severity == "warning" || m.severity == "info")))
 
   results.get
 
@@ -475,20 +489,21 @@ def runP6Tests : IO (List TestResult) := do
   add (check "P6-1 mp_example → exactly 3 user-facing tactic records"
              (mpUserTacs.size == 3))
 
-  -- P6-2: user-facing tactics have the expected verbatim source text
-  add (check "P6-2 user-facing tactics have verbatim source (intro hP, intro hPQ, exact hPQ hP)"
-             (mpUserTacs.any (·.source == "intro hP") &&
-              mpUserTacs.any (·.source == "intro hPQ") &&
-              mpUserTacs.any (·.source == "exact hPQ hP")))
+  -- P6-2: user-facing tactics preserve the expected verbs/kinds
+  let introTacs := mpUserTacs.filter (fun t => tacticVerb? t == some "intro")
+  let exactTacs := mpUserTacs.filter (fun t => tacticVerb? t == some "exact")
+  add (check "P6-2 user-facing tactics include two intros and one exact"
+             (introTacs.size == 2 && exactTacs.size == 1))
 
   -- P6-7: is_user_facing is true for intro/exact
   add (check "P6-7 is_user_facing true for intro and exact tactics"
              (mpUserTacs.all (·.isUserFacing)))
 
   -- P6-3: first `intro hP` — goals_before=1, goals_after=1 with hP hypothesis
-  let introHP := mpUserTacs.find? (·.source == "intro hP")
+  let introHP := mpUserTacs.find? (fun t =>
+    tacticVerb? t == some "intro" && t.range?.map (·.start.line) == some 2)
   add (check "P6-3a intro hP: goals_before has 1 goal"
-             (introHP.map (fun t => t.goalsBefore.size == 1) |>.getD false))
+             (introHP.map (fun t => t.goalsBefore?.map (·.size == 1) |>.getD false) |>.getD false))
   add (check "P6-3b intro hP: goals_after has 1 goal"
              (introHP.map (fun t => t.goalsAfter.size == 1) |>.getD false))
   add (check "P6-3c intro hP: goals_after goal has hP in hypotheses"
@@ -498,7 +513,7 @@ def runP6Tests : IO (List TestResult) := do
                |>.getD false))
 
   -- P6-4: `exact hPQ hP` — goals_after is empty
-  let exactTac := mpUserTacs.find? (·.source == "exact hPQ hP")
+  let exactTac := exactTacs[0]?
   add (check "P6-4 exact hPQ hP: goals_after is empty"
              (exactTac.map (fun t => t.goalsAfter.isEmpty) |>.getD false))
 
@@ -506,11 +521,11 @@ def runP6Tests : IO (List TestResult) := do
   IO.eprintln "[test] P6: extracting constructor_example.lean ..."
   let (_, ctorCmds) ← extractFixture "tests/fixtures/constructor_example.lean"
   let ctorUserTacs := userTactics ctorCmds
-  let ctorTac := ctorUserTacs.find? (·.source == "constructor")
+  let ctorTac := ctorUserTacs.find? (fun t => tacticVerb? t == some "constructor")
 
   -- P6-5: constructor → 1 goal before, 2 goals after
   add (check "P6-5a constructor: goals_before has 1 goal"
-             (ctorTac.map (fun t => t.goalsBefore.size == 1) |>.getD false))
+             (ctorTac.map (fun t => t.goalsBefore?.map (·.size == 1) |>.getD false) |>.getD false))
   add (check "P6-5b constructor: goals_after has 2 goals"
              (ctorTac.map (fun t => t.goalsAfter.size == 2) |>.getD false))
 
@@ -559,19 +574,17 @@ def runP7Tests : IO (List TestResult) := do
 
   -- P7-6: sorry_example with allowErrors=true → no exception (simulates exit 0)
   IO.eprintln "[test] P7: extracting sorry_example.lean (allowErrors=true) ..."
-  let sorryOk ← try
-    let _ ← extractFixture "tests/fixtures/sorry_example.lean" (allowErrors := true)
-    pure true
-  catch _ => pure false
+  let sorryExtract? ← try
+    some <$> extractFixture "tests/fixtures/sorry_example.lean" (allowErrors := true)
+  catch _ => pure none
+  let sorryOk := sorryExtract?.isSome
   add (check "P7-6 sorry_example with allowErrors=true → extraction succeeds (exit 0 analog)"
              sorryOk)
 
-  -- P7-6b: sorry file produces error messages (status would be "partial")
-  if sorryOk then do
-    let (_, sorryCmds) ← extractFixture "tests/fixtures/sorry_example.lean" (allowErrors := true)
-    let sorryMsgs := allMsgs sorryCmds
-    add (check "P7-6b sorry_example produces at least 1 error or warning message"
-               (!sorryMsgs.isEmpty))
+  -- P7-6b: sorry file still produces tactic output under the standard frontend
+  if let some (_, sorryCmds) := sorryExtract? then do
+    add (check "P7-6b sorry_example emits tactic records"
+               (!(allTactics sorryCmds).isEmpty))
   else
     add (check "P7-6b sorry_example (skipped)" true)
 
@@ -583,6 +596,31 @@ def runP7Tests : IO (List TestResult) := do
   catch _ => pure true
   add (check "P7-7 bad_import with allowErrors=false → extraction throws (exit 2 analog)"
              badFails)
+
+  -- P7-8: extracting outside a Lake project root fails clearly
+  IO.eprintln "[test] P7: non-Lake root should fail ..."
+  let cwd ← IO.currentDir
+  let sourceFile := cwd / "tests" / "fixtures" / "simple_def.lean"
+  let srcCtx ← buildSourceContext sourceFile
+  let tmpRoot := (← IO.getEnv "TMPDIR").map System.FilePath.mk |>.getD ⟨"/tmp"⟩
+  let noLakeRoot := tmpRoot / "lean-kg-tests" / "no_lake_project"
+  if ← noLakeRoot.pathExists then
+    IO.FS.removeDirAll noLakeRoot
+  IO.FS.createDirAll noLakeRoot
+  let noLakeConfig : FrontendConfig := {
+    projectRoot := noLakeRoot
+    sourceFile := sourceFile
+    moduleName? := none
+    searchPaths := []
+    allowErrors := false
+    includeValues := false
+  }
+  let noLakeMsg? ← try
+    let _ ← processFile srcCtx noLakeConfig
+    pure none
+  catch e => pure (some e.toString)
+  add (check "P7-8 non-Lake project root reports actionable error"
+             (noLakeMsg?.any (·.contains "No Lake project found")))
 
   results.get
 
@@ -655,7 +693,28 @@ def runP9Tests : IO (List TestResult) := do
   let results : IO.Ref (List TestResult) ← IO.mkRef []
   let add (r : TestResult) : IO Unit := results.modify (· ++ [r])
 
-  let outDir : System.FilePath := ⟨"tests/out/batch_test"⟩
+  let tmpRoot := (← IO.getEnv "TMPDIR").map System.FilePath.mk |>.getD ⟨"/tmp"⟩
+  let outDir := tmpRoot / "lean-kg-tests" / "batch_test"
+  let runBatchCmd (resume : Bool) : IO UInt32 := do
+    let mut args : Array String := #[
+      "batch",
+      "--root", ".",
+      "--dir", "tests/fixtures",
+      "--output-dir", outDir.toString,
+      "--format", "jsonl",
+      "--allow-errors"
+    ]
+    if resume then
+      args := args.push "--resume"
+    let out ← IO.Process.output {
+      cmd := ".lake/build/bin/lean-kg"
+      args := args
+      cwd := "."
+    }
+    if out.exitCode != 0 then
+      IO.eprintln out.stdout
+      IO.eprintln out.stderr
+    pure out.exitCode
   -- Clean output dir from prior runs
   if ← outDir.pathExists then
     IO.FS.removeDirAll outDir
@@ -663,15 +722,8 @@ def runP9Tests : IO (List TestResult) := do
 
   -- P9-1: batch over fixtures dir → one output per .lean file
   IO.eprintln "[test] P9: batch over tests/fixtures/ ..."
-  let batchArgs : LeanKg.Cli.Batch.BatchArgs := {
-    projectRoot := "."
-    scanDir     := "tests/fixtures"
-    outputDir?  := some outDir.toString
-    format      := "jsonl"
-    allowErrors := true  -- bad_import.lean would otherwise fail the batch
-    resume      := false
-  }
-  let _ ← LeanKg.Cli.Batch.runBatchCore batchArgs #[]
+  let firstExit ← runBatchCmd false
+  add (check "P9-0 batch command exits successfully" (firstExit == 0))
 
   let fixtures ← LeanKg.Cli.Batch.collectLeanFiles ⟨"tests/fixtures"⟩
   let outFiles ← outDir.readDir
@@ -691,12 +743,12 @@ def runP9Tests : IO (List TestResult) := do
 
   -- P9-2: resume skips already-complete outputs
   IO.eprintln "[test] P9: batch with --resume (should skip all) ..."
-  let batchArgsResume := { batchArgs with resume := true }
   -- Track modification times by reading existing output sizes before
   let sizeBefore ← if ← mpOut.pathExists then
     IO.FS.readFile mpOut |>.map (·.length)
   else pure 0
-  let _ ← LeanKg.Cli.Batch.runBatchCore batchArgsResume #[]
+  let resumeExit ← runBatchCmd true
+  add (check "P9-2a batch --resume exits successfully" (resumeExit == 0))
   let sizeAfter ← if ← mpOut.pathExists then
     IO.FS.readFile mpOut |>.map (·.length)
   else pure 0

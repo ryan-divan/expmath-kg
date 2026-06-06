@@ -2,15 +2,10 @@
   LeanKg.Frontend.Project - Project root resolution, toolchain, search paths,
   and Lean frontend initialization.
 
-  Lean v4.29.0 API notes:
-  - `Lean.initSearchPath (sysroot : System.FilePath) : IO Unit` - mutates global
-  - `Lean.searchPathRef : IO.Ref SearchPath` - for reading/setting
-  - `System.FilePath` is the correct path type (field names must not shadow it)
-  - `Lean.Elab.processHeader` signature:
-      processHeader (header : HeaderSyntax) (opts : Options) (messages : MessageLog)
-        (inputCtx : Parser.InputContext) (trustLevel : UInt32 := 0)
-        (plugins : Array System.FilePath := #[]) (leakEnv : Bool := false)
-        (mainModule : Name := Name.anonymous) : IO (Environment × MessageLog)
+  Feature A migration note:
+  - file setup now comes from `lake setup-file <file> - --no-build --no-cache`
+    so we use Lake's built-project view of the file instead of ad hoc
+    `.setup.json` lookup.
 -/
 
 import LeanKg.Schema.Types
@@ -74,16 +69,55 @@ def moduleNameForConfig (config : FrontendConfig) : String :=
     let relPath := stripPre (stripPre fileStr rootStr) "/"
     dropExtension (relPath.replace "/" ".")
 
-def moduleSetupPathForConfig (config : FrontendConfig) : System.FilePath :=
-  config.projectRoot / ".lake" / "build" / "ir" /
-    ((moduleNameForConfig config).replace "." "/" ++ ".setup.json")
+private def trimAscii (s : String) : String :=
+  let chars := s.toList
+  let front := chars.dropWhile Char.isWhitespace
+  let back := front.reverse.dropWhile Char.isWhitespace |>.reverse
+  String.ofList back
 
-def loadModuleSetup? (config : FrontendConfig) : IO (Option ModuleSetup) := do
-  let path := moduleSetupPathForConfig config
-  if ← path.pathExists then
-    some <$> ModuleSetup.load path
+private def noLakefileMessage (config : FrontendConfig) : String :=
+  s!"No Lake project found for {config.sourceFile}. Run the extractor from a built Lake project root."
+
+private def staleBuildMessage (config : FrontendConfig) : String :=
+  s!"Lake reported out-of-date or missing build artifacts for {config.sourceFile}. Run `lake build` in {config.projectRoot} and try again."
+
+private def setupFailureMessage
+    (config : FrontendConfig)
+    (stdout stderr : String)
+    : String :=
+  let parts := [stderr, stdout].filter (fun s => !(trimAscii s).isEmpty)
+  let details := String.intercalate "\n" parts
+  if details.isEmpty then
+    s!"`lake setup-file` failed for {config.sourceFile}."
   else
-    pure none
+    s!"`lake setup-file` failed for {config.sourceFile}:\n{details}"
+
+def loadLakeSetup (config : FrontendConfig) (header : ModuleHeader) : IO ModuleSetup := do
+  let spawnArgs : IO.Process.SpawnArgs := {
+    cmd := "lake"
+    args := #["setup-file", config.sourceFile.toString, "-", "--no-build", "--no-cache"]
+    cwd := config.projectRoot
+    stdin := .piped
+    stdout := .piped
+    stderr := .piped
+  }
+  let child ← IO.Process.spawn spawnArgs
+  let (stdin, child) ← child.takeStdin
+  stdin.putStrLn (toJson header).compress
+  stdin.flush
+  let stderrTask ← IO.asTask child.stderr.readToEnd Task.Priority.dedicated
+  let stdout := trimAscii (← child.stdout.readToEnd)
+  let stderr := trimAscii (← IO.ofExcept stderrTask.get)
+  let exitCode ← child.wait
+  match exitCode with
+  | 0 =>
+    match Json.parse stdout >>= fromJson? with
+    | .ok setup => pure setup
+    | .error msg =>
+      throw <| IO.userError s!"Invalid `lake setup-file` output for {config.sourceFile}: {msg}\n{stdout}"
+  | 2 => throw <| IO.userError (noLakefileMessage config)
+  | 3 => throw <| IO.userError (staleBuildMessage config)
+  | _ => throw <| IO.userError (setupFailureMessage config stdout stderr)
 
 def enableImportedInitializers : IO Unit :=
   enableInitializerExecution
@@ -115,18 +149,5 @@ def initializeSearchPath (config : FrontendConfig) : IO Unit := do
   -- Extra paths from CLI --search-path flags
   let extras : SearchPath := config.searchPaths.map System.FilePath.mk
   Lean.searchPathRef.set (sp ++ auto ++ pkgPaths ++ extras)
-
--- ---------------------------------------------------------------------------
--- Header processing
--- ---------------------------------------------------------------------------
-
-def processFileHeader
-    (source   : String)
-    (filePath : System.FilePath)
-    : IO (Environment × MessageLog) := do
-  let inputCtx := Parser.mkInputContext source filePath.toString
-  let (header, _parserState, messages) ← Parser.parseHeader inputCtx
-  let (env, messages) ← Elab.processHeader header {} messages inputCtx
-  pure (env, messages)
 
 end LeanKg

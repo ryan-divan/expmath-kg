@@ -16,6 +16,19 @@ namespace LeanKg
 
 open Lean Meta Elab
 
+abbrev SurfaceExprCache := IO.Ref (ExprMap (String × Option SurfaceExprRecord))
+
+def mkSurfaceExprCache : IO SurfaceExprCache :=
+  IO.mkRef {}
+
+private def profileEnabled : IO Bool := do
+  pure ((← IO.getEnv "LEAN_KG_PROFILE").isSome)
+
+private def profileLog (enabled : Bool) (msg : String) : IO Unit := do
+  if enabled then
+    let ms ← IO.monoMsNow
+    IO.eprintln s!"[lean-kg profile {ms}ms] {msg}"
+
 private def surfaceExprBudget : Nat := 600
 private def maxPrettyLength : Nat := 2000
 
@@ -64,17 +77,40 @@ def surfaceOrFallback
   else
     (truncatePretty (safeExprStr e), none)
 
+private def surfaceOrFallbackCached
+    (cache? : Option SurfaceExprCache)
+    (env    : Environment)
+    (lctx   : LocalContext)
+    (e      : Expr)
+    : IO (String × Option SurfaceExprRecord) := do
+  match cache? with
+  | none => pure (surfaceOrFallback env lctx e)
+  | some cache =>
+    let cached := (← cache.get).get? e
+    match cached with
+    | some result => pure result
+    | none =>
+      let result := surfaceOrFallback env lctx e
+      cache.modify (·.insert e result)
+      pure result
+
 -- ---------------------------------------------------------------------------
 -- Local context extraction
 -- ---------------------------------------------------------------------------
 
 -- Use safeExprStr (from Expr.lean) instead of Meta.ppExpr: the delaborator crashes
 -- on structure types (And, Prod, etc.) by trying to reconstruct struct literal syntax.
-def extractHypothesis (decl : LocalDecl) (includeExprs : Bool := false) : MetaM HypothesisRecord := do
+def extractHypothesis
+    (decl : LocalDecl)
+    (includeExprs : Bool := false)
+    (cache? : Option SurfaceExprCache := none)
+    : MetaM HypothesisRecord := do
   match decl with
   | .cdecl _ fvarId userName type bi _ =>
     let type ← instantiateMVars type
-    let (typePretty, typeSyntax?) := surfaceOrFallback (← getEnv) (← getLCtx) type
+    let env ← getEnv
+    let lctx ← getLCtx
+    let (typePretty, typeSyntax?) ← liftM <| surfaceOrFallbackCached cache? env lctx type
     let typeExpr? := if includeExprs then some (toExprRecord type) else none
     pure {
       fvarId                 := fvarId.name.toString
@@ -92,8 +128,10 @@ def extractHypothesis (decl : LocalDecl) (includeExprs : Bool := false) : MetaM 
   | .ldecl _ fvarId userName type value _ _ =>
     let type  ← instantiateMVars type
     let value ← instantiateMVars value
-    let (typePretty, typeSyntax?) := surfaceOrFallback (← getEnv) (← getLCtx) type
-    let (valuePretty, valueSyntax?) := surfaceOrFallback (← getEnv) (← getLCtx) value
+    let env ← getEnv
+    let lctx ← getLCtx
+    let (typePretty, typeSyntax?) ← liftM <| surfaceOrFallbackCached cache? env lctx type
+    let (valuePretty, valueSyntax?) ← liftM <| surfaceOrFallbackCached cache? env lctx value
     let typeExpr? := if includeExprs then some (toExprRecord type) else none
     let valueExpr? := if includeExprs then some (toExprRecord value) else none
     pure {
@@ -110,10 +148,14 @@ def extractHypothesis (decl : LocalDecl) (includeExprs : Bool := false) : MetaM 
       valueExpr?             := valueExpr?
     }
 
-def extractLocalContext (lctx : LocalContext) (includeExprs : Bool := false) : MetaM (Array HypothesisRecord) :=
+def extractLocalContext
+    (lctx : LocalContext)
+    (includeExprs : Bool := false)
+    (cache? : Option SurfaceExprCache := none)
+    : MetaM (Array HypothesisRecord) :=
   lctx.decls.toArray.filterMap id
   |>.filter (fun decl => !decl.isImplementationDetail)
-  |>.mapM (fun decl => extractHypothesis decl includeExprs)
+  |>.mapM (fun decl => extractHypothesis decl includeExprs cache?)
 
 -- ---------------------------------------------------------------------------
 -- Goal extraction
@@ -124,6 +166,7 @@ def extractGoal
     (mctx : MetavarContext)
     (goal : MVarId)
     (includeExprs : Bool := false)
+    (cache? : Option SurfaceExprCache := none)
     : IO GoalRecord := do
   match mctx.findDecl? goal with
   | none =>
@@ -139,9 +182,11 @@ def extractGoal
     ctxInfo.runMetaM decl.lctx do
       withMCtx mctx do
         let target ← instantiateMVars decl.type
-        let (targetPretty, targetSyntax?) := surfaceOrFallback (← getEnv) (← getLCtx) target
+        let env ← getEnv
+        let lctx ← getLCtx
+        let (targetPretty, targetSyntax?) ← liftM <| surfaceOrFallbackCached cache? env lctx target
         let targetExpr? := if includeExprs then some (toExprRecord target) else none
-        let hyps ← extractLocalContext decl.lctx includeExprs
+        let hyps ← extractLocalContext decl.lctx includeExprs cache?
         pure {
           mvarId       := goal.name.toString
           tag?         := if decl.userName.isAnonymous then none else some decl.userName.toString
@@ -156,7 +201,14 @@ def extractGoals
     (mctx    : MetavarContext)
     (goals   : List MVarId)
     (includeExprs : Bool := false)
-    : IO (Array GoalRecord) :=
-  goals.toArray.mapM (fun goal => extractGoal ctxInfo mctx goal includeExprs)
+    (cache? : Option SurfaceExprCache := none)
+    : IO (Array GoalRecord) := do
+  let doProfile ← profileEnabled
+  let start ← if doProfile then IO.monoMsNow else pure 0
+  let out ← goals.toArray.mapM (fun goal => extractGoal ctxInfo mctx goal includeExprs cache?)
+  if doProfile then
+    let stop ← IO.monoMsNow
+    profileLog doProfile s!"extractGoals: goals={goals.length} elapsed={stop - start}ms"
+  pure out
 
 end LeanKg

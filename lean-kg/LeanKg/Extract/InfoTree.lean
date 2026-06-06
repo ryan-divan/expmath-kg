@@ -138,7 +138,6 @@ structure TacticInfoCandidate where
   ctxInfo : ContextInfo
   tinfo : TacticInfo
   range? : Option SourceRange
-  source : String
   syntaxKind : String
   elaborator : String
 
@@ -156,12 +155,10 @@ partial def collectTacticInfoCandidates
     let mut out : Array TacticInfoCandidate := #[]
     match info, ctx? with
     | .ofTacticInfo tinfo, some ctxInfo =>
-      let slice := sourceSliceOf srcCtx tinfo.stx
       out := out.push {
         ctxInfo := ctxInfo
         tinfo := tinfo
         range? := rangeOfSyntax srcCtx.fileMap tinfo.stx
-        source := slice.text
         syntaxKind := tinfo.stx.getKind.toString
         elaborator := tinfo.elaborator.toString
       }
@@ -196,9 +193,15 @@ private def findMatchingCandidate
 private def extractCandidateGoals
     (cand : TacticInfoCandidate)
     (includeExprs : Bool)
+    (needBefore : Bool)
+    (cache? : Option SurfaceExprCache)
     : IO (Array GoalRecord × Array GoalRecord) := do
-  let before ← extractGoals cand.ctxInfo cand.tinfo.mctxBefore cand.tinfo.goalsBefore includeExprs
-  let after  ← extractGoals cand.ctxInfo cand.tinfo.mctxAfter  cand.tinfo.goalsAfter includeExprs
+  let before ←
+    if needBefore then
+      extractGoals cand.ctxInfo cand.tinfo.mctxBefore cand.tinfo.goalsBefore includeExprs cache?
+    else
+      pure #[]
+  let after  ← extractGoals cand.ctxInfo cand.tinfo.mctxAfter  cand.tinfo.goalsAfter includeExprs cache?
   pure (before, after)
 
 partial def flattenSourceProofNode
@@ -208,6 +211,7 @@ partial def flattenSourceProofNode
     (declName? : Option String)
     (cands : Array TacticInfoCandidate)
     (includeExprs : Bool)
+    (cache? : Option SurfaceExprCache)
     (parentId? : Option String)
     (depth : Nat)
     (nextIdx : Nat)
@@ -222,7 +226,7 @@ partial def flattenSourceProofNode
   let mut sawInitialId := none
   for child in node.children do
     let (records, nextIdx', childId, sawInitialGoals, initialId) ←
-      flattenSourceProofNode srcCtx cmdId cmdIdx declName? cands includeExprs (some id) (depth + 1) idx child gotInitialGoals
+      flattenSourceProofNode srcCtx cmdId cmdIdx declName? cands includeExprs cache? (some id) (depth + 1) idx child gotInitialGoals
     gotInitialGoals := sawInitialGoals
     if Option.isSome initialId then
       sawInitialId := initialId
@@ -237,7 +241,7 @@ partial def flattenSourceProofNode
     match cand? with
     | some cand =>
       if cls.isUserFacing then
-        extractCandidateGoals cand includeExprs
+        extractCandidateGoals cand includeExprs (!gotInitialGoals) cache?
       else
         pure (#[], #[])
     | none => pure (#[], #[])
@@ -311,21 +315,40 @@ def extractTacticsFromSyntax
     (trees : Array InfoTree)
     (includeExprs : Bool := false)
     : IO (Array TacticRecord × Option String) := do
+  let doProfile ← pure ((← IO.getEnv "LEAN_KG_PROFILE").isSome)
+  let startNodes ← if doProfile then IO.monoMsNow else pure 0
   let nodes := collectSourceProofNodes cmdStx
+  if doProfile then
+    let stopNodes ← IO.monoMsNow
+    IO.eprintln s!"[lean-kg profile {stopNodes}ms] extractTacticsFromSyntax: collectSourceProofNodes elapsed={stopNodes - startNodes}ms nodes={nodes.size}"
+  let startCands ← if doProfile then IO.monoMsNow else pure 0
   let cands := collectTacticInfoCandidatesFromTrees srcCtx trees
+  let surfaceCache ← mkSurfaceExprCache
+  if doProfile then
+    let stopCands ← IO.monoMsNow
+    IO.eprintln s!"[lean-kg profile {stopCands}ms] extractTacticsFromSyntax: collectTacticInfoCandidates elapsed={stopCands - startCands}ms cands={cands.size}"
   let mut idx := 0
   let mut records : Array TacticRecord := #[]
   let mut rootIds : Array String := #[]
   let mut gotInitialGoals : Bool := false
   let mut initialId : Option String := none
+  let startFlatten ← if doProfile then IO.monoMsNow else pure 0
   for node in nodes do
     let (nodeRecords, nextIdx, rootId, initialGoals, sawInitialId) ←
-      flattenSourceProofNode srcCtx cmdId cmdIdx declName? cands includeExprs none 0 idx node gotInitialGoals
+      flattenSourceProofNode srcCtx cmdId cmdIdx declName? cands includeExprs (some surfaceCache) none 0 idx node gotInitialGoals
     gotInitialGoals := initialGoals
     if Option.isSome sawInitialId && Option.isNone initialId then initialId := sawInitialId
     idx := nextIdx
     rootIds := rootIds.push rootId
     records := records ++ nodeRecords
-  pure (applySiblingData rootIds records, initialId)
+  if doProfile then
+    let stopFlatten ← IO.monoMsNow
+    IO.eprintln s!"[lean-kg profile {stopFlatten}ms] extractTacticsFromSyntax: flatten elapsed={stopFlatten - startFlatten}ms records={records.size}"
+  let startSibling ← if doProfile then IO.monoMsNow else pure 0
+  let out := applySiblingData rootIds records
+  if doProfile then
+    let stopSibling ← IO.monoMsNow
+    IO.eprintln s!"[lean-kg profile {stopSibling}ms] extractTacticsFromSyntax: siblingData elapsed={stopSibling - startSibling}ms"
+  pure (out, initialId)
 
 end LeanKg
