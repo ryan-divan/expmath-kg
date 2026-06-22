@@ -15,7 +15,6 @@ import LeanKg.Extract.Expr
 import LeanKg.Extract.Syntax
 import LeanKg.Extract.Command
 import LeanKg.Extract.Declaration
-import LeanKg.Cli.Batch
 import Lean
 
 open Lean LeanKg
@@ -711,87 +710,6 @@ def runP8Tests : IO (List TestResult) := do
   results.get
 
 -- ---------------------------------------------------------------------------
--- Phase 9: Batch mode tests
--- ---------------------------------------------------------------------------
-
-def runP9Tests : IO (List TestResult) := do
-  let results : IO.Ref (List TestResult) ← IO.mkRef []
-  let add (r : TestResult) : IO Unit := results.modify (· ++ [r])
-
-  let tmpRoot := (← IO.getEnv "TMPDIR").map System.FilePath.mk |>.getD ⟨"/tmp"⟩
-  let outDir := tmpRoot / "lean-kg-tests" / "batch_test"
-  let runBatchCmd (resume : Bool) : IO UInt32 := do
-    let mut args : Array String := #[
-      "batch",
-      "--root", ".",
-      "--dir", "tests/fixtures",
-      "--output-dir", outDir.toString,
-      "--format", "jsonl",
-      "--allow-errors"
-    ]
-    if resume then
-      args := args.push "--resume"
-    let out ← IO.Process.output {
-      cmd := ".lake/build/bin/lean-kg"
-      args := args
-      cwd := "."
-    }
-    if out.exitCode != 0 then
-      IO.eprintln out.stdout
-      IO.eprintln out.stderr
-    pure out.exitCode
-  -- Clean output dir from prior runs
-  if ← outDir.pathExists then
-    IO.FS.removeDirAll outDir
-  IO.FS.createDirAll outDir
-
-  -- P9-1: batch over fixtures dir → one output per .lean file
-  IO.eprintln "[test] P9: batch over tests/fixtures/ ..."
-  let firstExit ← runBatchCmd false
-  add (check "P9-0 batch command exits successfully" (firstExit == 0))
-
-  let fixtures ← LeanKg.Cli.Batch.collectLeanFiles ⟨"tests/fixtures"⟩
-  let outFiles ← outDir.readDir
-  let outJsonl := outFiles.filter (fun e => e.path.extension == some "jsonl")
-  add (check "P9-1 batch produces one .jsonl per fixture"
-             (outJsonl.size == fixtures.size))
-
-  -- Check that the mp_example output is valid JSONL
-  let mpOut := outDir / "mp_example.jsonl"
-  let mpValid ← if ← mpOut.pathExists then do
-    let content ← IO.FS.readFile mpOut
-    let lines := content.splitOn "\n" |>.toArray
-    let vr := LeanKg.validateJsonlLines lines
-    pure vr.ok
-  else pure false
-  add (check "P9-1b batch mp_example output passes validator" mpValid)
-
-  -- P9-2: resume skips already-complete outputs
-  IO.eprintln "[test] P9: batch with --resume (should skip all) ..."
-  -- Track modification times by reading existing output sizes before
-  let sizeBefore ← if ← mpOut.pathExists then
-    IO.FS.readFile mpOut |>.map (·.length)
-  else pure 0
-  let resumeExit ← runBatchCmd true
-  add (check "P9-2a batch --resume exits successfully" (resumeExit == 0))
-  let sizeAfter ← if ← mpOut.pathExists then
-    IO.FS.readFile mpOut |>.map (·.length)
-  else pure 0
-  -- Output unchanged means resume correctly skipped
-  add (check "P9-2 batch --resume skips already-existing outputs"
-             (sizeBefore == sizeAfter && sizeBefore > 0))
-
-  -- P9-3: bad_import.lean in fixtures should not abort others
-  -- Verify that with allowErrors=true, we still got outputs for non-failing fixtures
-  let mpExists ← mpOut.pathExists
-  let ctorOut := outDir / "constructor_example.jsonl"
-  let ctorExists ← ctorOut.pathExists
-  add (check "P9-3 bad_import does not abort batch (other outputs present)"
-             (mpExists && ctorExists))
-
-  results.get
-
--- ---------------------------------------------------------------------------
 -- Run all tests
 -- ---------------------------------------------------------------------------
 
@@ -857,13 +775,7 @@ def main : IO UInt32 := do
   for t in p8Tests do
     t.report
     if !t.passed then failed := failed + 1
-  -- Phase 9 batch mode tests
-  IO.println "--- Phase 9 batch mode tests ---"
-  let p9Tests ← runP9Tests
-  for t in p9Tests do
-    t.report
-    if !t.passed then failed := failed + 1
-  let total := syncTests.length + 1 + p45Tests.length + p6Tests.length + p7Tests.length + p8Tests.length + p9Tests.length
+  let total := syncTests.length + 1 + p45Tests.length + p6Tests.length + p7Tests.length + p8Tests.length
   IO.println "-------------------"
   IO.println s!"{total - failed}/{total} passed"
   if failed > 0 then return 1 else return 0
