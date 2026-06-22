@@ -622,6 +622,31 @@ def runP7Tests : IO (List TestResult) := do
   add (check "P7-8 non-Lake project root reports actionable error"
              (noLakeMsg?.any (·.contains "No Lake project found")))
 
+  -- P7-9: mismatched toolchain fails before frontend processing
+  IO.eprintln "[test] P7: mismatched toolchain should fail fast ..."
+  let mismatchRoot := tmpRoot / "lean-kg-tests" / "toolchain_mismatch"
+  if ← mismatchRoot.pathExists then
+    IO.FS.removeDirAll mismatchRoot
+  IO.FS.createDirAll mismatchRoot
+  IO.FS.writeFile (mismatchRoot / "lean-toolchain") "leanprover/lean4:v0.0.0-test\n"
+  let mismatchConfig : FrontendConfig := {
+    projectRoot := mismatchRoot
+    sourceFile := sourceFile
+    moduleName? := none
+    searchPaths := []
+    allowErrors := false
+    includeValues := false
+  }
+  let mismatchMsg? ← try
+    ensureCompatibleToolchain mismatchConfig
+    pure none
+  catch e => pure (some e.toString)
+  add (check "P7-9 mismatched toolchain reports clear error"
+             (mismatchMsg?.any fun msg =>
+                msg.contains "Toolchain mismatch" &&
+                msg.contains "lean-toolchain" &&
+                msg.contains "v0.0.0-test"))
+
   results.get
 
 -- ---------------------------------------------------------------------------

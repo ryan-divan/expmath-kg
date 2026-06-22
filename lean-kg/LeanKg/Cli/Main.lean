@@ -162,7 +162,7 @@ private def buildOutput
     let outLines : Array String :=
       #[recordLine sv sf mn "metadata" (toJson exMeta)]
       ++ commandRecords.map (fun c => recordLine sv sf mn "command" (toJson c))
-      ++ allDecls.map (fun d => recordLine sv sf mn "declaration" (toJson d))
+      --++ allDecls.map (fun d => recordLine sv sf mn "declaration" (toJson d))
       --++ allTactics.map (fun t => recordLine sv sf mn "tactic" (toJson t))
       ++ #[recordLine sv sf mn "file_summary" (toJson summary)]
     writeOutput ("\n".intercalate outLines.toList) args.outputFile?
@@ -170,9 +170,9 @@ private def buildOutput
     let obj := fieldsToJson [
       ("metadata",     toJson exMeta),
       ("commands",     toJson commandRecords),
-      ("declarations", toJson allDecls),
+      --("declarations", toJson allDecls),
       --("tactics",      toJson allTactics),
-      ("messages",     toJson allMessages),
+      --("messages",     toJson allMessages),
       ("summary",      toJson summary)
     ]
     writeOutput obj.compress args.outputFile?
@@ -222,6 +222,14 @@ def runExtractCore
     includeValues := args.includeValues
     includeInternalExprs := args.includeInternalExprs
   }
+  let toolchainOk ← try
+    ensureCompatibleToolchain config
+    pure true
+  catch e =>
+    IO.eprintln s!"lean-kg: {e}"
+    pure false
+  if !toolchainOk then
+    return 1
   let srcCtxOpt ← tryIO (buildSourceContext config.sourceFile)
   match srcCtxOpt with
   | none =>

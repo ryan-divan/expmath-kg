@@ -36,17 +36,58 @@ structure FrontendConfig where
 -- Toolchain
 -- ---------------------------------------------------------------------------
 
-def resolveToolchain (root : System.FilePath) : IO String := do
+private def trimAscii (s : String) : String :=
+  let chars := s.toList
+  let front := chars.dropWhile Char.isWhitespace
+  let back := front.reverse.dropWhile Char.isWhitespace |>.reverse
+  String.ofList back
+
+private def readToolchainFile? (root : System.FilePath) : IO (Option String) := do
   let path := root / "lean-toolchain"
   if ← System.FilePath.pathExists path then
-    let s ← IO.FS.readFile path
-    -- Manual trim: drop leading/trailing whitespace
-    let chars := s.toList
-    let front := chars.dropWhile Char.isWhitespace
-    let back := front.reverse.dropWhile Char.isWhitespace |>.reverse
-    pure (String.ofList back)
+    pure (some (trimAscii (← IO.FS.readFile path)))
   else
-    pure Lean.versionString
+    pure none
+
+def resolveToolchain (root : System.FilePath) : IO String := do
+  pure ((← readToolchainFile? root).getD Lean.versionString)
+
+private def runtimeToolchain? : IO (Option String) := do
+  match ← IO.getEnv "ELAN_TOOLCHAIN" with
+  | some toolchain =>
+    let toolchain := trimAscii toolchain
+    if toolchain.isEmpty then pure none else pure (some toolchain)
+  | none => pure none
+
+private def normalizeToolchainVersion (toolchain : String) : String :=
+  let toolchain := trimAscii toolchain
+  let version :=
+    match toolchain.splitOn ":" |>.reverse with
+    | part :: _ => part
+    | [] => toolchain
+  if version.startsWith "v" then (version.drop 1).toString else version
+
+private def toolchainMismatchMessage
+    (config : FrontendConfig)
+    (projectToolchain : String)
+    : IO String := do
+  let runtimeDesc :=
+    match ← runtimeToolchain? with
+    | some toolchain => s!"lean-kg is running with toolchain `{toolchain}` (Lean {Lean.versionString})"
+    | none => s!"lean-kg is running with Lean {Lean.versionString}"
+  pure <|
+    s!"Toolchain mismatch for {config.projectRoot}: the target project's `lean-toolchain` is `{projectToolchain}`, but {runtimeDesc}. Rebuild and run `lean-kg` with the target project's toolchain before extracting."
+
+def ensureCompatibleToolchain (config : FrontendConfig) : IO Unit := do
+  match ← readToolchainFile? config.projectRoot with
+  | none => pure ()
+  | some projectToolchain =>
+    let mismatch :=
+      match ← runtimeToolchain? with
+      | some toolchain => trimAscii toolchain != projectToolchain
+      | none => normalizeToolchainVersion projectToolchain != Lean.versionString
+    if mismatch then
+      throw <| IO.userError (← toolchainMismatchMessage config projectToolchain)
 
 -- ---------------------------------------------------------------------------
 -- Module name derivation
@@ -69,17 +110,34 @@ def moduleNameForConfig (config : FrontendConfig) : String :=
     let relPath := stripPre (stripPre fileStr rootStr) "/"
     dropExtension (relPath.replace "/" ".")
 
-private def trimAscii (s : String) : String :=
-  let chars := s.toList
-  let front := chars.dropWhile Char.isWhitespace
-  let back := front.reverse.dropWhile Char.isWhitespace |>.reverse
-  String.ofList back
-
 private def noLakefileMessage (config : FrontendConfig) : String :=
   s!"No Lake project found for {config.sourceFile}. Run the extractor from a built Lake project root."
 
-private def staleBuildMessage (config : FrontendConfig) : String :=
-  s!"Lake reported out-of-date or missing build artifacts for {config.sourceFile}. Run `lake build` in {config.projectRoot} and try again."
+private def failedLakeTargets (stdout : String) : List String :=
+  let rec go (collect : Bool) (lines : List String) : List String :=
+    match lines with
+    | [] => []
+    | line :: rest =>
+      let line := trimAscii line
+      if collect then
+        if line.startsWith "- " then
+          trimAscii (line.drop 2).toString :: go true rest
+        else if line.isEmpty then
+          go true rest
+        else
+          []
+      else if line == "Some required targets logged failures:" then
+        go true rest
+      else
+        go false rest
+  go false (stdout.splitOn "\n")
+
+private def staleBuildMessage (config : FrontendConfig) (stdout stderr : String) : String :=
+  match failedLakeTargets (stderr ++ "\n" ++ stdout) with
+  | target :: _ =>
+    s!"Lake reported out-of-date or missing build artifacts for {config.sourceFile}. The failing or stale Lake target is {target}; this can be an imported module, not the file being extracted. Run `lake build {target}` in {config.projectRoot} to see the underlying compile error."
+  | [] =>
+    s!"Lake reported out-of-date or missing build artifacts for {config.sourceFile}. Run `lake build` in {config.projectRoot} and try again."
 
 private def setupFailureMessage
     (config : FrontendConfig)
@@ -116,7 +174,7 @@ def loadLakeSetup (config : FrontendConfig) (header : ModuleHeader) : IO ModuleS
     | .error msg =>
       throw <| IO.userError s!"Invalid `lake setup-file` output for {config.sourceFile}: {msg}\n{stdout}"
   | 2 => throw <| IO.userError (noLakefileMessage config)
-  | 3 => throw <| IO.userError (staleBuildMessage config)
+  | 3 => throw <| IO.userError s!"{(staleBuildMessage config stdout stderr)}\n{stderr}\n{stdout}"
   | _ => throw <| IO.userError (setupFailureMessage config stdout stderr)
 
 def enableImportedInitializers : IO Unit :=
