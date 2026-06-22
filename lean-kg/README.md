@@ -65,9 +65,6 @@ name that appears twice in this example).
 
 The batch mode assumes we want JSON instead of JSONL files.
 
-*NOTE:* There is a batch mode in lean-kg itself.  It is not recommended - for large projects it leaks memory in a
-bad way and will cause the program to be prematurely terminated as a result.  This will be removed in the future.
-
 ### Detailed usage
 
 ```
