@@ -22,3 +22,7 @@ target
 
 # Test file
 kg.json
+raw.json
+old_output/*
+
+.DS_Store

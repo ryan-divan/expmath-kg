@@ -33,10 +33,23 @@ NODE_BASE_COLUMNS = [
 NODE_SOURCE_COLUMNS = {"id", "kind", "name", "depth", "start", "end"}
 REL_SOURCE_COLUMNS = {"from", "to", "kind", "source", "target", "type"}
 
-
 def load_json(input_file: str) -> dict[str, Any]:
-    with open(input_file) as f:
-        return json.load(f)
+    raw = Path(input_file).read_bytes()
+    if not raw.strip():
+        raise ValueError(f"{input_file} is empty — check whatever generated it")
+    for bom, enc in (
+        (b"\xef\xbb\xbf", "utf-8-sig"),
+        (b"\xff\xfe\x00\x00", "utf-32"),   # must precede the UTF-16 LE check
+        (b"\x00\x00\xfe\xff", "utf-32"),
+        (b"\xff\xfe", "utf-16"),
+        (b"\xfe\xff", "utf-16"),
+    ):
+        if raw.startswith(bom):
+            text = raw.decode(enc)
+            break
+    else:
+        text = raw.decode("utf-8")
+    return json.loads(text)
 
 
 def neo4j_name(value: str) -> str:
