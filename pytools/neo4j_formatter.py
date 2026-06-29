@@ -30,7 +30,16 @@ NODE_BASE_COLUMNS = [
     "end_col:int",
 ]
 
-NODE_SOURCE_COLUMNS = {"id", "kind", "name", "depth", "start", "end"}
+NODE_SOURCE_COLUMNS = {
+    "id",
+    "kind",
+    "name",
+    "title",
+    "depth",
+    "start",
+    "end",
+    "source_span",
+}
 REL_SOURCE_COLUMNS = {"from", "to", "kind", "source", "target", "type"}
 
 def load_json(input_file: str) -> dict[str, Any]:
@@ -69,16 +78,29 @@ def extra_columns(items: list[dict[str, Any]], reserved: set[str]) -> list[str]:
     return sorted({key for item in items for key in item if key not in reserved})
 
 
+def position_pair(value: Any) -> tuple[Any, Any]:
+    if isinstance(value, (list, tuple)) and len(value) == 2:
+        return value[0], value[1]
+    return "", ""
+
+
+def source_position(entity: dict[str, Any], name: str) -> tuple[Any, Any]:
+    span = entity.get("source_span")
+    if isinstance(span, dict):
+        return span.get(f"{name}_line", ""), span.get(f"{name}_col", "")
+    return position_pair(entity.get(name))
+
+
 def entity_row(entity: dict[str, Any], extra_cols: list[str]) -> dict[str, Any]:
-    start_line, start_col = entity.get("start", ["", ""])
-    end_line, end_col = entity.get("end", ["", ""])
+    start_line, start_col = source_position(entity, "start")
+    end_line, end_col = source_position(entity, "end")
     kind = str(entity.get("kind", "entity"))
 
     row = {
         "id:ID": entity["id"],
         ":LABEL": neo4j_name(kind),
         "kind": kind,
-        "name": entity.get("name", entity.get("title", "")),
+        "name": entity.get("name", entity.get("title", entity.get("citation_key", ""))),
         "depth:int": entity.get("depth", ""),
         "start_line:int": start_line,
         "start_col:int": start_col,
