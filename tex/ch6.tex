@@ -1,0 +1,864 @@
+\chapter{Limits of sequences}\label{limits-chapter}
+
+\section{Convergence and limit laws}\index{divergence!see@ |subnseealso{convergence}}
+
+In the previous chapter, we defined the real numbers as formal limits of rational (Cauchy) sequences, and we then defined various operations on the real numbers.  However, unlike our work in constructing the integers (where we eventually replaced formal differences with actual differences) and rationals (where we eventually replaced formal quotients with actual quotients), we did not completely finish the job of constructing the real numbers, because we never got around to replacing formal limits $\LIM_{n \to \infty} a_n$ with actual limits $\lim_{n \to \infty} a_n$.  In fact, we haven't defined limits at all yet.  This will now be rectified.
+
+We begin by repeating much of the machinery of $\eps$-close sequences, etc. again - but this time, we do it for sequences of \emph{real} numbers, not rational numbers.  Thus this discussion will supersede what we did in the previous
+chapter. First, we define distance for real numbers:
+
+\begin{definition}[Distance between two real numbers]\index{distance!in $\R$} Given two real numbers $x$ and $y$, we define their distance $d(x,y)$ to be $d(x,y) \coloneqq  |x-y|$.
+\end{definition}
+
+Clearly this definition is consistent with Definition \ref{distance-def}.  Further, Proposition \ref{2.1} works just as well for real numbers as it does for rationals, because the real numbers obey all the rules of algebra that the rationals do.
+
+\begin{definition}[$\eps$-close real numbers]\index{$\eps$@$\eps$-close!reals}  Let $\eps > 0$ be a real number.  We say that two real numbers $x, y$ are \emph{$\eps$-close} iff we have $d(y,x) \leq \eps$.
+\end{definition}
+
+Again, it is clear that this definition of $\eps$-close is consistent with Definition \ref{epsclose-def}.
+
+Now let $(a_n)_{n=m}^\infty$ be a sequence of \emph{real} numbers; i.e., we assign a real number $a_n$ for every integer $n \geq m$.  The starting index $m$ is some integer; usually this will be 1, but in some cases we will start from some index other than 1.  (The choice of label used to index this sequence is unimportant; we could use for instance $(a_k)_{k=m}^\infty$ and this would represent exactly the same sequence as $(a_n)_{n=m}^\infty$.)  We can define the notion of a Cauchy sequence in the same manner as before:
+
+\begin{definition}[Cauchy sequences of reals]\label{real-cauchy-def}\index{Cauchy sequence}  Let $\eps > 0$ be a real number.  A sequence $(a_n)_{n=N}^\infty$ of real numbers starting at some integer index $N$ is said to be \emph{$\eps$-steady} iff $a_j$ and $a_k$ are $\eps$-close for every $j,k \geq N$.  A sequence $(a_n)_{n=m}^\infty$ starting at some integer index $m$ is said to be \emph{eventually $\eps$-steady}\index{$\eps$@$\eps$-steady}\index{$\eps$@$\eps$-steady!eventually $\eps$-steady} iff there exists an $N \geq m$ such that $(a_n)_{n=N}^\infty$ is $\eps$-steady.  We say that $(a_n)_{n=m}^\infty$ is a \emph{Cauchy sequence} iff it is eventually $\eps$-steady for every $\eps > 0$.
+\end{definition}
+
+To put it another way, a sequence $(a_n)_{n=m}^\infty$ of real numbers is a Cauchy sequence if, for every real $\eps > 0$, there exists an $N \geq m$
+such that $|a_n - a_{n'}| \leq \eps$ for all $n,n' \geq N$.
+These definitions are consistent with the corresponding definitions for rational numbers (Definitions \ref{eps-steady}, \ref{eventual-eps-steady}, \ref{cauchy-sequence-rational}), although verifying consistency for Cauchy sequences takes a little bit of care:
+
+\begin{proposition}\label{3.15}  Let $(a_n)_{n=m}^\infty$ be a sequence of rational numbers starting at some integer index $m$.  Then $(a_n)_{n=m}^\infty$ is a Cauchy sequence in the sense of Definition \ref{cauchy-sequence-rational} if and only if it is a Cauchy sequence in the sense of Definition \ref{real-cauchy-def}.
+\end{proposition}
+
+\begin{proof}  Suppose first that $(a_n)_{n=m}^\infty$ is a Cauchy sequence in the sense of Definition \ref{real-cauchy-def}; then it is eventually $\eps$-steady for every \emph{real} $\eps > 0$.  In particular, it is eventually $\eps$-steady for every \emph{rational} $\eps > 0$, which makes it a Cauchy sequence in the sense of Definition \ref{cauchy-sequence-rational}.
+
+Now suppose that $(a_n)_{n=m}^\infty$ is a Cauchy sequence in the sense of Definition \ref{cauchy-sequence-rational}; then it is eventually $\eps$-steady for every \emph{rational} $\eps > 0$.  If $\eps > 0$ is a real number, then there exists a \emph{rational} $\eps' > 0$ which is smaller than $\eps$, by Proposition \ref{2.23}.  Since $\eps'$ is rational, we know that $(a_n)_{n=m}^\infty$ is eventually $\eps'$-steady; since $\eps' < \eps$, this implies that $(a_n)_{n=m}^\infty$ is eventually $\eps$-steady.  Since $\eps$ is an arbitrary positive real number, we thus see that $(a_n)_{n=m}^\infty$ is a Cauchy sequence in the sense of Definition \ref{real-cauchy-def}.
+\end{proof}
+
+Because of this proposition, we will no longer care about the distinction between Definition \ref{cauchy-sequence-rational} and Definition \ref{real-cauchy-def}, and view the concept of a Cauchy sequence as a single unified
+concept.
+
+Now we talk about what it means for a sequence of real numbers to converge to some limit $L$.
+
+\begin{definition}[Convergence of sequences]\label{converge-def}\index{convergence!of sequences}  Let\index{$\eps$@$\eps$-close!sequences} $\eps > 0$ be a real number, and let $L$ be a real number.  A sequence $(a_n)_{n=N}^\infty$ of real numbers is said to be \emph{$\eps$-close to $L$} iff $a_n$ is $\eps$-close to $L$ for every $n \geq N$, i.e., we have $|a_n - L| \leq \eps$ for every $n \geq N$.  We say that a sequence $(a_n)_{n=m}^\infty$ is \emph{eventually $\eps$-close to $L$} iff there exists an $N \geq m$ such that $(a_n)_{n=N}^\infty$ is $\eps$-close to $L$.  We say that a sequence $(a_n)_{n=m}^\infty$ \emph{converges to $L$} iff it is eventually $\eps$-close to $L$ for every real $\eps > 0$.
+\end{definition}
+
+One can unwrap all the definitions here and write the concept of convergence more directly; see Exercise \ref{conv-test}.
+
+\begin{examples}  The sequence
+$$ 0.9, 0.99, 0.999, 0.9999, \dots$$
+is $0.1$-close to 1, but is not $0.01$-close to 1, because of the first element of the sequence.  However, it is eventually $0.01$-close to 1.  In fact, for every real $\eps > 0$, this sequence is eventually $\eps$-close to 1, hence is convergent to 1.
+\end{examples}
+
+\begin{proposition}[Uniqueness of limits]\label{3.16}\index{limit!uniqueness of} Let $(a_n)_{n=m}^\infty$ be a real sequence starting at some integer index $m$, and let $L \neq L'$ be two distinct real numbers.  Then it is not possible for $(a_n)_{n=m}^\infty$ to converge to $L$ while also converging to $L'$.
+\end{proposition}
+
+\begin{proof}
+Suppose for sake of contradiction that $(a_n)_{n=m}^\infty$ was converging to both $L$ and $L'$.   Let $\eps = |L-L'|/3$; note that $\eps$ is positive since $L \neq L'$.  Since $(a_n)_{n=m}^\infty$ converges to $L$, we know that $(a_n)_{n=m}^\infty$ is eventually $\eps$-close to $L$; thus there is an $N \geq m$ such that $d(a_n,L) \leq \eps$ for all $n \geq N$.  Similarly, there is an $M \geq m$ such that $d(a_n, L') \leq \eps$ for all $n \geq M$.  In particular, if we set $n \coloneqq  \max(N,M)$, then we have $d(a_n,L) \leq \eps$ and $d(a_n,L') \leq \eps$, hence by the triangle inequality $d(L,L') \leq 2\eps = 2|L-L'|/3$.  But then we have $|L-L'| \leq 2|L-L'|/3$, which contradicts the fact that $|L-L'|>0$.  Thus it is not possible to converge to both $L$ and $L'$.%{\pagebreak}
+\end{proof}
+
+Now that we know limits are unique, we can set up notation to specify them:
+
+\begin{definition}[Limits of sequences]\label{limit-def}\index{limit!of sequences} If a sequence $(a_n)_{n=m}^\infty$ converges to some real number $L$, we say that $(a_n)_{n=m}^\infty$ is \emph{convergent} and that its \emph{limit} is $L$; we write
+$$ L = \lim_{n \to \infty} a_n$$
+to denote this fact.
+If a sequence $(a_n)_{n=m}^\infty$ is not converging to any real number $L$, we say that the sequence $(a_n)_{n=m}^\infty$ is \emph{divergent} and we leave $\lim_{n \to \infty} a_n$ undefined.
+\end{definition}
+
+Note that Proposition \ref{3.16} ensures that a sequence can have at most one limit.  Thus, if the limit exists, it is a single real number, otherwise it is undefined.
+
+\begin{remark} The notation $\lim_{n \to \infty} a_n$ does not give any indication about the starting index $m$ of the sequence, but the starting index is irrelevant (Exercise \ref{3.irrelevant}).
+Thus in the rest of this discussion we shall not be too careful as to where these sequences start, as we shall be mostly focused on their limits.
+\end{remark}
+
+We sometimes use the phrase ``$a_n \to x$ as $n \to \infty$'' as an alternate way of writing the statement ``$(a_n)_{n=m}^\infty$ converges to $x$''.  Bear in mind, though, that the individual statements $a_n \to x$ and $n \to \infty$ do not have any rigorous meaning; this phrase is just a convention, though of course a very suggestive one.
+
+\begin{remark} The exact choice of letter used to denote the index (in this case $n$) is irrelevant: the phrase $\lim_{n \to \infty} a_n$ has exactly the same meaning as $\lim_{k \to \infty} a_k$, for instance.  Sometimes it will be convenient to change the label of the index to avoid conflicts of notation; for instance, we might want to change $n$ to $k$ because $n$ is simultaneously being used for some other purpose, and we want to reduce confusion.  See Exercise \ref{ex3.shift}.
+\end{remark}
+
+As an example of a limit, we present
+
+\begin{proposition}\label{3.17}  We have $\lim_{n \to \infty} 1/n = 0$.
+\end{proposition}
+
+\begin{proof}  We have to show that the sequence $(a_n)_{n=1}^\infty$ converges to 0, where $a_n \coloneqq  1/n$.  In other words, for every $\eps > 0$, we need to show that the sequence $(a_n)_{n=1}^\infty$ is eventually $\eps$-close to 0.  So, let $\eps > 0$ be an arbitrary real number.  We have to find an $N$ such that $|a_n - 0| \leq \eps$ for every $n \geq N$.  But if $n \geq N$, then
+$$ |a_n - 0| = |1/n - 0| = 1/n \leq 1/N.$$
+Thus, if we pick $N > 1/\eps$ (which we can do by the Archimedean principle), then $1/N < \eps$, and so $(a_n)_{n=N}^\infty$ is $\eps$-close to 0.  Thus $(a_n)_{n=1}^\infty$ is eventually $\eps$-close to 0.  Since $\eps$ was arbitrary, $(a_n)_{n=1}^\infty$ converges\break to 0.
+\end{proof}
+
+\begin{proposition}[Convergent sequences are Cauchy]\label{3.18}  Suppose that $(a_n)_{n=m}^\infty$ is a convergent sequence of real numbers.  Then $(a_n)_{n=m}^\infty$ is also a Cauchy sequence.
+\end{proposition}
+
+\begin{proof} See Exercise \ref{ex3.18}.
+\end{proof}
+
+\begin{example}  The sequence $1, -1, 1, -1, 1, -1, \dots$ is not a Cauchy sequence (because it is not eventually $1$-steady), and is hence not a convergent sequence, by Proposition \ref{3.18}.
+\end{example}
+
+\begin{remark} For a converse to Proposition \ref{3.18}, see Theorem \ref{3.30} below.
+\end{remark}
+
+Now we show that formal limits can be superseded by actual limits, just as formal subtraction was superseded by actual subtraction when constructing the integers, and formal division superseded by actual division when constructing
+the rational numbers.
+
+\begin{proposition}[Formal limits are genuine limits]\label{3.19}\index{limit!formal ($\LIM$)}  Suppose that $(a_n)_{n=1}^\infty$ is a Cauchy sequence of rational numbers.  Then $(a_n)_{n=1}^\infty$ converges to $\LIM_{n \to \infty} a_n$, i.e.
+$$ \LIM_{n \to \infty} a_n = \lim_{n \to \infty} a_n.$$
+\end{proposition}
+
+\begin{proof} See Exercise \ref{ex3.19}.
+\end{proof}
+
+\begin{definition}[Bounded sequences]\label{bounded-real}\index{bounded!sequence}  A sequence $(a_n)_{n=m}^\infty$ of real numbers is \emph{bounded by} a real number $M$ iff we have $|a_n| \leq M$ for all $n \geq m$.  We say that $(a_n)_{n=m}^\infty$ is \emph{bounded} iff it is bounded by $M$ for some real number $M>0$.
+\end{definition}
+
+This definition is consistent with Definition \ref{bounded-rational}; see Exercise \ref{3.bounded}.
+
+Recall from Lemma \ref{2.9} that every Cauchy sequence of rational numbers is bounded.  An inspection of the proof of that Lemma shows that the same argument works for real numbers; every Cauchy sequence of real numbers is bounded.  In particular, from Proposition \ref{3.18} we have
+
+\begin{corollary}\label{3.20}  Every convergent sequence of real numbers is bounded.
+\end{corollary}
+
+\begin{example} The sequence $1, 2, 3, 4, 5, \dots$ is not bounded, and hence is not convergent.
+\end{example}
+
+We can now prove the usual limit laws.\index{limit!laws}
+
+\begin{theorem}[Limit Laws]\label{3.21}  Let $(a_n)_{n=m}^\infty$ and $(b_n)_{n=m}^\infty$ be convergent sequences
+of real numbers, and let $x, y$ be the real numbers $x \coloneqq  \lim_{n \to \infty} a_n$ and $y \coloneqq  \lim_{n \to \infty} b_n$.
+
+\begin{itemize}
+
+\item[\textup{(}a\textup{)}] The\index{linearity!of limits} sequence $(a_n + b_n)_{n=m}^\infty$ converges to $x+y$; in other words,
+$$ \lim_{n \to \infty}(a_n + b_n) = \lim_{n \to \infty} a_n + \lim_{n \to \infty} b_n.$$
+
+\item[\textup{(}b\textup{)}] The sequence $(a_n b_n)_{n=m}^\infty$ converges to $xy$; in other words,
+$$ \lim_{n \to \infty}(a_n b_n) = \left(\lim_{n \to \infty} a_n\right) \left(\lim_{n \to \infty} b_n\right).$$
+
+\item[\textup{(}c\textup{)}] For any real number $c$, the sequence $(ca_n)_{n=m}^\infty$ converges to $cx$; in other words,
+$$ \lim_{n \to \infty}(ca_n) = c \lim_{n \to \infty} a_n.$$
+
+\item[\textup{(}d\textup{)}] The sequence $(a_n - b_n)_{n=m}^\infty$ converges to $x-y$; in other words,
+$$ \lim_{n \to \infty}(a_n - b_n) = \lim_{n \to \infty} a_n - \lim_{n \to \infty} b_n.$$
+
+\item[\textup{(}e\textup{)}] Suppose that $y \neq 0$, and that $b_n \neq 0$ for all $n \geq m$.  Then the sequence $(b_n^{-1})_{n=m}^\infty$ converges to $y^{-1}$; in other words,
+$$ \lim_{n \to \infty} b_n^{-1} = \left(\lim_{n \to \infty} b_n\right)^{-1}.$$
+
+\item[\textup{(}f\textup{)}] Suppose that $y \neq 0$, and that $b_n \neq 0$ for all $n \geq m$.  Then the sequence $(a_n/b_n)_{n=m}^\infty$ converges to $x/y$; in other words,
+$$ \lim_{n \to \infty} \frac{a_n}{b_n} = \frac{\lim_{n \to \infty} a_n}{\lim_{n \to \infty} b_n}.$$
+
+\item[\textup{(}g\textup{)}] The sequence\footnote{The operations $\min, \max$ are defined in Exercise \ref{minmax}.} $(\max(a_n,b_n))_{n=m}^\infty$ converges to $\max(x,y)$; in other words,
+$$ \lim_{n \to \infty} \max(a_n, b_n) = \max\left(\lim_{n \to \infty} a_n, \lim_{n \to \infty} b_n\right).$$
+
+\item[\textup{(}h\textup{)}] The sequence $(\min(a_n,b_n))_{n=m}^\infty$ converges to $\min(x,y)$; in other words,
+$$ \lim_{n \to \infty} \min(a_n, b_n) = \min\left(\lim_{n \to \infty} a_n, \lim_{n \to \infty} b_n\right).$$
+
+\end{itemize}
+\end{theorem}
+
+\begin{proof} See Exercise \ref{ex3.21}. \end{proof}
+
+\begin{exer}
+
+\begin{exercise}
+Let $(a_n)_{n=0}^\infty$ be a sequence of real numbers, such that $a_{n+1} > a_n$ for each natural number $n$.  Prove that whenever $n$ and $m$ are natural numbers such that $m > n$, then we have $a_m > a_n$.  (We refer to these sequences as \emph{strictly increasing} sequences.)
+\end{exercise}
+
+\begin{exercise}\label{conv-test}  Let $(a_n)_{n=m}^\infty$ be a sequence of real numbers, and let $L$ be a real number.  Show that $(a_n)_{n=m}^\infty$ converges to $L$ if and only if, given any real $\eps > 0$, one can find an $N \geq m$ such that $|a_n - L| \leq \eps$ for all $n \geq N$.
+\end{exercise}
+
+\begin{exercise}\label{3.irrelevant}  Let $(a_n)_{n=m}^\infty$ be a sequence of real numbers, let $c$ be a real number, and let $m' \geq m$ be an integer.  Show that $(a_n)_{n=m}^\infty$ converges to $c$ if and only if $(a_n)_{n=m'}^\infty$ converges to $c$.
+\end{exercise}
+
+\begin{exercise}\label{ex3.shift}  Let $(a_n)_{n=m}^\infty$ be a sequence of real numbers, let $c$ be a real number, and let $k \geq 0$ be a non-negative integer.  Show that $(a_n)_{n=m}^\infty$ converges to $c$ if and only if $(a_{n+k})_{n=m}^\infty$ converges to $c$.
+\end{exercise}
+
+\begin{exercise}\label{ex3.18} Prove Proposition \ref{3.18}.  (\emph{Hint:} use the triangle inequality, or Proposition \ref{2.2}.)
+\end{exercise}
+
+\begin{exercise}\label{ex3.19} Prove Proposition \ref{3.19}, using the following outline.
+Let $(a_n)_{n=1}^\infty$ be a Cauchy sequence of rationals, and write $L \coloneqq  \LIM_{n \to \infty} a_n$.  We have to show that $(a_n)_{n=1}^\infty$ converges to $L$.  Let $\eps > 0$.  Assume for sake of contradiction that sequence $a_n$ is \emph{not} eventually $\eps$-close to $L$.  Use this, and the fact that $(a_n)_{n=1}^\infty$ is Cauchy, to show that there is an $N \geq m$ such that either $a_n > L + \eps/2$ for all $n \geq N$, or $a_n < L - \eps/2$ for all $n \geq N$.  Then use Exercise \ref{ex.compar}.
+\end{exercise}
+
+\begin{exercise}\label{3.bounded} Show that Definition \ref{bounded-real} is consistent with Definition \ref{bounded-rational} (i.e., prove an analogue of Proposition \ref{3.15} for bounded sequences instead of Cauchy sequences).
+\end{exercise}
+
+\begin{exercise}\label{ex3.21} Prove Theorem \ref{3.21}. (\emph{Hint:} you can use some parts of the theorem to prove others, e.g., (b) can be used to prove (c); (a),(c) can be used to prove (d); and (b), (e) can be used to prove (f).  The proofs are similar to those of Lemma \ref{2.11}, Proposition \ref{2.13}, and Lemma \ref{2.16}.  For (e), you may need to first prove the auxiliary result that any sequence whose elements are non-zero, and which converges to a non-zero limit, is bounded away from zero.)
+\end{exercise}
+
+\begin{exercise}  Explain why Theorem \ref{3.21}(f) fails when the limit of the denominator is 0.  (To repair that problem requires \emph{L'H\^opital's rule}, see Section \ref{hopital-sec}.)
+\end{exercise}
+
+\begin{exercise}\label{equivalent-equivalent}  Show that the concept of equivalent Cauchy sequence, as defined in Definition \ref{equiv-seq}, does not change if $\eps$ is required to be positive real instead of positive rational.   More precisely, if $(a_n)_{n=0}^\infty$ and $(b_n)_{n=0}^\infty$ are sequences of reals, show that $(a_n)_{n=0}^\infty$ and $(b_n)_{n=0}^\infty$ are eventually $\eps$-close for every rational $\eps > 0$ if and only if
+they are eventually $\eps$-close for every real $\eps > 0$.  (\emph{Hint:} modify the proof of Proposition \ref{3.15}.)
+\end{exercise}
+
+\end{exer}
+
+\section{The Extended real number system}\label{extended-reals}\index{extended real number system $\R^*$}
+
+There are some sequences which do not converge to any real number, but instead seem to be wanting to converge to $+\infty$ or $-\infty$.  For instance, it seems intuitive that the sequence
+$$ 1, 2, 3, 4, 5, \dots$$
+should be converging to $+\infty$, while
+$$ -1, -2, -3, -4, -5, \dots$$
+should be converging to $-\infty$.  Meanwhile, the sequence
+$$ 1, -1, 1, -1, 1, -1, \dots$$
+does not seem to be converging to anything (although we shall see later that it does have $+1$ and $-1$ as ``limit points'' - see below).  Similarly the sequence
+$$ 1, -2, 3, -4, 5, -6, \dots$$
+does not converge to any real number, and also does not appear to be converging to $+\infty$ or converging to $-\infty$.
+To make this precise we need to talk about something called the \emph{extended real number system}.
+
+\begin{definition}[Extended real number system]  The \emph{extended real number system} $\R^*$ is the real line $\R$ with two additional elements attached, called $+\infty$ and $-\infty$.  These elements are distinct from each other and also distinct from every real number.  An extended real number $x$ is called \emph{finite} iff it is a real number, and \emph{infinite} iff it is equal to $+\infty$ or $-\infty$.  (This definition is not directly related to the notion of finite and infinite sets in Section \ref{cardinality-sec}, though it is of course similar in spirit.)
+\end{definition}
+
+These new symbols, $+\infty$ and $-\infty$, at present do not have much meaning, since we have no operations to manipulate them (other than equality $=$ and inequality $\neq$).  As with many of the other mathematical concepts considered here, the precise construction of $+\infty$ and $-\infty$ is not important, but (by Exercise \ref{nocontain}) one could for instance set $+\infty \coloneqq  \R$ and $-\infty \coloneqq  \R \cup \{\infty\}$ if desired.  Now we place a few operations on the extended real number system.
+
+\begin{definition}[Negation of extended reals]\index{negation!of extended reals}  The operation of negation $x \mapsto -x$ on $\R$, we now extend to $\R^*$ by defining $-(+\infty) \coloneqq  -\infty$ and $-(-\infty) \coloneqq  +\infty$.
+\end{definition}
+
+Thus every extended real number $x$ has a negation, and $-(-x)$ is always equal to $x$.
+
+\begin{definition}[Ordering of extended reals]\label{extended-order}\index{ordering!of the extended reals}  Let $x$ and $y$ be extended real numbers.  We say that $x \leq y$, i.e., $x$ is less than or equal to $y$, iff one of the following three statements is true:
+
+\begin{itemize}
+
+\item[\textup{(}a\textup{)}] $x$ and $y$ are real numbers, and $x \leq y$ as real numbers.
+
+\item[\textup{(}b\textup{)}] $y = +\infty$.
+
+\item[\textup{(}c\textup{)}] $x = -\infty$.
+
+\end{itemize}
+
+We say that $x < y$ if we have $x \leq y$ and $x \neq y$.  We sometimes write $x < y$ as $y > x$, and $x \leq y$ as $y \geq x$.
+\end{definition}
+
+\begin{examples} $3 \leq 5$, $3 < +\infty$, and $-\infty < +\infty$, but $3 \not \leq -\infty$.
+\end{examples}
+
+Some basic properties of order and negation on the extended real number system:
+
+\begin{proposition}\label{3.22}  Let $x$, $y$, $z$ be extended real numbers.  Then the following statements are true:
+
+\begin{itemize}
+
+\item[\textup{(}a\textup{)}] \textup{(}Reflexivity\textup{)} We have $x \leq x$.
+
+\item[\textup{(}b\textup{)}] \textup{(}Trichotomy\textup{)} Exactly one of the statements $x < y$, $x = y$, or $x > y$ is true.%{\pagebreak}
+
+\item[\textup{(}c\textup{)}] \textup{(}Transitivity\textup{)} If $x \leq y$ and $y \leq z$, then $x \leq z$.
+
+\item[\textup{(}d\textup{)}] \textup{(}Negation reverses order\textup{)} If $x \leq y$, then $-y \leq -x$.
+
+\end{itemize}
+
+\end{proposition}
+
+\begin{proof} See Exercise \ref{ex3.22}.
+\end{proof}
+
+One could also introduce other operations on the extended real number\index{trichotomy of order!of extended reals} system, such as addition, multiplication, etc.  However, this is somewhat dangerous as these operations will almost certainly fail to obey the familiar rules of algebra.  For instance, to define addition it seems reasonable (given one's intuitive notion of infinity) to set $+\infty + 5 = +\infty$ and $+\infty + 3 = +\infty$, but then this implies that $+\infty + 5 = +\infty + 3$, while $5 \neq 3$.  So things like the cancellation law begin to break down once we try to operate involving infinity.  To avoid these issues we shall simply not define any arithmetic operations on the extended real number system other than negation and order.
+
+Remember that we defined the notion of \emph{supremum} or \emph{least upper bound} of a set $E$ of reals; this gave an extended real number $\sup(E)$, which was either finite or infinite.  We now extend this notion slightly.
+
+\begin{definition}[Supremum of sets of extended reals]  Let $E$ be a subset of $\R^*$.  Then we define the \emph{supremum} $\sup(E)$ or \emph{least upper bound} of $E$ by the following rule.
+
+\begin{itemize}
+
+\item[\textup{(}a\textup{)}] If $E$ is contained in $\R$ (i.e., $+\infty$ and $-\infty$ are not elements of $E$), then we let $\sup(E)$ be as defined in Definition \ref{supremum}.
+
+\item[\textup{(}b\textup{)}] If $E$ contains $+\infty$, then we set $\sup(E) \coloneqq  +\infty$.
+
+\item[\textup{(}c\textup{)}] If $E$ does not contain $+\infty$ but does contain $-\infty$, then we set $\sup(E) \coloneqq  \sup(E \backslash \{-\infty\})$ (which is a subset of $\R$ and thus falls under case (a)).
+
+\end{itemize}
+
+We also define the \emph{infimum} $\inf(E)$ of $E$ (also known as the \emph{greatest lower bound}\index{lower bound:|see{upper bound}} of $E$) by the formula
+$$ \inf(E) \coloneqq  - \sup(-E)$$
+where $-E$ is the set $-E \coloneqq  \{ -x: x \in E \}$.
+
+\end{definition}
+
+\begin{example}  Let $E$ be the negative integers, together with $-\infty$:
+$$ E = \{-1, -2, -3, -4, \dots \} \cup \{-\infty\}.$$
+Then $\sup(E) = \sup(E \backslash \{-\infty\}) = -1$, while
+$$\inf(E) = -\sup(-E) =-(+\infty) = -\infty.$$
+\end{example}
+
+\begin{example}  The set $\{ 0.9, 0.99, 0.999, 0.9999, \dots \}$ has infimum 0.9 and supremum 1.\index{supremum (and infimum)!of a set of extended reals}  Note that in this case the supremum does not actually belong to the set, but it is in some sense ``touching it'' from the right.
+\end{example}
+
+\begin{example} The set $\{ 1$, $2$, $3$, $4$, $5\dots\}$ has infimum 1 and supremum $+\infty$.
+\end{example}
+
+\begin{example}  Let $E$ be the empty set.  Then $\sup(E) = -\infty$ and $\inf(E) = +\infty$ (why?).  This is the only case in which the supremum can be less than the infimum (why?).
+\end{example}
+
+One can intuitively think of the supremum of $E$ as follows.  Imagine the real line with $+\infty$ somehow on the far right, and $-\infty$ on the far left.  Imagine a piston at $+\infty$ moving leftward until it is stopped by the presence of a set $E$; the location where it stops is the supremum of $E$.  Similarly if one imagines a piston at $-\infty$ moving rightward until it is stopped by the presence of $E$, the location where it stops is the infimum of $E$.  In the case when $E$ is the empty set, the pistons pass through each other, the supremum landing at $-\infty$ and the infimum landing at $+\infty$.
+
+The following theorem justifies the terminology ``least upper bound'' and ``greatest lower bound'':
+
+\begin{theorem}\label{3.23}  Let $E$ be a subset of $\R^*$.  Then the following statements are true.
+
+\begin{itemize}
+
+\item[\textup{(}a\textup{)}] For every $x \in E$ we have $x \leq \sup(E)$ and $x \geq \inf(E)$.
+
+\item[\textup{(}b\textup{)}] Suppose that $M \in \R^*$ is an upper bound for $E$, i.e., $x \leq M$ for all $x \in E$.  Then we have $\sup(E) \leq M$.
+
+\item[\textup{(}c\textup{)}] Suppose that $M \in \R^*$ is a lower bound for $E$, i.e., $x \geq M$ for all $x \in E$.  Then we have $\inf(E) \geq M$.
+
+\end{itemize}
+
+\end{theorem}
+
+\begin{proof} See Exercise \ref{ex3.23}.
+\end{proof}
+
+It is common to abbreviate $+\infty$ as $\infty$ when there is no chance of confusion.
+
+\begin{exer}
+
+\begin{exercise}\label{ex3.22}  Prove Proposition \ref{3.22}.  (\emph{Hint:} you may need Proposition \ref{2.19}.)
+\end{exercise}
+
+\begin{exercise}\label{ex3.23}  Prove Theorem \ref{3.23}. (\emph{Hint:} you may need to break into cases depending on whether $+\infty$ or $-\infty$ belongs to $E$.  You can of course use Definition \ref{supremum}, \emph{provided that $E$ consists only of real numbers}.)
+\end{exercise}
+
+\end{exer}
+
+\section{Suprema and infima of sequences}\index{supremum (and infimum)!of a set of extended reals}
+
+Having defined the notion of a supremum and infimum of sets of reals, we can now also talk about the supremum
+and infimum of a sequence.
+
+\begin{definition}[Suprema and infima of sequences] Let $(a_n)_{n=m}^\infty$ be a sequence of real numbers.  Then we define $\sup (a_n)_{n = m}^\infty$ to be the supremum of the set $\{ a_n: n \geq m \}$, and $\inf (a_n)_{n=m}^\infty$ to the infimum of the same set $\{ a_n: n \geq m \}$.
+\end{definition}
+
+\begin{remark}  The quantities $\sup (a_n)_{n = m}^\infty$ and $\inf (a_n)_{n = m}^\infty$ are sometimes written as $\sup_{n \geq m} a_n$ and $\inf_{n \geq m} a_n$ respectively.
+\end{remark}
+
+\begin{example}  Let $a_n \coloneqq  (-1)^n$; thus $(a_n)_{n=1}^\infty$ is the sequence $-1, 1, -1, 1, \dots$.  Then the set $\{ a_n: n \geq 1 \}$ is just the two-element set $\{ -1, 1\}$, and hence $\sup (a_n)_{n=1}^\infty$ is equal to 1.  Similarly $\inf (a_n)_{n=1}^\infty$ is equal to $-1$.
+\end{example}
+
+\begin{example}\label{sup-example}  Let $a_n  \coloneqq  1/n$; thus $(a_n)_{n=1}^\infty$ is the sequence $1, 1/2, 1/3, \dots$.  Then the set $\{a_n: n \geq 1\}$ is the countable set $\{ 1, 1/2, 1/3, 1/4, \dots \}$.  Thus $\sup (a_n)_{n=1}^\infty = 1$ and $\inf (a_n)_{n=1}^\infty = 0$ (Exercise \ref{sup-check}).  Notice here that the infimum of the sequence is not actually a member of the sequence, though it becomes very close to the sequence eventually.  (So it is a little inaccurate to think of the supremum and infimum as the ``largest element of the sequence'' and ``smallest element of the sequence'' respectively.)
+\end{example}
+
+\begin{example}  Let $a_n \coloneqq  n$; thus $(a_n)_{n=1}^\infty$ is the sequence $1$, $2$, $3$, $4, \dots$.  Then the set $\{ a_n: n \geq 1\}$ is just the positive integers $\{1, 2, 3, 4, \dots \}$.  Then $\sup (a_n)_{n=1}^\infty = +\infty$ and $\inf (a_n)_{n=1}^\infty = 1$.
+\end{example}
+
+As the last example shows, it is possible for the supremum or infimum of a sequence to be $+\infty$ or $-\infty$.  However, if a sequence $(a_n)_{n=m}^\infty$ is bounded, say bounded by $M$, then all the elements $a_n$ of the sequence lie between $-M$ and $M$, so that the set $\{ a_n: n \geq m \}$ has $M$ as an upper bound and $-M$ as a lower bound.  Since this set is clearly non-empty, we can thus conclude that the supremum and infimum of a bounded sequence\index{supremum (and infimum)!of sequences of reals} are real numbers (i.e., not $+\infty$ and $-\infty$).
+
+\begin{proposition}[Least upper bound property]\label{3.24}\index{least upper bound!least upper bound property}  Let $(a_n)_{n=m}^\infty$ be a sequence of real numbers, and let $x$ be the extended real number $x \coloneqq  \sup (a_n)_{n=m}^\infty$.  Then we have $a_n \leq x$ for all $n \geq m$.  Also, whenever $M \in \R^*$ is an upper bound for $a_n$ (i.e., $a_n \leq M$ for all $n \geq m$), we have $x \leq M$.  Finally, for every extended real number $y$ for which $y < x$, there exists at least one $n \geq m$ for which $y < a_n \leq x$.
+\end{proposition}
+
+\begin{proof} See Exercise \ref{ex3.24}.
+\end{proof}
+
+\begin{remark} There is a corresponding Proposition for infima, but with all the references to order reversed, e.g., all upper bounds should now be lower bounds, etc.  The proof is exactly the same.
+\end{remark}
+
+Now we give an application of these concepts of supremum and infimum.  In the previous section we saw that all convergent sequences are bounded. It is natural to ask whether the converse is true: are all bounded sequences convergent?  The answer is no; for instance, the sequence $1, -1, 1, -1, \dots$ is bounded, but not Cauchy and hence not convergent.  However, if we make the sequence both bounded and \emph{monotone} (i.e., increasing or decreasing), then it is true that it must converge:
+
+\begin{proposition}[Monotone bounded sequences converge]\label{3.25}\index{monotone (increasing or decreasing)!sequence}  Let $(a_n)_{n=m}^\infty$ be a sequence of real numbers which has some finite upper bound $M \in \R$, and which is also increasing \textup{(}i.e., $a_{n+1} \geq a_n$ for all $n \geq m$\textup{)}.  Then $(a_n)_{n=m}^\infty$ is convergent, and in fact
+$$ \lim_{n \to \infty} a_n = \sup (a_n)_{n=m}^\infty \leq M.$$
+\end{proposition}
+
+\begin{proof} See Exercise \ref{ex3.25}.
+\end{proof}
+
+One can similarly prove that if a sequence $(a_n)_{n=m}^\infty$ is bounded below and decreasing (i.e., $a_{n+1} \leq a_n$), then it is convergent, and that the limit is equal to the infimum.
+
+A sequence is said to be \emph{monotone} if it is either increasing or decreasing.  From Proposition \ref{3.25} and Corollary \ref{3.20} we see that a monotone sequence converges if and only if it is bounded.
+
+\begin{example}  The sequence $3, 3.1, 3.14, 3.141, 3.1415, \dots$ is increasing, and is bounded above by 4.  Hence by Proposition \ref{3.25} it must have a limit, which is a real number less than or equal to 4.
+\end{example}
+
+Proposition \ref{3.25} asserts that the limit of a monotone sequence exists, but does not directly say what
+that limit is.  Nevertheless, with a little extra work one can often find the limit once one is given that the
+limit does exist. For instance:
+
+\begin{proposition}\label{x-fail}  Let $0 < x < 1$.  Then we have $\lim_{n \to \infty} x^n = 0$.
+\end{proposition}
+
+\begin{proof} Since $0 < x < 1$, one can show that the sequence $(x^n)_{n=1}^\infty$ is decreasing (why?).  On the other hand, the sequence $(x^n)_{n=1}^\infty$ has a lower bound of $0$.  Thus by Proposition \ref{3.25} (for infima instead of suprema) the sequence $(x^n)_{n=1}^\infty$ converges to some limit $L$.  Since $x^{n+1} = x \times x^n$, we thus see from the limit laws (Theorem \ref{3.21}) that $(x^{n+1})_{n=1}^\infty$ converges to $xL$.  But the sequence $(x^{n+1})_{n=1}^\infty$ is just the sequence $(x^n)_{n=2}^\infty$ shifted by one, and so they must have the same limits (why?).  So $xL = L$.  Since $x \neq 1$, we can solve for $L$ to obtain $L=0$.  Thus $(x^n)_{n=1}^\infty$ converges\break to 0.
+\end{proof}
+
+Note that this proof does not work when $x > 1$ (Exercise \ref{power-tools}).
+
+\begin{exer}
+
+\begin{exercise}\label{sup-check} Verify the claim in Example \ref{sup-example}.
+\end{exercise}
+
+\begin{exercise}\label{ex3.24} Prove Proposition \ref{3.24}. (\emph{Hint:} use Theorem \ref{3.23}.)
+\end{exercise}
+
+\begin{exercise}\label{ex3.25} Prove Proposition \ref{3.25}. (\emph{Hint:} use Proposition \ref{3.24}, together with the assumption that $a_n$ is increasing, to show that $a_n$ converges to $\sup (a_n)_{n=m}^\infty$.)
+\end{exercise}
+
+\begin{exercise}\label{power-tools} Explain why Proposition \ref{x-fail} fails when $x > 1$.  In fact, show that
+the sequence $(x^n)_{n=1}^\infty$ diverges when $x > 1$.  (\emph{Hint:} prove by contradiction and use the identity $(1/x)^n x^n = 1$ and the limit laws in Theorem \ref{3.21}.)  Compare this with the argument in Example \ref{ex-sequence-diverge};
+can you now explain the flaws in the reasoning in that example?
+\end{exercise}
+
+\end{exer}
+
+\section{Limsup, Liminf, and limit points}
+
+Consider the sequence
+$$ 1.1, -1.01, 1.001, -1.0001, 1.00001, \dots.$$
+
+If one plots this sequence, then one sees (informally, of course) that this sequence does not converge; half the time the sequence is getting close to $1$, and half the time the sequence is getting close to $-1$, but it is not converging to either of them; for instance, it never gets eventually $1/2$-close to $1$, and never gets eventually 1/2-close to $-1$.  However, even though $-1$ and $+1$ are not quite limits of this sequence, it does seem that in some vague way they ``want'' to be limits.  To make this notion precise we introduce the notion of a \emph{limit point}.
+
+\begin{definition}[Limit points]\label{limitpoint-def}  Let $(a_n)_{n=m}^\infty$ be a sequence of\index{limit point!of sequences} real numbers, let $x$ be a real number, and let $\eps > 0$ be a real number.  We say that $x$ is \emph{$\eps$-adherent}\index{$\eps$@$\eps$-adherent} to $(a_n)_{n=m}^\infty$ iff there exists an $n \geq m$ such that $a_n$ is $\eps$-close to $x$.  We say that $x$ is \emph{continually $\eps$-adherent}\index{$\eps$@$\eps$-adherent!continually $\eps$-adherent} to $(a_n)_{n=m}^\infty$ iff it is $\eps$-adherent to $(a_n)_{n=N}^\infty$ for every $N \geq m$.  We say that $x$ is a \emph{limit point} or \emph{adherent point} of $(a_n)_{n=m}^\infty$ iff it is continually $\eps$-adherent to $(a_n)_{n=m}^\infty$ for every $\eps > 0$.
+\end{definition}
+
+\begin{remark} The verb ``to adhere'' means much the same as ``to stick to''; hence the term ``adhesive''.
+\end{remark}
+
+Unwrapping all the definitions, we see that $x$ is a limit point of $(a_n)_{n=m}^\infty$ if, for every $\eps > 0$ and every $N \geq m$, there exists an $n \geq N$ such that $|a_n - x| \leq \eps$. (Why is this the same definition?)  Note the difference between a sequence being $\eps$-close to $L$ (which means that \emph{all} the elements of the sequence stay within a distance $\eps$ of $L$) and $L$ being $\eps$-adherent to the sequence (which only needs a \emph{single} element of the sequence to stay within a distance $\eps$ of $L$).  Also, for $L$ to be continually $\eps$-adherent to $(a_n)_{n=m}^\infty$, it has to be $\eps$-adherent to $(a_n)_{n=N}^\infty$ for \emph{all} $N \geq m$, whereas for $(a_n)_{n=m}^\infty$ to be eventually $\eps$-close to $L$, we only need $(a_n)_{n=N}^\infty$ to be $\eps$-close to $L$ for \emph{some} $N \geq m$.  Thus there are some subtle differences in quantifiers between limits and limit points.
+
+Note that limit points are only defined for finite real numbers.  It is also possible to rigorously define the concept of $+\infty$ or $-\infty$ being a limit point; see Exercise \ref{3.infinite-limit}.
+
+\begin{example}  Let $(a_n)_{n=1}^\infty$ denote the sequence
+$$ 0.9, 0.99, 0.999, 0.9999, 0.99999, \dots.$$
+The number $0.8$ is $0.1$-adherent to this sequence, since $0.8$ is
+$0.1$-close to $0.9$, which is a member of this sequence.  However, it is not \emph{continually} $0.1$-adherent to this sequence, since once one discards the first element of this sequence there is no member of the sequence to be $0.1$-close to.  In particular, $0.8$ is not a limit point of this sequence.  On the other hand, the number $1$ is $0.1$-adherent to this sequence, and in fact is continually $0.1$-adherent to this sequence, since no matter how many initial members of the sequence one discards, there is still something for $1$ to be $0.1$-close to.  In fact, it is continually $\eps$-adherent for every $\eps$, and is hence a limit point of this sequence.
+\end{example}
+
+\begin{example}  Now consider the sequence
+$$ 1.1, -1.01, 1.001, -1.0001, 1.00001, \dots.$$
+The number $1$ is $0.1$-adherent to this sequence; in fact it is continually $0.1$-adherent to this sequence, because no matter how many elements of the sequence one discards, there are some elements of the sequence that $1$ is $0.1$-close to.  (As discussed earlier, one does not need \emph{all} the elements to be $0.1$-close to 1, just some; thus $0.1$-adherent is weaker than $0.1$-close, and continually $0.1$-adherent is a different notion from eventually $0.1$-close.)  In fact, for every $\eps > 0$, the number $1$ is continually $\eps$-adherent to this sequence, and is thus a limit point of this sequence.  Similarly, $-1$ is a limit point of this sequence; however $0$ (say) is not a limit point of this sequence, since it is not continually $0.1$-adherent to it.
+\end{example}
+
+Limits are of course a special case of limit points:
+
+\begin{proposition}[Limits are limit points]\label{3.26}  Let $(a_n)_{n=m}^\infty$ be a sequence which converges to a real number $c$.  Then $c$ is a limit point of $(a_n)_{n=m}^\infty$, and in fact it is the only limit point of $(a_n)_{n=m}^\infty$.
+\end{proposition}
+
+\begin{proof} See Exercise \ref{ex3.26}.
+\end{proof}
+
+Now we will look at two special types of limit points: the limit superior (lim sup) and limit inferior (lim inf).
+
+\begin{definition}[Limit superior and limit inferior]\label{limsup-def}\index{limit inferior|see{limit superior}}\index{limit superior} Suppose that $(a_n)_{n=m}^\infty$ is a sequence.  We define a new sequence $(a^+_N)_{N=m}^\infty$ by the formula
+$$ a^+_N \coloneqq  \sup (a_n)_{n=N}^\infty.$$
+More informally, $a^+_N$ is the supremum of all the elements in the sequence from $a_N$ onwards.  (Here we extend the notions of supremum and infimum to the extended reals in the natural fashion.) We then define the \emph{limit superior} of the sequence $(a_n)_{n=m}^\infty$, denoted $\limsup_{n \to \infty} a_n$, by the formula
+$$ \limsup_{n \to \infty} a_n \coloneqq  \inf (a^+_N)_{N=m}^\infty.$$
+Similarly, we can define
+$$ a^-_N \coloneqq  \inf (a_n)_{n=N}^\infty$$
+and define the \emph{limit inferior} of the sequence $(a_n)_{n=m}^\infty$, denoted $\liminf_{n \to \infty} a_n$, by the formula
+$$ \liminf_{n \to \infty} a_n \coloneqq  \sup (a^-_N)_{N=m}^\infty.$$
+\end{definition}
+
+\begin{example} Let $a_1, a_2, a_3, \dots$ denote the sequence
+$$ 1.1, -1.01, 1.001, -1.0001, 1.00001, \dots.$$
+Then $a^+_1, a^+_2, a^+_3, \dots$ is the sequence
+$$ 1.1, 1.001, 1.001, 1.00001, 1.00001, \dots$$
+(why?), and its infimum is $1$.  Hence the limit superior of this sequence is $1$.  Similarly, $a^-_1, a^-_2, a^-_3, \dots$ is the sequence
+$$ -1.01, -1.01, -1.0001, -1.0001, -1.000001, \dots$$
+(why?), and the supremum of this sequence is $-1$.  Hence the limit inferior of this sequence is $-1$.  One should compare this with the supremum and infimum of the sequence, which are $1.1$ and $-1.01$ respectively.
+\end{example}
+
+\begin{example}  Let $a_1, a_2, a_3, \dots$ denote the sequence
+$$ 1, -2, 3, -4, 5, -6, 7, -8, \dots$$
+Then $a^+_1, a^+_2, \dots$ is the sequence
+$$ +\infty, +\infty, +\infty, +\infty, \dots$$
+(why?) and so the limit superior is $+\infty$.  Similarly, $a^-_1, a^-_2, \dots$ is the sequence
+$$ -\infty, -\infty, -\infty, -\infty, \dots$$
+and so the limit inferior is $-\infty$.
+\end{example}
+
+\begin{example}  Let $a_1, a_2, a_3, \dots$ denote the sequence
+$$ 1, -1/2, 1/3, -1/4, 1/5, -1/6, \dots$$
+Then $a^+_1, a^+_2, \dots$ is the sequence
+$$ 1, 1/3, 1/3, 1/5, 1/5, 1/7, \dots$$
+which has an infimum %{\pagebreak}
+of $0$ (why?), so the limit superior is 0.  Similarly, $a^-_1, a^-_2, \dots$ is the sequence
+$$ -1/2, -1/2, -1/4, -1/4, -1/6, -1/6, \dots$$
+which has a supremum of $0$.  So the limit inferior is also $0$.
+\end{example}
+
+\begin{example}  Let $a_1, a_2, a_3, \dots$ denote the sequence
+$$ 1, 2, 3, 4, 5, 6, \dots $$
+Then $a^+_1, a^+_2, \dots$ is the sequence
+$$ +\infty, +\infty, +\infty, \dots $$
+so the limit superior is $+\infty$.  Similarly, $a^-_1, a^-_2, \dots$ is the sequence
+$$ 1, 2, 3, 4, 5, \dots$$
+which has a supremum of $+\infty$.  So the limit inferior is also $+\infty$.
+\end{example}
+
+\begin{remark} Some authors use the notation $\overline{\lim}_{n \to \infty} a_n$ instead of $\limsup_{n \to \infty} a_n$, and $\underline{\lim}_{n \to \infty} a_n$ instead of $\liminf_{n \to \infty} a_n$.  Note that the starting index $m$ of the sequence is irrelevant (see Exercise \ref{ex3.lsi-shift}).
+\end{remark}
+
+Returning to the piston analogy, imagine a piston at $+\infty$ moving leftward until it is stopped by the presence of the sequence $a_1, a_2, \dots$.  The place it will stop is the supremum of $a_1, a_2, a_3, \dots$, which in our new notation is $a^+_1$.  Now let us remove the first element $a_1$ from the sequence; this may cause our piston to slip leftward, to a new point $a^+_2$ (though in many cases the piston will not move and $a^+_2$ will just be the same as $a^+_1$).  Then we remove the second element $a_2$, causing the piston to slip a little more.  If we keep doing this the piston will keep slipping, but there will be some point where it cannot go any further, and this is the limit superior of the sequence.  A similar analogy can describe the limit inferior of the sequence.
+
+We now describe some basic properties of limit superior and limit inferior.
+
+\begin{proposition}\label{3.27}  Let $(a_n)_{n=m}^\infty$ be a sequence of real numbers, let $L^+$ be the limit superior of this sequence, and let $L^-$ be the limit inferior of this sequence (thus both $L^+$ and $L^-$ are extended real numbers).
+
+\begin{itemize}
+
+\item[\textup{(}a\textup{)}]  For every $x > L^+$, there exists an $N \geq m$ such that $a_n < x$ for all $n \geq N$.  \textup{(}In other words, for every $x > L^+$, the elements of the sequence $(a_n)_{n=m}^\infty$ are eventually less than $x$.\textup{)}  Similarly, for every $y < L^-$ there exists an $N \geq m$ such that $a_n > y$ for all $n \geq N$.
+
+\item[\textup{(}b\textup{)}]  For every $x < L^+$, and every $N \geq m$, there exists an $n \geq N$ such that $a_n > x$.  \textup{(}In other words, for every $x < L^+$, the elements of the sequence $(a_n)_{n=m}^\infty$ exceed $x$ infinitely often.\textup{)}  Similarly, for every $y > L^-$ and every $N \geq m$, there exists an $n \geq N$ such that $a_n < y$.
+
+\item[\textup{(}c\textup{)}]  We have $\inf (a_n)_{n=m}^\infty \leq L^- \leq L^+ \leq \sup (a_n)_{n=m}^\infty$.
+
+\item[\textup{(}d\textup{)}]  If $c$ is any limit point of $(a_n)_{n=m}^\infty$, then we have $L^- \leq c \leq L^+$.
+
+\item[\textup{(}e\textup{)}] If $L^+$ is finite, then it is a limit point of $(a_n)_{n=m}^\infty$. Similarly, if $L^-$ is finite, then it is a limit point of $(a_n)_{n=m}^\infty$.
+
+\item[\textup{(}f\textup{)}] Let $c$ be a real number.  If $(a_n)_{n=m}^\infty$ converges to $c$, then we must have $L^+ = L^- = c$.  Conversely, if $L^+ = L^- = c$, then $(a_n)_{n=m}^\infty$ converges to $c$.
+
+\end{itemize}
+\end{proposition}
+
+\begin{proof}  We shall prove (a) and (b), and leave the remaining parts to the exercises.  Suppose first that $x > L^+$.  Then by definition of $L^+$, we have $x > \inf (a^+_N)_{N=m}^\infty$.  By Proposition \ref{3.24}, there must then exist an integer $N \geq m$ such that $x > a^+_N$.  By definition of $a^+_N$, this means that $x > \sup (a_n)_{n=N}^\infty$.  Thus by Proposition \ref{3.24} again, we have $x > a_n$ for all $n \geq N$, as desired.  This proves the first part of (a); the second part of (a) is proven similarly.
+
+Now we prove (b).  Suppose that $x < L^+$.  Then we have $x < \inf (a^+_N)_{N=m}^\infty$.  If we fix any $N \geq m$, then by Proposition \ref{3.24}, we thus have $x < a^+_N$.  By definition of $a^+_N$, this means that $x < \sup (a_n)_{n=N}^\infty$.  By Proposition \ref{3.24} again, there must thus exist $n \geq N$ such that $a_n  > x$, as desired.  This proves the first part of (b), the second part of (b) is proven similarly.
+
+The proofs of (c), (d), (e), (f) are left to Exercise \ref{ex3.27}.
+\end{proof}
+
+Parts (d) and (e) of Proposition \ref{3.27} say, in particular, that $L^+$ is the largest limit point of $(a_n)_{n=m}^\infty$, and $L^-$ is the smallest limit point (provided that $L^+$ and $L^-$ are finite).  Proposition \ref{3.27} (f) then says that if $L^+$ and $L^-$ coincide (so there is only one limit point) and are finite, then the sequence in fact converges.  This gives a way to test if a sequence converges: compute its limit superior and limit inferior, and see if they are equal.
+
+We now give a basic comparison property of limit superior and limit inferior.
+
+\begin{lemma}[Comparison principle]\label{3.28}  Suppose that $(a_n)_{n = m}^\infty$ and $(b_n)_{n=m}^\infty$ are two sequences\index{comparison principle (or test)!for sequences} of real numbers such that $a_n \leq b_n$ for all $n \geq m$.  Then we have the inequalities
+\begin{align*}
+\sup (a_n)_{n=m}^\infty &\leq \sup(b_n)_{n=m}^\infty\\
+\inf (a_n)_{n=m}^\infty &\leq \inf (b_n)_{n=m}^\infty\\
+\limsup_{n \to \infty} a_n &\leq \limsup_{n \to \infty} b_n\\
+\liminf_{n \to \infty} a_n &\leq \liminf_{n \to \infty} b_n
+\end{align*}
+\end{lemma}
+
+\begin{proof} See Exercise \ref{ex3.28}.
+\end{proof}
+
+\begin{corollary}[Squeeze test]\label{3.29}\index{Squeeze test!for sequences} Let $(a_n)_{n = m}^\infty$, $(b_n)_{n=m}^\infty$, and $(c_n)_{n=m}^\infty$ be sequences of real numbers such that
+$$ a_n \leq b_n \leq c_n$$
+for all $n \geq m$.  Suppose also that $(a_n)_{n=m}^\infty$ and $(c_n)_{n=m}^\infty$ both converge to the same limit $L$.  Then $(b_n)_{n=m}^\infty$ is also convergent to $L$.
+\end{corollary}
+
+\begin{proof} See Exercise \ref{ex3.29}.
+\end{proof}
+
+\begin{example}  We already know (see Proposition \ref{3.17}) that $\lim_{n \to \infty} 1/n = 0$.  By the limit laws (Theorem \ref{3.21}), this also implies that $\lim_{n \to \infty} 2/n = 0$ and $\lim_{n \to \infty} -2/n = 0$.  The squeeze test then shows that any sequence $(b_n)_{n=1}^\infty$ for which
+$$ -2/n \leq b_n \leq 2/n \text{ for all } n \geq 1$$
+is convergent to 0.  For instance, we can use this to show that the sequence $(-1)^n/n + 1/n^2$ converges to zero, or that $2^{-n}$ converges to zero.  Note one can use induction to show that $0 \leq 2^{-n} \leq 1/n$ for all $n \geq 1$.
+\end{example}
+
+\begin{remark} The squeeze test, combined with the limit laws and the principle that monotone bounded sequences always have limits, allows one to compute a large number of limits.  We give some examples in the next chapter.
+\end{remark}
+
+One commonly used consequence of the squeeze test is
+
+\begin{corollary}[Zero test for sequences]\label{zero-conv}\index{zero test!for sequences}
+Let $(a_n)_{n=M}^\infty$ be a sequence of real numbers.  Then the limit $\lim_{n \to \infty} a_n$
+exists and is equal to zero if and only if the limit $\lim_{n \to \infty} |a_n|$ exists and is equal to zero.
+\end{corollary}
+
+\begin{proof}  See Exercise \ref{ex.zero-conv}.
+\end{proof}
+
+
+We close this section with the following improvement to Proposition \ref{3.18}.
+
+\begin{theorem}[Completeness of the reals]\label{3.30}\index{completeness!of the reals}  A sequence $(a_n)_{n=1}^\infty$ of real numbers is a Cauchy sequence if and only if it is convergent.
+\end{theorem}
+
+\begin{remark} Note that while this is very similar in spirit to Proposition \ref{3.19}, it is a bit more general, since
+Proposition \ref{3.19} refers to Cauchy sequences of rationals instead of real numbers.
+\end{remark}
+
+\begin{proof}  Proposition \ref{3.18} already tells us that every convergent sequence is Cauchy, so it suffices
+to show that every Cauchy sequence is convergent.
+
+Let $(a_n)_{n=1}^\infty$ be a Cauchy sequence.  We know from Lemma \ref{2.9} (or more precisely, from the extension of this lemma to the real numbers, which is proven in exactly the same fashion) that the sequence $(a_n)_{n=1}^\infty$ is bounded; by
+Lemma \ref{3.28} (or Proposition \ref{3.27}(c)) this implies that $L^- \coloneqq  \liminf_{n \to \infty} a_n$ and
+$L^+ \coloneqq  \limsup_{n \to \infty} a_n$ of the sequence are both finite.  To show that the sequence converges,
+it will suffice by Proposition \ref{3.27}(f) to show that $L^- = L^+$.
+
+Now let $\eps > 0$ be any real number.  Since $(a_n)_{n=1}^\infty$ is a Cauchy sequence, it must be eventually
+$\eps$-steady, so in particular there exists an $N \geq 1$ such that the sequence $(a_n)_{n=N}^\infty$ is $\eps$-steady.
+In particular, we have $a_N - \eps \leq a_n \leq a_N + \eps$ for all $n \geq N$.  By Proposition \ref{3.24} (or Lemma
+\ref{3.28}) this implies that
+$$ a_N - \eps \leq \inf (a_n)_{n=N}^\infty \leq \sup (a_n)_{n=N}^\infty \leq a_N + \eps$$
+and hence by the definition of $L^-$ and $L^+$ (and Proposition \ref{3.24} again)
+$$ a_N - \eps \leq L^- \leq L^+ \leq a_N + \eps.$$
+Thus we have
+$$ 0 \leq L^+ - L^- \leq 2\eps.$$
+But this is true for all $\eps > 0$, and $L^+$ and $L^-$ do not depend on $\eps$; so we must therefore
+have $L^+ = L^-$.  (If $L^+ > L^-$ then we could set $\eps \coloneqq  (L^+ - L^-)/3$ and obtain a contradiction.)
+By Proposition \ref{3.27}(f) we thus see that the sequence converges.
+\end{proof}
+
+\begin{remark} In the language of metric spaces (see Chapter \ref{metric-chapter} of \emph{Analysis II}), Theorem \ref{3.30} asserts
+that the real numbers are a \emph{complete} metric space - that they do not contain ``holes'' the same
+way the \text{rationals} do.  (Certainly the rationals have lots of Cauchy sequences which do not converge to
+other rationals; take for instance the sequence $1, 1.4, 1.41,\break 1.414, 1.4142, \dots$ which converges to the irrational $\sqrt{2}$.)
+This property is closely
+related to the least upper bound property (Theorem \ref{2.27}), and is one of the principal characteristics
+which make the real numbers superior to the rational numbers for the purposes of doing analysis (taking limits,
+taking derivatives and integrals, finding zeroes of functions, that kind of thing), as we shall see in
+later chapters.
+\end{remark}
+
+\begin{exer}
+
+\begin{exercise}\label{ex3.26} Prove Proposition \ref{3.26}.
+\end{exercise}
+
+\begin{exercise}\label{ex3.lsi-shift} State and prove analogues of Exercises \ref{3.irrelevant} and \ref{ex3.shift} for
+limit points, limit superior, and limit inferior.
+\end{exercise}
+
+\begin{exercise}\label{ex3.27} Prove parts (c),(d),(e),(f) of Proposition \ref{3.27}. (\emph{Hint:} you can use earlier parts of the proposition to prove later ones.)
+\end{exercise}
+
+\begin{exercise}\label{ex3.28} Prove Lemma \ref{3.28}.
+\end{exercise}
+
+\begin{exercise}\label{ex3.29} Use Lemma \ref{3.28} to prove Corollary \ref{3.29}.
+\end{exercise}
+
+\begin{exercise} Give an example of two bounded sequences $(a_n)_{n=1}^\infty$ and $(b_n)_{n=1}^\infty$ such that $a_n < b_n$ for all $n \geq 1$, but that $\sup (a_n)_{n=1}^\infty \not < \sup (b_n)_{n=1}^\infty$.  Explain why this does not contradict Lemma \ref{3.28}.
+\end{exercise}
+
+\begin{exercise}\label{ex.zero-conv}  Prove Corollary \ref{zero-conv}.  Is the corollary still true if we replace zero in the statement of this Corollary by some other number?
+\end{exercise}
+
+\begin{exercise}\label{3.infinite-limit}  Let us say that a sequence $(a_n)_{n=M}^\infty$ of real numbers has $+\infty$ as a
+limit point iff it has no finite upper bound, and that it has $-\infty$ as a limit point iff it has no finite lower bound.
+With this definition, show that $\limsup_{n \to \infty} a_n$ is a limit point of $(a_n)_{n=M}^\infty$, and furthermore
+that it is larger than all the other limit points of
+$(a_n)_{n=M}^\infty$; in other words, the limit superior is the largest limit point of a sequence.\index{adherent point!of sequences:|see{limit point of sequences}}  Similarly, show that the limit inferior is the smallest limit point of a sequence.
+(One can use Proposition \ref{3.27} in the course of the proof.)
+\end{exercise}
+
+\begin{exercise} Using the definition in Exercise \ref{3.infinite-limit}, construct a sequence $(a_n)_{n=1}^\infty$
+which has exactly three limit points, at $-\infty$, $0$, and $+\infty$.
+\end{exercise}
+
+\begin{exercise}  Let $(a_n)_{n=N}^\infty$ be a sequence of real numbers, and let $(b_m)_{m=M}^\infty$ be another sequence
+of real numbers such that each $b_m$ is a limit point of $(a_n)_{n=N}^\infty$.  Let $c$ be a limit point of
+$(b_m)_{m=M}^\infty$.  Prove that $c$ is also a limit point of $(a_n)_{n=N}^\infty$.  (In other words, limit points of limit points are themselves limit points of the original sequence.)
+\end{exercise}
+
+\end{exer}
+
+\section{Some standard limits}
+
+Armed now with the limit laws and the squeeze test, we can now compute a large number of limits.
+
+A particularly simple limit is that of the \emph{constant sequence}\index{constant!sequence} $c, c, c, c, \dots$; we clearly have
+$$ \lim_{n \to \infty} c = c$$
+for any constant $c$ (why?).
+
+Also, in Proposition \ref{3.17}, we proved that $\lim_{n \to \infty} 1/n = 0$.  This now implies
+
+\begin{corollary}\label{5.5}  We have $\lim_{n \to \infty} 1/n^{1/k} = 0$
+for every integer $k \geq 1$.
+\end{corollary}
+
+\begin{proof}  From Lemma \ref{5.4}(d) we know that $1/n^{1/k}$ is a decreasing function of $n$, while being bounded below by 0.  By Proposition \ref{3.25} (for decreasing sequences instead of increasing sequences) we thus know that this sequence converges to some limit $L \geq 0$:
+$$ L = \lim_{n \to \infty} 1/n^{1/k}.$$
+Raising this to the $k^{th}$ power and using the limit laws (or more precisely, Theorem \ref{3.21}(b) and induction), we obtain
+$$ L^k = \lim_{n \to \infty} 1/n.$$
+By Proposition \ref{3.17} we thus have $L^k = 0$; but this means that $L$ cannot be positive (else $L^k$ would be positive), so $L = 0$, and we are done.
+\end{proof}
+
+Some other basic limits:
+
+\begin{lemma}\label{lexp} Let $x$ be a real number.  Then the limit $\lim_{n \to \infty} x^n$ exists and is equal
+to zero when $|x| < 1$, exists and is equal to 1 when $x=1$, and diverges when $x = -1$ or when $|x| > 1$.
+\end{lemma}
+
+\begin{proof} See Exercise \ref{ex.lexp}.
+\end{proof}
+
+\begin{lemma}\label{lroot}  For any $x > 0$, we have $\lim_{n \to \infty} x^{1/n} = 1$.
+\end{lemma}
+
+\begin{proof} See Exercise \ref{ex.lroot}.
+\end{proof}
+
+We will derive a few more standard limits later on, once we develop the root and ratio tests for series and for sequences.
+
+\begin{exer}
+
+\begin{exercise}  Show that $\lim_{n \to \infty} 1/n^q = 0$ for any rational $q>0$.  (\emph{Hint:} use Corollary \ref{5.5} and the limit laws, Theorem \ref{3.21}.)  Conclude that the limit $\lim_{n \to \infty} n^q$ does not exist. (\emph{Hint:} argue by contradiction using Theorem \ref{3.21}(e).)
+\end{exercise}
+
+\begin{exercise}\label{ex.lexp} Prove Lemma \ref{lexp}. (\emph{Hint:} use Proposition \ref{x-fail}, Exercise \ref{power-tools}, and the squeeze test.)
+\end{exercise}
+
+\begin{exercise}\label{ex.lroot} Prove Lemma \ref{lroot}.  (\emph{Hint:} you may need to treat the cases $x \geq 1$ and $x < 1$ separately.  You
+might wish to first use Lemma \ref{lexp} to prove the preliminary result that for every $\eps > 0$ and every real number $M > 0$, there exists an $n$ such that $M^{1/n} \leq 1+\eps$.)
+\end{exercise}
+
+\end{exer}
+
+\section{Subsequences}
+
+This chapter has been devoted to the study of sequences $(a_n)_{n=m}^\infty$ of real numbers, and their limits.  Some sequences were convergent to a single limit, while others had multiple limit points.  For instance, the sequence
+$$ 1.1, 0.1, 1.01, 0.01, 1.001, 0.001, 1.0001, \dots$$
+has two limit points at $0$ and $1$ (which are incidentally also the lim inf and lim sup respectively), but is not actually convergent (since the lim sup and lim inf are not equal).  However, while this sequence is not convergent, it does appear to contain convergent components; it seems to be a mixture of two convergent subsequences, namely
+$$ 1.1, 1.01, 1.001, \dots$$
+and
+$$ 0.1, 0.01, 0.001, \dots .$$
+To make this notion more precise, we need a notion of subsequence.
+
+\begin{definition}[Subsequences]\label{subseq-def}\index{subsequence}  Let $(a_n)_{n=0}^\infty$ and $(b_n)_{n=0}^\infty$ be sequences of real numbers.  We say that $(b_n)_{n=0}^\infty$ is a \emph{subsequence} of $(a_n)_{n=0}^\infty$ iff there exists a function $f\colon \N \to \N$ which is strictly increasing (i.e., $f(n+1) > f(n)$ for all $n \in \N$) such that
+$$ b_n = a_{f(n)} \text{ for all } n \in \N.$$
+More generally, we say that $(b_n)_{n=m'}^\infty$ is a subsequence of $(a_n)_{n=m}^\infty$ if there exists a strictly increasing function $f \colon \{ n \in \N : n \geq m' \} \to \{ n \in \N : n \geq m \}$ such that $b_n = a_{f(n)}$ for all $n \in \N$ with $n \geq m'$.
+\end{definition}
+
+\begin{example} If $(a_n)_{n=0}^\infty$ is a sequence, then $(a_{2n})_{n=0}^\infty$ is a subsequence of $(a_n)_{n=0}^\infty$, since the function $f\colon \N \to \N$ defined by $f(n) \coloneqq  2n$ is a strictly increasing function from $\N$ to $\N$.  Note that we do not assume $f$ to be bijective, although it is necessarily injective (why?).  More informally, the sequence
+$$ a_0, a_2, a_4, a_6, \dots$$
+is a subsequence of
+$$ a_0, a_1, a_2, a_3, a_4, \dots.$$
+\end{example}
+
+\begin{example} The two sequences
+$$ 1.1, 1.01, 1.001, \dots$$
+and
+$$ 0.1, 0.01, 0.001, \dots $$
+mentioned earlier are both subsequences of
+$$ 1.1, 0.1, 1.01, 0.01, 1.001, 0.001, 1.0001, \dots$$
+\end{example}
+
+The property of being a subsequence is reflexive and transitive, though not symmetric:
+
+\begin{lemma}\label{6.1}  Let $(a_n)_{n=0}^\infty$, $(b_n)_{n=0}^\infty$, and $(c_n)_{n=0}^\infty$ be sequences of real numbers.  Then $(a_n)_{n=0}^\infty$ is a subsequence of $(a_n)_{n=0}^\infty$.  Furthermore, if $(b_n)_{n=0}^\infty$
+is a subsequence of $(a_n)_{n=0}^\infty$, and $(c_n)_{n=0}^\infty$ is a subsequence of $(b_n)_{n=0}^\infty$, then $(c_n)_{n=0}^\infty$ is a subsequence of $(a_n)_{n=0}^\infty$.
+\end{lemma}
+
+\begin{proof} See Exercise \ref{ex6.1}.
+\end{proof}
+
+We now relate the concept of subsequences to the concept of limits and limit points.
+
+\begin{proposition}[Subsequences related to limits]\label{6.2}  Let $(a_n)_{n=0}^\infty$ be a sequence of real numbers, and let $L$ be a real number.  Then the following two statements are logically equivalent \textup{(}each one implies the other\textup{)}:
+
+\begin{itemize}
+\item[\textup{(}a\textup{)}] The sequence $(a_n)_{n=0}^\infty$ converges to $L$.
+
+\item[\textup{(}b\textup{)}] Every subsequence of $(a_n)_{n=0}^\infty$ converges to $L$.
+\end{itemize}
+\end{proposition}
+
+\begin{proof} See Exercise \ref{ex6.2}.
+\end{proof}
+
+\begin{proposition}[Subsequences related to limit points]\label{6.3}  Let $(a_n)_{n=0}^\infty$ be a sequence of real numbers, and let $L$ be a real number.  Then the following two statements are logically equivalent.
+
+\begin{itemize}
+
+\item[\textup{(}a\textup{)}] $L$ is a limit point of $(a_n)_{n=0}^\infty$.
+
+\item[\textup{(}b\textup{)}] There exists a subsequence of $(a_n)_{n=0}^\infty$ which converges to $L$.
+
+\end{itemize}
+\end{proposition}
+
+\begin{proof} See Exercise \ref{ex6.3}.
+\end{proof}
+
+\begin{remark} The above two propositions give a sharp contrast between the notion of a limit, and that of a limit point.  When a sequence has a limit $L$, then \emph{all} subsequences also converge to $L$.  But when a sequence has $L$ as a limit point, then only \emph{some} subsequences converge to $L$.
+\end{remark}
+
+We can now prove an important theorem in real analysis, due to Bernard Bolzano (1781--1848) and Karl Weierstrass (1815--1897):
+every bounded sequence has a convergent subsequence.
+
+\begin{theorem}[Bolzano--Weierstrass theorem]\label{thm-bw}\index{Bolzano--Weierstrass theorem}  Let $(a_n)_{n=0}^\infty$ be a bounded sequence \textup{(}i.e., there exists a real number $M>0$ such that $|a_n| \leq M$ for all $n \in \N$\textup{)}.  Then there is at least one subsequence of $(a_n)_{n=0}^\infty$ which converges.
+\end{theorem}
+
+\begin{proof}  Let $L$ be the limit superior of the sequence $(a_n)_{n=0}^\infty$.  Since we have $-M \leq a_n \leq M$ for all natural numbers $n$, it follows from the comparison principle (Lemma \ref{3.28}) that $-M \leq L \leq M$.  In particular, $L$ is a real number (not $+\infty$ or $-\infty$).  By Proposition \ref{3.27}(e), $L$ is thus a limit point of $(a_n)_{n=0}^\infty$.  Thus by Proposition \ref{6.3}, there exists a subsequence of $(a_n)_{n=0}^\infty$ which converges (in fact, it converges to $L$).
+\end{proof}
+
+Note that we could as well have used the limit inferior instead of the limit superior in the above argument.
+
+\begin{remark} The Bolzano--Weierstrass theorem says that if a sequence is bounded, then eventually it has no choice but to converge in some places; it has ``no room'' to spread out and stop itself from acquiring limit points.  It is not true for unbounded sequences; for instance, the sequence $1, 2, 3, \dots$ has no convergent subsequences whatsoever (why?).  In the language of topology, this means that the interval $\{ x \in \R: -M \leq x \leq M\}$ is \emph{compact}, whereas an unbounded set such as the real line $\R$ is not compact.  The distinction between compact sets and non-compact sets will be very important in later chapters - of similar importance to the distinction between finite sets and infinite sets.
+\end{remark}
+
+\begin{exer}
+
+\begin{exercise}\label{ex6.1} Prove Lemma \ref{6.1}.
+\end{exercise}
+
+\begin{exercise} Can you find two sequences $(a_n)_{n=0}^\infty$ and $(b_n)_{n=0}^\infty$
+which are not the same sequence, but such that each is a subsequence of the other?
+\end{exercise}
+
+\begin{exercise} (For this exercise you may assume the well-ordering principle, Proposition \ref{wop-prop}.) Let $(a_n)_{n=0}^\infty$ be a sequence which is not bounded.  Show that there exists a subsequence $(b_n)_{n=0}^\infty$ of $(a_n)_{n=0}^\infty$ such that $\lim_{n \to \infty} 1/b_n$ exists and is equal to zero.
+(\emph{Hint:} for each natural number $j$, recursively introduce the quantity $n_j \coloneqq  \min \{ n \in \N: |a_n| \geq j; n > n_{j-1} \}$ (omitting the condition $n > n_{j-1}$ when $j=0$), first explaining why the set $\{ n \in \N: |a_n| \geq j; n > n_{j-1} \}$ is non-empty.  Then set $b_j \coloneqq  a_{n_j}$.  To ensure the existence and uniqueness of the minimum, one either needs to invoke the well ordering principle (which we have placed in Proposition \ref{wop-prop}, but whose proof does not rely on any material not already presented), or the least upper bound principle (Theorem \ref{2.27}).)
+\end{exercise}
+
+\begin{exercise}\label{ex6.2} Prove Proposition \ref{6.2}. (Note that one of the two implications has a very short proof.)
+\end{exercise}
+
+\begin{exercise}\label{ex6.3} Prove Proposition \ref{6.3}. (\emph{Hint:} to show that (a) implies (b), define the numbers
+$n_j$ for each natural numbers $j$ by the formula $n_j \coloneqq  \min \{ n > n_{j-1}: |a_n - L| \leq 1/j \}$, with the convention $n_0 \coloneqq  0$, explaining
+why the set $\{ n >n_{j-1}: |a_n - L| \leq 1/j \}$ is non-empty.  Then consider the sequence $a_{n_j}$.)
+\end{exercise}
+
+\end{exer}
+
+\section{Real exponentiation, part II}\label{real-exp}
+
+We finally return to the topic of exponentiation of real numbers that we started in Section \ref{2-appendix}.  In that
+section we defined $x^q$ for all rational $q$ and positive real numbers $x$, but we have not yet defined $x^\alpha$ when $\alpha$ is real.  We now rectify this situation using limits (in a similar way as to how we defined all the other standard operations on the real numbers).  First, we need a lemma:
+
+\begin{lemma}[Continuity of exponentiation]\label{5.30}  Let $x > 0$, and let $\alpha$ be a real number.  Let $(q_n)_{n=1}^\infty$ be any sequence of rational numbers converging to $\alpha$.  Then $(x^{q_n})_{n=1}^\infty$ is also a convergent sequence.  Furthermore, if $(q'_n)_{n=1}^\infty$ is any other sequence of rational numbers converging to $\alpha$, then $(x^{q'_n})_{n=1}^\infty$ has the same limit as $(x^{q_n})_{n=1}^\infty$:
+$$ \lim_{n \to \infty} x^{q_n} = \lim_{n \to \infty} x^{q'_n}.$$
+\end{lemma}
+
+\begin{proof} There are three cases: $x < 1$, $x = 1$, and $x > 1$.  The case $x=1$ is rather easy (because then $x^q = 1$ for all rational $q$).  We shall just do the case $x>1$, and leave the case $x<1$ (which is very similar) to the reader.
+
+Let us first prove that $(x^{q_n})_{n=1}^\infty$ converges.  By Proposition \ref{3.30} it is enough to show that $(x^{q_n})_{n=1}^\infty$ is a Cauchy sequence.
+
+To do this, we need to estimate the distance between $x^{q_n}$ and $x^{q_m}$; let us say for the time being that $q_n \geq q_m$, so that $x^{q_n} \geq x^{q_m}$ (since $x>1$).  We have
+$$ d(x^{q_n}, x^{q_m}) = x^{q_n} - x^{q_m} = x^{q_m} (x^{q_n- q_m} - 1).$$
+Since $(q_n)_{n=1}^\infty$ is a convergent sequence, it has some upper bound $M$; since $x > 1$, we have $x^{q_m} \leq x^M$.  Thus
+$$ d(x^{q_n}, x^{q_m}) = x^{q_n} - x^{q_m} \leq x^M (x^{q_n- q_m} - 1).$$
+Now let $\eps > 0$.  We know by Lemma \ref{lroot} that the sequence $(x^{1/k})_{k=1}^\infty$ is eventually $\eps x^{-M}$-close to 1.  Thus there exists some $K \geq 1$ such that
+$$ |x^{1/K} - 1| \leq \eps x^{-M}.$$
+Now since $(q_n)_{n=1}^\infty$ is convergent, it is a Cauchy sequence, and so there is an $N \geq 1$ such that $q_n$ and $q_m$ are $1/K$-close for all $n,m \geq N$.  Thus we have
+$$ d(x^{q_n}, x^{q_m}) \leq x^M (x^{q_n - q_m} - 1)
+\leq x^M (x^{1/K} - 1) \leq x^M \eps x^{-M} = \eps$$
+for every $n,m \geq N$ such that $q_n \geq q_m$.  By symmetry we also have this bound when $n,m \geq N$ and $q_n \leq q_m$.  Thus the sequence $(x^{q_n})_{n=N}^\infty$ is $\eps$-steady.  Thus the sequence $(x^{q_n})_{n=1}^\infty$ is eventually $\eps$-steady for every $\eps > 0$, and is thus a Cauchy sequence as desired.  This proves the convergence of $(x^{q_n})_{n=1}^\infty$.
+
+Now we prove the second claim.  It will suffice to show that
+$$ \lim_{n \to \infty} x^{q_n - q'_n} = 1,$$
+since the claim would then follow from limit laws (since $x^{q_n} = x^{q_n - q'_n} x^{q'_n}$).
+
+Write $r_n \coloneqq  q_n - q'_n$; by limit laws we know that $(r_n)_{n=1}^\infty$ converges to 0.  We have to show that for every $\eps > 0$, the sequence $(x^{r_n})_{n=1}^\infty$ is eventually $\eps$-close to 1.  But from Lemma \ref{lroot} we know that the sequence $(x^{1/k})_{k=1}^\infty$ is eventually $\eps$-close to 1.  Since $\lim_{k \to \infty} x^{-1/k}$ is also equal to 1 by Lemma \ref{lroot}, we know that $(x^{-1/k})_{k=1}^\infty$ is also eventually $\eps$-close to 1.  Thus we can find a $K$ such that $x^{1/K}$ and $x^{-1/K}$ are both $\eps$-close to 1.  But since $(r_n)_{n=1}^\infty$ is convergent to 0, it is eventually $1/K$-close to 0, so that eventually $-1/K \leq r_n \leq 1/K$, and thus $x^{-1/K} \leq x^{r_n} \leq x^{1/K}$.  In particular $x^{r_n}$ is also eventually $\eps$-close to 1 (see Proposition \ref{2.2}(f)), as desired.
+\end{proof}
+
+We may now make the following definition.
+
+\begin{definition}[Exponentiation to a real exponent]\index{exponentiation!with base in $\R^+$ and exponent in $\R$}  Let $x > 0$ be real, and let $\alpha$ be a real number.  We define the quantity $x^\alpha$ by the formula $x^\alpha = \lim_{n \to \infty} x^{q_n}$, where $(q_n)_{n=1}^\infty$ is any sequence of rational numbers converging to $\alpha$.
+\end{definition}
+
+Let us check that this definition is well-defined.  First of all, given any real number $\alpha$ we always have at least one sequence $(q_n)_{n=1}^\infty$ of rational numbers converging to $\alpha$, by the definition of real numbers (and Proposition \ref{3.19}).  Secondly, given any such sequence $(q_n)_{n=1}^\infty$, the limit $\lim_{n \to \infty} x^{q_n}$ exists by Lemma \ref{5.30}.  Finally, even though there can be multiple choices for the sequence $(q_n)_{n=1}^\infty$, they all give the same limit by Lemma \ref{5.30}.  Thus this definition is well-defined.
+
+If $\alpha$ is not just real but rational, i.e., $\alpha = q$ for some rational $q$, then this definition could in principle be inconsistent with our earlier definition of exponentiation in Section \ref{2-appendix}.  But in this case $\alpha$ is clearly the limit of the sequence $(q)_{n=1}^\infty$, so by definition $x^\alpha = \lim_{n \to \infty} x^q = x^q$. Thus the new definition of exponentiation is consistent with the old one.
+
+\begin{proposition}\label{5.31}  All the results of Lemma \ref{5.4}, which held for rational numbers $q$ and $r$, continue to hold for real numbers $q$ and $r$.
+\end{proposition}
+
+\begin{proof}  We demonstrate this for the identity $x^{q+r} = x^q x^r$ (i.e., the first part of Lemma \ref{5.4}(b)); the other parts are similar and are left to Exercise \ref{ex5.31}.  The idea is to start with Lemma \ref{5.4} for rationals and then take limits to obtain the corresponding results for reals.
+
+Let $q$ and $r$ be real numbers.  Then we can write $q = \lim_{n \to \infty} q_n$ and $r = \lim_{n \to \infty} r_n$ for some sequences $(q_n)_{n=1}^\infty$ and $(r_n)_{n=1}^\infty$ of rationals, by the definition of real numbers (and Proposition \ref{3.19}).  Then by the limit laws, $q+r$ is the limit of $(q_n + r_n)_{n=1}^\infty$.  By definition of real exponentiation, we have
+$$ x^{q+r} = \lim_{n \to \infty} x^{q_n + r_n}; \quad x^q = \lim_{n \to \infty} x^{q_n}; \quad x^r = \lim_{n \to \infty} x^{r_n}.$$
+But by Lemma \ref{5.4}(b) (applied to \emph{rational} exponents) we have $x^{q_n+r_n} = x^{q_n} x^{r_n}$.  Thus by limit laws we have $x^{q+r} = x^q x^r$, as desired.
+\end{proof}
+
+\begin{exer}
+
+\begin{exercise}\label{ex5.31}  Prove the remaining components of Proposition \ref{5.31}.
+\end{exercise}
+
+\end{exer}

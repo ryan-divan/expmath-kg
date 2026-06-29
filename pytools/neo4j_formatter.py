@@ -46,6 +46,7 @@ def load_json(input_file: str) -> dict[str, Any]:
     raw = Path(input_file).read_bytes()
     if not raw.strip():
         raise ValueError(f"{input_file} is empty — check whatever generated it")
+    # load with proper encoding, otherwise UTF-8; wrong encoding has been a failure mode
     for bom, enc in (
         (b"\xef\xbb\xbf", "utf-8-sig"),
         (b"\xff\xfe\x00\x00", "utf-32"),   # must precede the UTF-16 LE check

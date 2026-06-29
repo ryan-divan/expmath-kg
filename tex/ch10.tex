@@ -1,0 +1,416 @@
+\chapter{Differentiation of functions}
+
+\section{Basic definitions}
+
+We can now begin the rigorous treatment of calculus in earnest, starting with the notion of a derivative.
+We can now define derivatives analytically, using limits, in contrast to the geometric definition of derivatives, which uses tangents.  The advantage of working analytically is that (a) we do not need to know the axioms of geometry, and (b) these definitions can be modified to handle functions of several variables, or functions whose values are vectors instead of scalar.  Furthermore, one's geometric intuition becomes difficult to rely on once one has more than three
+dimensions in play.  (Conversely, one can use one's experience in analytic rigour to extend one's geometric intuition
+to such abstract settings; as mentioned earlier, the two viewpoints complement rather than oppose each other.)
+
+\begin{definition}[Differentiability at a point]\label{derivative-def}\index{differentiability!at a point} Let $X$ be a subset of $\R$, and let $x_0 \in X$ be an element of $X$ which is also a limit point of $X$.  Let $f\colon X \to \R$ be a function.  If the limit
+$$ \lim_{x \to x_0; x \in X \backslash \{x_0\}} \frac{f(x)-f(x_0)}{x-x_0}$$
+converges to some real number $L$, then we say that $f$ is \emph{differentiable at $x_0$ on $X$ with derivative\index{derivative} $L$}, and write $f'(x_0) \coloneqq  L$.  If the limit does not exist, or if $x_0$ is not an element of $X$ or not a limit point of $X$, we leave $f'(x_0)$ undefined, and say that $f$ is \emph{not differentiable at $x_0$ on $X$}.
+\end{definition}
+
+\begin{remark}\label{diff-not} Note that we need $x_0$ to be a limit point in order for $x_0$ to be adherent to $X \backslash \{x_0\}$, otherwise the limit
+$$\lim_{x \to x_0; x \in X \backslash \{x_0\}} \frac{f(x)-f(x_0)}{x-x_0}$$
+would automatically be undefined.  In particular, we do not define the derivative of a function at an isolated point; for instance,
+if one restricts the function $f\colon \R \to \R$ defined by $f(x) \coloneqq  x^2$ to the domain $X \coloneqq  [1,2] \cup \{3\}$, then the restriction of the function
+ceases to be differentiable at $3$.  (See however Exercise \ref{deriv-restrict} below.)  In practice, the domain $X$ will almost always be an interval, and so by Lemma \ref{8.11} all elements $x_0$ of $X$ will automatically be limit points and we will not have to care much about these issues.
+\end{remark}
+
+\begin{example}  Let $f\colon \R \to \R$ be the function $f(x) \coloneqq  x^2$, and let $x_0$ be any real number.  To see whether $f$ is differentiable at $x_0$ on $\R$, we compute the limit
+$$ \lim_{x \to x_0; x \in \R \backslash \{x_0\}} \frac{f(x)-f(x_0)}{x-x_0}
+=  \lim_{x \to x_0; x \in \R \backslash \{x_0\}} \frac{x^2-x_0^2}{x-x_0}.$$
+We can factor the numerator as $(x^2-x_0^2) = (x-x_0)(x+x_0)$.  Since $x \in \R \backslash \{x_0\}$, we may legitimately cancel the factors of $x-x_0$ and write the above limit as
+$$\lim_{x \to x_0; x \in \R \backslash \{x_0\}} x+x_0$$
+which by limit laws is equal to $2x_0$.  Thus the function $f(x)$ is differentiable at $x_0$ and its derivative there is $2x_0$.
+\end{example}
+
+\begin{remark} This point is trivial, but it is worth mentioning: if $f\colon X \to \R$ is differentiable at $x_0$, and $g\colon X \to \R$ is equal to $f$ (i.e., $g(x)=f(x)$ for all $x \in X$), then $g$ is also differentiable at $x_0$ and $g'(x_0) = f'(x_0)$ (why?).  However, if two functions $f$ and $g$ merely have the same \emph{value} at $x_0$, i.e., $g(x_0) = f(x_0)$, this does not imply that $g'(x_0) = f'(x_0)$. (Can you see a counterexample?)  Thus there is a big difference between two functions being equal on their whole domain, and merely being equal at one point.
+\end{remark}
+
+\begin{remark} One sometimes writes $\frac{df}{dx}$ instead of $f'$.  This notation is of course very familiar and convenient, but one has to be a little careful, because it is only safe to use as long as $x$ is the only variable used to represent the input for $f$; otherwise one can get into all sorts of trouble.  For instance, the function $f\colon \R \to \R$ defined by $f(x) \coloneqq  x^2$ has derivative $\frac{df}{dx} = 2x$, but the function $g \colon \R \to \R$ defined by $g(y) \coloneqq  y^2$ would seem to%{\pagebreak}
+have derivative $\frac{dg}{dx} = 0$ if $y$ and $x$ are independent variables, despite the fact that $g$ and $f$ are exactly the same function.  Because of this possible source of confusion, we will refrain from using the notation $\frac{df}{dx}$ whenever it could possibly lead to confusion. (This confusion becomes even worse in the calculus of several variables, and the standard notation of $\frac{\partial f}{\partial x}$ can lead to some serious ambiguities.  There are ways to resolve
+these ambiguities, most notably by introducing the notion of differentiation along vector fields, but this is beyond the scope of this text.)
+\end{remark}
+
+\begin{example}  Let $f\colon \R \to \R$ be the function $f(x) \coloneqq  |x|$, and let $x_0 = 0$.  To see whether $f$ is differentiable at $0$ on $\R$, we compute the limit
+$$ \lim_{x \to 0; x \in \R \backslash \{0\}} \frac{f(x) - f(0)}{x-0} = \lim_{x \to 0; x \in \R \backslash \{0\}} \frac{|x|}{x}.$$
+Now we take left limits and right limits.  The right limit is
+$$ \lim_{x \to 0; x \in (0, +\infty)} \frac{|x|}{x} = \lim_{x \to 0; x \in (0, +\infty)} \frac{x}{x} = \lim_{x \to 0; x \in (0, +\infty)} 1 = 1,$$
+while the left limit is
+$$ \lim_{x \to 0; x \in (-\infty,0)} \frac{|x|}{x} = \lim_{x \to 0; x \in (-\infty,0)} \frac{-x}{x} = \lim_{x \to 0; x \in (-\infty,0)} -1 = -1,$$
+and these limits do not match.  Thus $\lim_{x \to 0; x \in \R \backslash \{0\}} \frac{|x|}{x}$ does not exist, and $f$ is not differentiable at $0$ on $\R$.  However, if one restricts $f$ to $[0, +\infty)$, then the restricted function $f|_{[0, +\infty)}$ \emph{is} differentiable at $0$ on $[0, +\infty)$, with derivative 1:
+$$ \lim_{x \to 0; x \in [0, +\infty) \backslash \{0\}} \frac{f(x) - f(0)}{x-0} = \lim_{x \to 0; x \in (0, +\infty)} \frac{|x|}{x} = 1.$$
+Similarly, when one restricts $f$ to $(-\infty,0]$, the restricted function $f|_{(-\infty,0]}$ is differentiable at $0$ on $(-\infty,0]$, with derivative $-1$.  Thus even when a function is not differentiable, it is sometimes possible to restore the differentiability by restricting the domain of the function.
+\end{example}
+
+If a function is differentiable at $x_0$, then it is approximately linear near $x_0$:
+
+\begin{proposition}[Newton's approximation]\label{8.12}\index{Newton's approximation}  Let $X$ be a subset of $\R$, let $x_0 \in X$ be a limit point%{\pagebreak}
+of $X$, let $f\colon X \to \R$ be a function, and let $L$ be a real number.  Then the following statements are logically equivalent:
+\begin{itemize}
+
+\item[\textup{(}a\textup{)}] $f$ is differentiable at $x_0$ on $X$ with derivative $L$.
+
+\item[\textup{(}b\textup{)}] For every $\eps > 0$, there exists a $\delta > 0$ such that $f(x)$ is $\eps |x-x_0|$-close to $f(x_0) + L(x-x_0)$ whenever $x \in X$ is $\delta$-close to $x_0$, i.e., we have
+$$ |f(x) - (f(x_0) + L(x-x_0))| \leq \eps |x-x_0|$$
+whenever $x \in X$ and $|x-x_0| \leq \delta$.
+
+\end{itemize}
+\end{proposition}
+
+\begin{remark}
+Newton's approximation is of course named after the great scientist and mathematician Isaac Newton (1642--1727), one of the founders
+of differential and integral calculus.
+\end{remark}
+
+\begin{proof}  See Exercise \ref{ex8.12}.
+\end{proof}
+
+\begin{remark} We can phrase Proposition \ref{8.12} in a more informal way: if $f$ is differentiable at $x_0$, then one has the approximation $f(x) \approx f(x_0) + f'(x_0) (x-x_0)$, and conversely.
+\end{remark}
+
+As the example of the function $f\colon \R \to \R$ defined by $f(x) \coloneqq  |x|$ shows, a function can be continuous at a point without being differentiable at that point.  However, the converse is true:
+
+\begin{proposition}[Differentiability implies continuity]\label{8.13}  Let $X$ be a subset of $\R$, let $x_0\in X$ be a limit point of $X$, and let $f\colon X \to \R$ be a function.  If $f$ is differentiable at $x_0$, then $f$ is also continuous at $x_0$.
+\end{proposition}
+
+\begin{proof}  See Exercise \ref{ex8.13}.
+\end{proof}
+
+\begin{definition}[Differentiability on a domain]  Let $X$ be a subset of $\R$, and let $f\colon X \to \R$ be a function.  We say that $f$ is \emph{differentiable on $X$} if, for every limit point $x_0 \in X$, the function $f$ is differentiable at $x_0$ on $X$.
+\end{definition}
+
+From Proposition \ref{8.13} and the above definition, as well as the fact that a function is automatically continuous at every isolated point of its domain, we have an immediate corollary:
+
+\begin{corollary}\label{8.14}  Let $X$ be a subset of $\R$, and let $f\colon X \to \R$ be a function which is differentiable on $X$.  Then $f$ is also continuous on $X$.%{\pagebreak}
+\end{corollary}
+
+Now we state the basic properties of derivatives which you are all familiar with.
+
+\begin{theorem}[Differential calculus]\label{8.15}  Let $X$ be a subset of $\R$, let $x_0 \in X$ be a limit point of $X$, and let $f\colon X \to \R$ and $g\colon X \to \R$ be functions.
+
+\begin{itemize}
+\item[\textup{(}a\textup{)}] If $f$ is a constant function, i.e., there exists a real number $c$ such that $f(x) = c$ for all $x \in X$, then $f$ is differentiable at $x_0$ and $f'(x_0) = 0$.
+
+\item[\textup{(}b\textup{)}] If $f$ is the identity function, i.e., $f(x) = x$ for all $x \in X$, then $f$ is differentiable at $x_0$ and $f'(x_0) = 1$.
+
+\item[\textup{(}c\textup{)}] \textup{(}Sum rule\textup{)}\index{sum rule} If $f$ and $g$ are differentiable at $x_0$, then $f+g$ is also differentiable at $x_0$, and $(f+g)'(x_0) = f'(x_0) + g'(x_0)$.
+
+\item[\textup{(}d\textup{)}] \textup{(}Product rule\textup{)}\index{product rule|see{Leibniz rule}} If $f$ and $g$ are differentiable at $x_0$, then $fg$ is also differentiable at $x_0$, and $(fg)'(x_0) = f'(x_0) g(x_0) + f(x_0) g'(x_0)$.
+
+\item[\textup{(}e\textup{)}] If $f$ is differentiable at $x_0$ and $c$ is a real number, then $cf$ is also differentiable at $x_0$, and $(cf)'(x_0) = c f'(x_0)$.
+
+\item[\textup{(}f\textup{)}] \textup{(}Difference rule\textup{)}\index{difference rule} If $f$ and $g$ are differentiable at $x_0$, then $f-g$ is also differentiable at $x_0$, and $(f-g)'(x_0) = f'(x_0) - g'(x_0)$.
+
+\item[\textup{(}g\textup{)}] If $g$ is differentiable at $x_0$, and $g$ is non-zero on $X$ \textup{(}i.e., $g(x) \neq 0$ for all $x \in X$\textup{)}, then $1/g$ is also differentiable at $x_0$, and $(\frac{1}{g})'(x_0) = -\frac{g'(x_0)}{g(x_0)^2}$.
+
+\item[\textup{(}h\textup{)}] (Quotient rule)\index{Quotient rule}\index{Quotient:|see{division}} If $f$ and $g$ are differentiable at $x_0$, and $g$ is non-zero on $X$, then $f/g$ is also differentiable at $x_0$, and
+$$\left(\frac{f}{g}\right)'(x_0) = \frac{f'(x_0) g(x_0) - f(x_0) g'(x_0)}{g(x_0)^2}.$$
+\end{itemize}
+\end{theorem}
+
+\begin{remark} The product rule is also known as the \emph{Leibniz rule},\index{Leibniz rule} after Gottfried Leibniz (1646--1716), who was the other founder of differential and integral calculus besides Newton.
+\end{remark}
+
+\begin{proof}  See Exercise \ref{ex8.15}.
+\end{proof}
+
+As you are well aware, the above rules allow one to compute many derivatives easily.  For instance, if $f\colon \R \backslash \{1\} \to \R$ is the function $f(x) \coloneqq  \frac{x-2}{x-1}$, then it is easy to use the above rules to show that $f'(x_0) = \frac{1}{(x_0-1)^2}$ for all $x_0 \in \R \backslash \{1\}$.  (Why? Note that every point $x_0$ in $\R \backslash \{1\}$ is a limit point of $\R \backslash \{1\}$.)
+
+Another fundamental property of differentiable functions is the following:
+
+\begin{theorem}[Chain rule]\label{8.16}\index{chain rule}  Let $X$, $Y$ be subsets of $\R$, let $x_0 \in X$ be a limit point of $X$, and let $y_0 \in Y$ be a limit point of $Y$.  Let $f\colon X \to Y$ be a function such that $f(x_0) = y_0$, and such that $f$ is differentiable at $x_0$.  Suppose that $g\colon Y \to \R$ is a function which is differentiable at $y_0$.  Then the function $g \circ f\colon X \to \R$ is differentiable at $x_0$, and
+$$ (g \circ f)'(x_0) = g'(y_0) f'(x_0).$$
+\end{theorem}
+
+\begin{proof}  See Exercise \ref{ex8.16}.
+\end{proof}
+
+\begin{example}  If $f\colon \R \backslash \{1\} \to \R$ is the function $f(x) \coloneqq  \frac{x-2}{x-1}$, and $g \colon \R \to \R$ is the function $g(y) \coloneqq  y^2$, then $g \circ f(x) = (\frac{x-2}{x-1})^2$, and the chain rule gives
+$$ (g \circ f)'(x_0) = 2 \left(\frac{x_0-2}{x_0-1}\right) \frac{1}{(x_0-1)^2}.$$
+\end{example}
+
+\begin{remark} If one writes $y$ for $f(x)$, and $z$ for $g(y)$, then the chain rule can be written in the more visually appealing manner $\frac{dz}{dx} = \frac{dz}{dy} \frac{dy}{dx}$.  However, this notation can be misleading (for instance it blurs the distinction between dependent variable and independent variable, especially for $y$), and leads one to believe that the quantities $dz$, $dy$, $dx$ can be manipulated like real numbers.  However, these quantities are not real numbers (in fact, we have not assigned any meaning to them at all), and treating them as such can lead to problems in the future.  For instance, if $f$ depends on $x_1$ and $x_2$, which depend on $t$, then chain rule for several variables asserts that $\frac{df}{dt} = \frac{\partial f}{\partial x_1} \frac{dx_1}{dt} + \frac{\partial f}{\partial x_2} \frac{dx_2}{dt}$, but this rule might seem suspect if one treated $df$, $dt$, etc. as real numbers.  It is possible to think of $dy$, $dx$, etc. as ``infinitesimal real numbers'' if one knows what one is doing, but for those just starting out in analysis, I would not recommend this approach, especially if one wishes to work rigorously.  (There is a way to make all of this rigorous, even for the calculus of several variables, but it requires the notion of a tangent vector, and the derivative map, both of which are beyond the scope of this text.){\pagebreak}
+\end{remark}
+
+\begin{exer}
+
+\begin{exercise}\label{deriv-restrict}
+Suppose that $X$ is a subset of $\R$, $x_0$ is a limit point of $X$, and $f\colon X \to \R$ is a function which is differentiable at $x_0$.  Let
+ $Y \subseteq X$ be such that $x_0 \in Y$, and $x_0$ is also a limit point of $Y$.  Prove that the restricted function $f|_Y: Y \to \R$ is also differentiable at $x_0$, and has the same derivative as $f$ at $x_0$.  Explain why this does not contradict the discussion in Remark \ref{diff-not}.
+\end{exercise}
+
+\begin{exercise}\label{ex8.12} Prove Proposition \ref{8.12}.  (\emph{Hint:} the cases $x=x_0$ and $x \neq x_0$ have
+to be treated separately.)
+\end{exercise}
+
+\begin{exercise}\label{ex8.13} Prove Proposition \ref{8.13}.  (\emph{Hint:} either use the limit laws (Proposition \ref{7.8}), or
+use Proposition \ref{8.12}.)
+\end{exercise}
+
+\begin{exercise}\label{ex8.15} Prove Theorem \ref{8.15}.  (\emph{Hint:} use the limit laws in Proposition \ref{7.8}.  Use earlier parts of this theorem to prove the latter.  For the product rule, use the identity
+\begin{align*}
+f(x) g(x) &- f(x_0) g(x_0) \\
+&= f(x) g(x) - f(x) g(x_0) + f(x) g(x_0) - f(x_0) g(x_0)\\
+&= f(x) (g(x) - g(x_0)) + (f(x)-f(x_0))g(x_0);
+\end{align*}
+this trick of adding and subtracting an intermediate term is sometimes known as the ``middle-man trick'' and is very useful in analysis.)
+\end{exercise}
+
+\begin{exercise}\label{exp-diff} Let $n$ be a natural number, and let $f\colon \R \to \R$ be the function $f(x) \coloneqq  x^n$.  Show that $f$ is differentiable on $\R$ and $f'(x) = n x^{n-1}$ for all $x \in \R$, adopting the convention that $nx^{n-1}$ is $0$ when $n=0$.  (\emph{Hint:} use Theorem \ref{8.15} and induction.)
+\end{exercise}
+
+\begin{exercise}  Let $n$ be a \emph{negative} integer, and let $f\colon \R \backslash \{0\} \to \R$ be the function $f(x) \coloneqq  x^n$.  Show that $f$ is differentiable on $\R \backslash \{0\}$, and that $f'(x) = n x^{n-1}$ for all $x \in \R \backslash \{0\}$.  (\emph{Hint:} use Theorem \ref{8.15} and Exercise \ref{exp-diff}.)
+\end{exercise}
+
+\begin{exercise}\label{ex8.16} Prove Theorem \ref{8.16}.   (\emph{Hint:} one way to do this is via Newton's approximation, Proposition \ref{8.12}.  Another way is to use Proposition \ref{7.6} and Proposition \ref{8.13} to convert this problem into one involving limits of sequences, however with the latter strategy one has to treat the case $f'(x_0) = 0$ separately, as some division-by-zero subtleties can occur in that\break case.)
+\end{exercise}
+
+\end{exer}
+
+\section{Local maxima, local minima, and derivatives}
+
+As you learnt in your basic calculus courses, one very common application of using derivatives is to locate maxima and minima.  We now present this material again, but this time in a rigorous manner.%{\pagebreak}
+
+The notion of a function $f\colon X \to \R$ attaining a maximum or minimum at a point $x_0 \in X$ was defined in Definition \ref{global-max}.  We now localize this definition:
+
+\begin{definition}[Local maxima and minima]\label{local-max}\index{maximum}\index{maximum!local}\index{minimum}\index{minimum!local} Let $X$ be a subset of $\R$, let $f\colon X \to \R$ be a function, and let $x_0 \in X$.  We say that $f$ attains a \emph{local maximum} at $x_0$ iff there exists a $\delta > 0$ such that the restriction $f|_{X \cap (x_0-\delta,x_0+\delta)}$ of $f$ to $X \cap (x_0 - \delta, x_0 + \delta)$ attains a maximum at $x_0$.  We say that $f$ attains a \emph{local minimum} at $x_0$ iff there exists a $\delta > 0$ such that the restriction $f|_{X \cap (x_0-\delta,x_0+\delta)}$ of $f$ to $X \cap (x_0 - \delta, x_0 + \delta)$ attains a minimum\break at $x_0$.
+\end{definition}
+
+\begin{remark} If $f$ attains a maximum at $x_0$, we sometimes say that $f$ attains a \emph{global} maximum at $x_0$, in order to distinguish it from the local maxima defined here.  Note that if $f$ attains a global maximum at $x_0$, then it certainly also attains a local maximum at this $x_0$, and similarly for minima.
+\end{remark}
+
+\begin{example}  Let $f\colon \R \to \R$ denote the function $f(x) \coloneqq  x^2 - x^4$.  This function does not attain a global minimum at $0$, since for example $f(2) = - 12 < 0 = f(0)$, however it does attain a local minimum, for if we choose $\delta \coloneqq  1$ and restrict $f$ to the interval $(-1,1)$, then for all $x \in (-1,1)$ we have $x^4 \leq x^2$ and thus $f(x) = x^2 - x^4 \geq 0 = f(0)$, and so $f|_{(-1,1)}$ has a (global) minimum at 0.
+\end{example}
+
+\begin{example}  Let $f\colon \Z \to \R$ be the function $f(x) = x$, defined on the integers only.  Then $f$ has no global maximum or global minimum (why?), but attains both a local maximum and local minimum at every integer $n$ (why?).
+\end{example}
+
+\begin{remark} If $f\colon X \to \R$ attains a local maximum at a point $x_0$ in $X$, and $Y \subseteq X$ is a subset of $X$ which contains $x_0$, then the restriction $f|_Y: Y \to \R$ also attains a local maximum at $x_0$ (why?).  Similarly for minima.
+\end{remark}
+
+The connection between local maxima, minima and derivatives is the following.
+
+\begin{proposition}[Local extrema are stationary]\label{8.17}  Let $a < b$ be real numbers, and let $f\colon (a,b) \to \R$ be a function.%{\pagebreak}
+If $x_0 \in (a,b)$, $f$ is differentiable at $x_0$, and $f$ attains either a local maximum or local minimum at $x_0$, then $f'(x_0) = 0$.
+\end{proposition}
+
+\begin{proof}  See Exercise \ref{ex8.17}.
+\end{proof}
+
+Note that $f$ must be differentiable for this proposition to work; see Exercise \ref{ex8.oops}.  Also, this proposition does not work if the open interval $(a,b)$ is replaced by a closed interval $[a,b]$.  For instance, the function $f\colon [1,2] \to \R$ defined by $f(x) \coloneqq  x$ has a local maximum at $x_0 = 2$ and a local minimum $x_0 = 1$ (in fact, these local extrema are global extrema), but at both points the derivative is $f'(x_0) = 1$, not $f'(x_0) = 0$.  Thus the endpoints of an interval can  be local maxima or minima even if the derivative is not zero there.  Finally, the converse of this proposition is false (Exercise \ref{ex8.converse}).
+
+By combining Proposition \ref{8.17} with the maximum principle, one can obtain
+
+\begin{theorem}[Rolle's theorem]\label{8.18}\index{Rolle's theorem}  Let $a < b$ be real numbers, and let $g\colon [a,b] \to \R$ be a continuous function which is differentiable on $(a,b)$.  Suppose also that $g(a) = g(b)$.  Then there exists an $x \in (a,b)$ such that $g'(x) = 0$.
+\end{theorem}
+
+\begin{proof}  See Exercise \ref{ex8.18}.
+\end{proof}
+
+\begin{remark} Note that we only assume $f$ is differentiable on the open interval $(a,b)$, though of course the theorem also holds if we assume $f$ is differentiable on the closed interval $[a,b]$, since this is larger than $(a,b)$.
+\end{remark}
+
+Rolle's theorem has an important corollary.
+
+\begin{corollary}[Mean value theorem]\label{8.19}\index{mean value theorem}  Let $a < b$ be real numbers, and let $f\colon [a,b] \to \R$ be a function which is continuous on  $[a,b]$ and differentiable on $(a,b)$.  Then there exists an $x \in (a,b)$ such that $f'(x) = \frac{f(b) - f(a)}{b-a}$.
+\end{corollary}
+
+\begin{proof}  See Exercise \ref{ex8.19}.
+\end{proof}
+
+\begin{exer}
+
+\begin{exercise}\label{ex8.17} Prove Proposition \ref{8.17}.
+\end{exercise}
+
+\begin{exercise}\label{ex8.oops} Give an example of a function $f\colon (-1,1) \to \R$ which is continuous and attains a global maximum at 0, but which is not differentiable at 0.   Explain why this does not contradict Proposition \ref{8.17}.
+\end{exercise}
+
+\begin{exercise}\label{ex8.converse} Give an example of a function $f\colon (-1,1) \to \R$ which is differentiable, and whose derivative equals 0
+at 0, but such that $0$ is neither a local minimum nor a local maximum.  Explain why this does not contradict Proposition \ref{8.17}.
+\end{exercise}
+
+\begin{exercise}\label{ex8.18} Prove Theorem \ref{8.18}. (\emph{Hint:} use the maximum principle, Proposition \ref{max-principle}, followed by Proposition \ref{8.17}.  Note that the maximum principle does not tell you whether the maximum or minimum is in the open interval $(a,b)$ or is one of the boundary points $a$, $b$, so you have to divide into cases and use the hypothesis $g(a) = g(b)$ somehow.)
+\end{exercise}
+
+\begin{exercise}\label{ex8.19} Use Theorem \ref{8.18} to prove Corollary \ref{8.19}.  (\emph{Hint:} consider a function of
+the form $f(x) - cx$ for some carefully chosen real number $c$.)
+\end{exercise}
+
+\begin{exercise}\label{lipschitz}  Let $M > 0$, and let $f\colon [a,b] \to \R$ be a function which is continuous on $[a,b]$ and differentiable on $(a,b)$, and such that $|f'(x)| \leq M$ for all $x \in (a,b)$ (i.e., the derivative of $f$ is bounded).  Show that for any $x, y \in [a,b]$ we have the inequality $|f(x) - f(y)| \leq M |x-y|$.  (\emph{Hint:} apply the mean value theorem (Corollary \ref{8.19}) to a suitable restriction of $f$.)  Functions which obey the bound $|f(x) - f(y)| \leq M |x-y|$ are known as
+\emph{Lipschitz continuous functions}\index{Lipschitz continuous} with \emph{Lipschitz constant}\index{Lipschitz constant} $M$; thus this exercise shows that functions with bounded derivative are Lipschitz continuous.
+\end{exercise}
+
+\begin{exercise} Let $f\colon \R \to \R$ be a differentiable function such that $f'$ is bounded.  Show that $f$ is uniformly continuous.  (\emph{Hint:} use the preceding exercise.)
+\end{exercise}
+
+\end{exer}
+
+\section{Monotone functions and derivatives}
+
+In your elementary calculus courses, you may have come across the assertion that a positive derivative meant an increasing function, and a negative derivative meant a decreasing function.  This statement is not completely accurate, but it is pretty close; we now give the precise version of these statements below.
+
+\begin{proposition}\label{8.20}  Let $X$ be a subset of $\R$, let $x_0 \in X$ be a limit point of $X$, and let $f\colon X \to \R$ be a function.  If $f$ is monotone increasing \emph{ and } $f$ is differentiable at $x_0$, then $f'(x_0) \geq 0$.  If $f$ is monotone decreasing \emph{ and } $f$ is differentiable at $x_0$, then $f'(x_0) \leq 0$.
+\end{proposition}
+
+\begin{proof}  See Exercise \ref{ex8.20}.
+\end{proof}
+
+\begin{remark} We have to assume that $f$ is differentiable at $x_0$;  There exist monotone functions which are not
+always differentiable (see Exercise \ref{ex8.20-counter}), and of course if $f$ is not differentiable at $x_0$ we cannot possibly conclude that $f'(x_0) \geq 0$ or $f'(x_0) \leq 0$.
+\end{remark}
+
+One might naively guess that if $f$ were \emph{strictly} monotone increasing, and $f$ was differentiable at $x_0$, then the derivative $f'(x_0)$ would be strictly positive instead of merely non-negative.  Unfortunately, this is not always the case (Exercise \ref{ex8.nonneg}).
+
+On the other hand, we do have a converse result: if a function has strictly positive derivative, then it must be strictly monotone increasing:
+
+\begin{proposition}\label{8.21}  Let $a < b$, and let $f\colon [a,b] \to \R$ be a differentiable function.  If $f'(x) > 0$ for all $x \in [a,b]$, then $f$ is strictly monotone increasing.  If $f'(x) < 0$ for all $x \in [a,b]$, then $f$ is strictly monotone decreasing.  If $f'(x) = 0$ for all $x \in [a,b]$, then $f$ is a constant function.
+\end{proposition}
+
+\begin{proof}  See Exercise \ref{ex8.21}.
+\end{proof}
+
+\begin{exer}
+
+\begin{exercise}\label{ex8.20}  Prove Proposition \ref{8.20}.
+\end{exercise}
+
+\begin{exercise}\label{ex8.20-counter} Give an example of a function $f\colon (-1,1) \to \R$ which is continuous and monotone increasing, but which is not differentiable at $0$.   Explain why this does not contradict Proposition \ref{8.20}.
+\end{exercise}
+
+\begin{exercise}\label{ex8.nonneg} Give an example of a function $f\colon \R \to \R$ which is strictly monotone increasing and
+differentiable, but whose derivative at $0$ is zero.  Explain why this does not contradict Proposition \ref{8.20} or
+Proposition \ref{8.21}.  (\emph{Hint:} look at Exercise \ref{ex8.converse}.)
+\end{exercise}
+
+\begin{exercise}\label{ex8.21}  Prove Proposition \ref{8.21}. (\emph{Hint:} you do not have integrals or the fundamental theorem of calculus yet, so these tools cannot be used.  However, one can proceed via the mean-value theorem, Corollary \ref{8.19}.)
+\end{exercise}
+
+\begin{exercise}  Give an example of a subset $X \subseteq \R$ and a function $f\colon X \to \R$ which is differentiable on $X$, is such that $f'(x) > 0$ for all $x \in X$, but $f$ is not strictly monotone increasing.  (\emph{Hint:} the conditions here are subtly different from those in Proposition \ref{8.21}.  What is the difference, and how can one exploit that difference to obtain the example?)
+\end{exercise}
+
+\end{exer}
+
+\section{Inverse functions and derivatives}
+
+We now ask the following question: if we know that a function $f\colon X \to Y$ is differentiable, and it has an inverse $f^{-1}\colon Y \to X$, what can we say about the differentiability of $f^{-1}$?  This will be useful for many applications, for instance if we want to differentiate the function $f(x) \coloneqq  x^{1/n}$.%{\pagebreak}
+
+We begin with a preliminary result.
+
+\begin{lemma}\label{8.22}  Let $X,Y$ be subsets of $\R$, and let $f\colon X \to Y$ be an invertible function, with inverse $f^{-1}: Y \to X$.  Suppose that $x_0 \in X$ and $y_0 \in Y$ are limit points of $X,Y$ respectively such that $y_0 = f(x_0)$ \textup{(}which also implies that $x_0 = f^{-1}(y_0)$\textup{)}.  If $f$ is differentiable at $x_0$, \emph{and} $f^{-1}$ is differentiable at $y_0$, then
+$$ (f^{-1})'(y_0) = \frac{1}{f'(x_0)}.$$
+\end{lemma}
+
+\begin{proof}  From the chain rule (Theorem \ref{8.16}) we have
+$$ (f^{-1} \circ f)'(x_0) = (f^{-1})'(y_0) f'(x_0).$$
+But $f^{-1} \circ f$ is the identity function on $X$, and hence by Theorem \ref{8.15}(b) $(f^{-1} \circ f)'(x_0) = 1$.  The claim follows.
+\end{proof}
+
+As a particular corollary of Lemma \ref{8.22}, we see that if $f$ is differentiable at $x_0$ with $f'(x_0) = 0$, then $f^{-1}$ cannot be differentiable at $y_0 = f(x_0)$, since $1/f'(x_0)$ is undefined in that case.  Thus for instance, the function $g\colon [0, +\infty) \to [0, +\infty)$ defined by $g(y) \coloneqq  y^{1/3}$ cannot be differentiable at $0$, since this function is the inverse $g = f^{-1}$ of the function $f\colon [0, +\infty) \to [0, +\infty)$ defined by $f(x) \coloneqq  x^3$, and this function has a derivative of $0$ at $f^{-1}(0) = 0$.
+
+If one writes $y = f(x)$, so that $x = f^{-1}(y)$, then one can write the conclusion of Lemma \ref{8.22} in the more appealing form $dx/dy = 1/(dy/dx)$.  However, as mentioned before, this way of writing things, while very convenient and easy to remember, can be misleading and cause errors if applied too carelessly (especially when one begins to work in the calculus of several variables).
+
+Lemma \ref{8.22} seems to answer the question of how to differentiate the inverse of a function, however it has one significant drawback: the lemma only works if one assumes \emph{a priori} that $f^{-1}$ is differentiable.  Thus, if one does not already know that $f^{-1}$ is differentiable, one cannot use Lemma \ref{8.22} to compute the derivative of $f^{-1}$.
+
+However, the following improved version of Lemma \ref{8.22} will compensate for this fact, by relaxing the requirement on $f^{-1}$ from differentiability to continuity.
+
+\begin{theorem}[Inverse function theorem]\label{8.23}\index{inverse!function theorem}  Let $X,Y$ be subsets of $\R$, and let $f\colon X \to Y$ be an invertible function, with inverse $f^{-1}: Y \to X$.  Suppose that $x_0 \in X$ and $y_0 \in Y$ are limit points of $X,Y$ respectively such that $f(x_0) = y_0$.  If $f$ is differentiable at $x_0$,
+$f^{-1}$ is continuous at $y_0$, and $f'(x_0) \neq 0$, then $f^{-1}$ is differentiable at $y_0$ and
+$$ (f^{-1})'(y_0) = \frac{1}{f'(x_0)}.$$
+\end{theorem}
+
+\begin{proof}  We have to show that
+$$ \lim_{y \to y_0; y \in Y \backslash \{y_0\}} \frac{f^{-1}(y) - f^{-1}(y_0)}{y - y_0} = \frac{1}{f'(x_0)}.$$
+By Proposition \ref{7.6}, it suffices to show that
+$$ \lim_{n \to \infty} \frac{f^{-1}(y_n) - f^{-1}(y_0)}{y_n - y_0} = \frac{1}{f'(x_0)}$$
+for any sequence $(y_n)_{n=1}^\infty$ of elements in $Y \backslash \{y_0\}$ which converge to $y_0$.
+
+To prove this, we set $x_n \coloneqq  f^{-1}(y_n)$.  Then $(x_n)_{n=1}^\infty$ is a sequence of elements in $X \backslash \{x_0\}$. (Why?  Note that $f^{-1}$ is a bijection).  Since $f^{-1}$ is continuous by assumption, we know that $x_n = f^{-1}(y_n)$ converges to $f^{-1}(y_0) = x_0$ as $n \to \infty$.  Thus, since $f$ is differentiable at $x_0$, we have (by Proposition \ref{7.6} again)
+$$ \lim_{n \to \infty} \frac{f(x_n) - f(x_0)}{x_n - x_0} = f'(x_0).$$
+But since $x_n \neq x_0$ and $f$ is a bijection, the fraction $\frac{f(x_n) - f(x_0)}{x_n-x_0}$ is non-zero.  Also, by hypothesis $f'(x_0)$ is non-zero.  So by limit laws
+$$ \lim_{n \to \infty} \frac{x_n - x_0}{f(x_n) - f(x_0)}= \frac{1}{f'(x_0)}.$$
+But since $x_n = f^{-1}(y_n)$ and $x_0 = f^{-1}(y_0)$, we thus have
+$$ \lim_{n \to \infty} \frac{f^{-1}(y_n) - f^{-1}(y_0)}{y_n - y_0} = \frac{1}{f'(x_0)}$$
+as desired.
+\end{proof}
+
+We give some applications of the inverse function theorem in the exercises below.%{\pagebreak}
+
+\begin{exer}
+
+\begin{exercise}\label{root} Let $n \geq 1$ be a natural number, and let $g\colon (0, +\infty) \to (0, +\infty)$ be the function $g(x) \coloneqq  x^{1/n}$.
+\begin{itemize}
+\item[\textup{(}a\textup{)}] Show that $g$ is continuous on $(0, +\infty)$.  (\emph{Hint:} use Proposition \ref{7.13}.)
+
+\item[\textup{(}b\textup{)}]  Show that $g$ is differentiable on $(0, +\infty)$, and that $g'(x) = \frac{1}{n} x^{\frac{1}{n} - 1}$ for all $x \in (0, +\infty)$.  (\emph{Hint:} use the inverse function theorem and (a).)
+\end{itemize}
+\end{exercise}
+
+\begin{exercise}\label{root2} Let $q$ be a rational number, and let $f\colon (0, +\infty) \to \R$ be the function $f(x) = x^q$.
+\begin{itemize}
+\item[\textup{(}a\textup{)}]  Show that $f$ is differentiable on $(0, +\infty)$ and that $f'(x) = q x^{q-1}$.  (\emph{Hint:} use Exercise \ref{root} and the laws of differential calculus in Theorem \ref{8.15} and Theorem \ref{8.16}.)
+
+\item[\textup{(}b\textup{)}]  Show that $\lim_{x \to 1; x \in (0, +\infty) \backslash \{1\}} \frac{x^q - 1}{x-1} = q$ for every rational number $q$.  (\emph{Hint:} use part (a) and Definition \ref{derivative-def}.  An alternate route is to apply L'H\^opital's rule from the next section.)
+\end{itemize}
+\end{exercise}
+
+\begin{exercise} Let $\alpha$ be a real number, and let $f\colon (0, +\infty) \to \R$ be the function $f(x) = x^\alpha$.
+\begin{itemize}
+
+\item[\textup{(}a\textup{)}]  Show that $\lim_{x \to 1; x \in (0, +\infty) \backslash \{1\}} \frac{f(x) - f(1)}{x-1} = \alpha$.  (\emph{Hint:} use Exercise \ref{root2} and the comparison principle; you may need to consider right and left limits separately.  Proposition \ref{2.25} may also be helpful.)
+
+\item[\textup{(}b\textup{)}]  Show that $f$ is differentiable on $(0, +\infty)$ and that $f'(x) = \alpha x^{\alpha-1}$.  (\emph{Hint:} use (a), exponent laws (Proposition \ref{5.31}), and Definition \ref{derivative-def}.)
+\end{itemize}
+\end{exercise}
+
+\end{exer}
+
+\section{L'H\^opital's rule}\label{hopital-sec}\index{L'H\^opital's rule}
+
+Finally, we present a version of a rule you are all familiar with.
+
+\begin{proposition}[L'H\^opital's rule I]\label{8.24}  Let $X$ be a subset of $\R$, let $f\colon X \to \R$ and $g\colon X \to \R$ be functions, and let $x_0 \in X$ be a limit point of $X$.  Suppose that $f(x_0) = g(x_0) = 0$, that $f$ and $g$ are both differentiable at $x_0$, but $g'(x_0) \neq 0$.  Then there exists a $\delta > 0$ such that $g(x) \neq 0$ for all $x \in (X \cap (x_0-\delta, x_0+\delta)) \backslash \{x_0\}$, and
+$$ \lim_{x \to x_0; x \in (X \cap (x_0-\delta,x_0+\delta)) \backslash \{x_0\}} \frac{f(x)}{g(x)} = \frac{f'(x_0)}{g'(x_0)}.$$
+\end{proposition}
+
+\begin{proof}  See Exercise \ref{ex8.24}.
+\end{proof}
+
+The presence of the $\delta$ here may seem somewhat strange, but is needed because $g(x)$ might vanish at some points other than $x_0$, which would imply that quotient $\frac{f(x)}{g(x)}$ is not necessarily defined at all points in $X \backslash \{x_0\}$.
+
+A more sophisticated version of L'H\^opital's rule is the following.
+
+\begin{proposition}[L'H\^opital's rule II]\label{8.25}  Let $a < b$ be real numbers, let $f\colon [a,b] \to \R$ and $g\colon [a,b] \to \R$ be functions which are continuous on $[a,b]$ and differentiable on $(a,b]$.  Suppose that $f(a) = g(a) = 0$, that $g'$ is non-zero on $(a,b]$ \textup{(}i.e., $g'(x) \neq 0$ for all $x \in (a,b]$\textup{)}, and $\lim_{x \to a; x \in (a,b]} \frac{f'(x)}{g'(x)}$ exists and equals $L$.  Then $g(x) \neq 0$ for all $x \in (a,b]$, and $\lim_{x \to a; x \in (a,b]} \frac{f(x)}{g(x)}$ exists and equals $L$.
+\end{proposition}
+
+\begin{remark} This proposition only considers limits to the right of $a$, but one can easily state and prove a similar proposition for limits to the left of $a$, or around both sides of $a$.  Speaking very informally, the proposition states that
+$$ \lim_{x \to a} \frac{f(x)}{g(x)} = \lim_{x \to a} \frac{f'(x)}{g'(x)},$$
+though one has to ensure all of the conditions of the proposition hold (in particular, that $f(a) = g(a) = 0$, and that the right-hand limit exists), before one can apply L'H\^opital's rule.
+\end{remark}
+
+\begin{proof}(Optional)  We first show that $g(x) \neq 0$ for all $x \in (a,b]$.  Suppose for sake of contradiction that $g(x) = 0$ for some $x \in (a,b]$.  But since $g(a)$ is also zero, we can apply Rolle's theorem to obtain $g'(y) = 0$ for some $a < y < x$, but this contradicts the hypothesis that $g'$ is non-zero on $[a,b]$.
+
+Now we show that $\lim_{x \to a; x \in (a,b]} \frac{f(x)}{g(x)} = L$.  By Proposition \ref{7.6}, it will suffice to show that
+$$ \lim_{n \to \infty} \frac{f(x_n)}{g(x_n)} = L$$
+for any sequence $(x_n)_{n=1}^\infty$ taking values in $(a,b]$ which converges to $a$.
+
+Consider a single $x_n$, and consider the function $h_n \colon[a,x_n] \to \R$ defined by
+$$ h_n(x) \coloneqq  f(x) g(x_n) - g(x) f(x_n).$$
+Observe that $h_n$ is continuous on $[a,x_n]$ and equals $0$ at both $a$ and $x_n$, and is differentiable on $(a,x_n)$ with derivative $h_n'(x) = f'(x) g(x_n) - g'(x) f(x_n)$.  (Note that $f(x_n)$ and $g(x_n)$ are constants with respect to $x$.)  By Rolle's theorem (Theorem \ref{8.18}), we can thus find  $y_n \in (a, x_n)$ such that $h_n'(y_n) = 0$, which implies that
+$$ \frac{f(x_n)}{g(x_n)} = \frac{f'(y_n)}{g'(y_n)}.$$
+Since $y_n \in (a,x_n)$ for all $n$, and $x_n$ converges to $a$ as $n \to \infty$, we see from the squeeze test (Corollary \ref{3.29}) that $y_n$ also converges to $a$ as $n \to \infty$.  Thus $\frac{f'(y_n)}{g'(y_n)}$ converges to $L$, and thus $\frac{f(x_n)}{g(x_n)}$ also converges to $L$, as desired.
+\end{proof}
+
+\begin{exer}
+
+\begin{exercise}\label{ex8.24} Prove Proposition \ref{8.24}.  (\emph{Hint:} to show that $g(x) \neq 0$ near $x_0$, you may wish to use Newton's approximation (Proposition \ref{8.12}).  For the rest of the proposition, use the limit laws, Proposition \ref{7.8}.)
+\end{exercise}
+
+\begin{exercise} Explain why Example \ref{hopital-example} does not contradict either of the propositions in this section.
+\end{exercise}
+
+\end{exer}

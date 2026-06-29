@@ -1,0 +1,856 @@
+\chapter{The real numbers}\label{real-chapter}
+
+To review our progress to date, we have rigorously constructed three fundamental number systems: the natural number system $\N$, the integers $\Z$, and the rationals $\Q$\footnote{The symbols $\N$, $\Q$, and $\R$ stand for ``natural'', ``quotient'', and ``real'' respectively.  $\Z$ stands for ``Zahlen'', the German word for ``numbers''.  There is also the \emph{complex numbers} $\C$, which obviously stands for ``complex'', which you will see in Section \ref{complex-digression} of \emph{Analysis II}.}.   We defined the natural numbers using the five Peano axioms, and postulated that such a number system existed; this is plausible, since the natural numbers correspond to the very intuitive and fundamental notion of \emph{sequential counting}.  Using that number system one could then recursively define addition and multiplication, and verify that they obeyed the usual laws of algebra.  We then constructed the integers by taking formal\footnote{\emph{Formal} means ``having the form of''; at the beginning of our construction the expression $a \mm b$ did not actually \emph{mean} the difference $a-b$, since the symbol $\mm$ was meaningless.  It only had the \emph{form} of a difference.  Later on we defined subtraction and verified that the formal difference was equal to the actual difference, so this eventually became a non-issue, and our symbol for formal differencing was discarded.  Somewhat confusingly, this use of the term ``formal'' is unrelated to the notions of a formal argument and an informal argument.} differences of the natural numbers, $a \mm b$.  We then constructed the rationals by taking formal quotients of the integers, $a // b$, although we need to exclude division by zero in order to keep the laws of algebra reasonable.  (You are of course free to design your own number system, possibly including one where division by zero is permitted; but you will have to give up one or more of the field axioms from Proposition \ref{prop1.20}, among other things, and you will probably get a less useful number system in which to do any real-world\break problems.)
+
+The rational system is already sufficient to do a lot of mathematics~- much of high school algebra, for instance, works just fine if one only knows about the rationals.  However, there is a fundamental area of mathematics where the rational number system does not suffice - that of \emph{geometry} (the study of lengths, areas, etc.).  For instance, a right-angled triangle with both sides equal to $1$ gives a hypotenuse of $\sqrt{2}$, which is an \emph{irrational}\index{irrationality} number, i.e., not a rational number; see Proposition \ref{2.6}.  Things get even worse when one starts to deal with the sub-field of geometry known as \emph{trigonometry}, when one sees numbers such as $\pi$ or $\cos(1)$, which turn out to be in some sense ``even more'' irrational than $\sqrt{2}$.  (These numbers are known as \emph{transcendental numbers}, but to discuss this further would be far beyond the scope of this text.)  Thus, in order to have a number system which can adequately describe geometry - or even something as simple as measuring lengths on a line - one needs to replace the rational number system with the real number system.  Since differential and integral calculus is also intimately tied up with geometry - think of slopes of tangents,\index{tangent:|see{trigonometric function}} or areas under a curve - calculus also requires the real number system in order to function properly.
+
+However, a rigorous way to construct the reals from the rationals turns out to be somewhat difficult - requiring a bit more machinery than what was needed to pass from the naturals to the integers, or the integers to the rationals.  In those two constructions, the task was to introduce one more \emph{algebraic} operation to the number system - e.g., one can get integers from naturals by introducing subtraction, and get the rationals from the integers by introducing division.  But to get the reals from the rationals is to pass from a ``discrete'' system to a ``continuous'' one, and requires the introduction of a somewhat different notion - that of a \emph{limit}.  The limit is a concept which on one level is quite intuitive, but to pin down rigorously turns out to be quite challenging.  (Even such great mathematicians as Euler and Newton had difficulty with this concept.  It was only in the nineteenth century that mathematicians such as Cauchy and Dedekind figured out how to deal with limits rigorously.)
+
+In Section \ref{gaps-sec} we explored the ``gaps'' in the rational
+numbers; now we shall fill in these gaps using limits to create the real numbers.  The real number system will end up being a lot like the rational numbers, but will have some new operations - notably that of \emph{supremum},\index{l@$l^1$, $l^2$, $l^\infty$, $L^1$, $L^2$, $L^\infty$!see@ |subnseealso{supremum as norm}}\index{least upper bound!see@ |subnseealso{supremum}} which can then be used to define limits and thence to everything else that calculus needs.
+
+The procedure we give here of obtaining the real numbers as the limit of sequences of rational numbers may seem rather complicated.  However, it is in fact an instance of a very general and useful procedure, that of \emph{completing} one metric space to form another; see Exercise \ref{complete} of \emph{Analysis II}.
+
+\section{Cauchy sequences}
+
+Our construction of the real numbers shall rely on the concept of a \emph{Cauchy sequence}.  Before
+we define this notion formally, let us first define the concept of a sequence.
+
+\begin{definition}[Sequences]\label{seq-def}\index{sequence} Let $m$ be an integer.
+A \emph{sequence $(a_n)_{n=m}^\infty$ of rational numbers} is any function from
+the set $\{ n \in \Z: n \geq m\}$ to $\Q$, i.e., a mapping which assigns to
+each integer $n$ greater than or equal to $m$, a rational number $a_n$.
+More informally, a sequence $(a_n)_{n=m}^\infty$ of rational numbers
+is a collection of rationals $a_m$, $a_{m+1}$, $a_{m+2}, \dots$.
+\end{definition}
+
+\begin{example} The sequence $(n^2)_{n=0}^\infty$ is the collection $0$, $1$, $4$, $9, \dots$ of natural numbers; the sequence $(3)_{n=0}^\infty$ is the collection $3$, $3$, $3, \dots$ of natural numbers.  These sequences are indexed starting from 0, but we can of course make sequences starting from 1 or any other number; for instance, the sequence $(a_n)_{n=3}^\infty$ denotes the sequence $a_3, a_4, a_5, \dots$, so $(n^2)_{n=3}^\infty$ is the collection $9, 16, 25, \dots$ of natural numbers.
+\end{example}
+
+We want to define the real numbers as the limits of sequences of rational numbers.  To do so, we have to distinguish which sequences of rationals are convergent and which ones are not.  For instance, the sequence
+$$ 1.4, 1.41, 1.414, 1.4142, 1.41421,  \dots$$
+looks like it is trying to converge to something, as does
+$$ 0.1, 0.01, 0.001, 0.0001, \dots$$
+while other sequences such as
+$$ 1, 2, 4, 8, 16, \dots$$
+or
+$$ 1, 0, 1, 0, 1, \dots$$
+do not.  To do this we use the definition of $\eps$-closeness defined earlier.  Recall from Definition \ref{epsclose-def} that two rational numbers $x$, $y$ are $\eps$-close if $d(x,y) = |x-y| \leq \eps$.
+
+\begin{definition}[$\eps$-steadiness]\label{eps-steady}  Let $\eps > 0$.  A sequence $(a_n)_{n=0}^\infty$ is said to be \emph{$\eps$-steady}\index{$\eps$@$\eps$-steady} iff each pair $a_j$, $a_k$ of sequence elements is $\eps$-close for every natural number $j, k$.  In other words, the sequence $a_0, a_1, a_2, \dots$ is $\eps$-steady iff $|a_j - a_k| \leq \eps$ for all $j,k$.
+\end{definition}
+
+\begin{remark} This definition is not standard in the literature; we will not need it outside of this section; similarly for the concept of ``eventual $\eps$-steadiness'' below.
+We have defined $\eps$-steadiness for sequences whose index starts at 0, but clearly we can make a similar notion for sequences whose indices start from any other number: a sequence $a_N, a_{N+1}, \dots$ is $\eps$-steady if one has $|a_j - a_k| \leq \eps$ for all $j, k \geq N$.
+\end{remark}
+
+\begin{example}  The sequence $1, 0, 1, 0, 1, \dots$ is $1$-steady, but is not $1/2$-steady.  The sequence $0.1, 0.01, 0.001, 0.0001, \dots$ is $0.1$-steady, but is not $0.01$-steady (why?).  The sequence $1$, $2$, $4$, $8$, $16, \dots$ is not $\eps$-steady for any $\eps$ (why?).  The sequence $2, 2, 2, 2, \dots$ is $\eps$-steady for every $\eps > 0$.
+\end{example}
+
+The notion of $\eps$-steadiness of a sequence is simple, but does not really capture the \emph{limiting} behavior of a sequence, because it is too sensitive to the initial members of the sequence.  For instance, the sequence
+$$ 10, 0, 0, 0, 0, 0, \dots$$
+is $10$-steady, but is not $\eps$-steady for any smaller value of $\eps$, despite the sequence converging almost immediately to zero.  So we need a more robust notion of steadiness that does not care about the initial members of a sequence.
+
+\begin{definition}[Eventual $\eps$-steadiness]\label{eventual-eps-steady}  Let $\eps > 0$.  A sequence $(a_n)_{n=0}^\infty$ is said to be \emph{eventually $\eps$-steady}\index{$\eps$@$\eps$-steady!eventually $\eps$-steady} iff the sequence $a_N, a_{N+1}, a_{N+2}, \dots$ is $\eps$-steady for some natural number $N \geq 0$.  In other words, the sequence $a_0, a_1, a_2, \dots$ is eventually $\eps$-steady iff there exists an $N \geq 0$ such that $|a_j - a_k| \leq \eps$ for all $j, k \geq N$.
+\end{definition}
+
+\begin{example}  The sequence $a_1, a_2, \dots$ defined by $a_n \coloneqq  1/n$, (i.e., the sequence $1, 1/2, 1/3, 1/4, \dots$) is not $0.1$-steady, but is eventually $0.1$-steady, because the sequence $a_{10}, a_{11}, a_{12}, \dots$ (i.e., $1/10, 1/11, 1/12, \dots$) is $0.1$-steady.  The sequence $10, 0, 0, 0, 0, \dots$ is not $\eps$-steady for any $\eps$ less than 10, but it is eventually $\eps$-steady for every $\eps > 0$ (why?).
+\end{example}
+
+Now we can finally define the correct notion of what it means for a sequence of rationals to ``want'' to converge.
+
+\begin{definition}[Cauchy sequences]\label{cauchy-sequence-rational}\index{Cauchy sequence}  A sequence $(a_n)_{n=0}^\infty$ of rational numbers is said to be a \emph{Cauchy sequence} iff for every rational $\eps > 0$, the sequence $(a_n)_{n=0}^\infty$ is eventually $\eps$-steady.  In other words, the sequence $a_0, a_1, a_2, \dots$ is a Cauchy sequence iff for every $\eps > 0$, there exists an $N \geq 0$ such that $d(a_j, a_k) \leq \eps$ for all $j,k \geq N$.
+\end{definition}
+
+\begin{remark} At present, the parameter $\eps$ is restricted to be a positive rational; we cannot take $\eps$ to be an arbitrary positive real number, because the real numbers have not yet been constructed.  However, once we do construct the real numbers, we shall see that the above definition will not change if we require $\eps$ to be real instead of rational.  In other words, we will eventually prove that a sequence is eventually $\eps$-steady for every rational $\eps > 0$ if and only if it is eventually $\eps$-steady for every real $\eps > 0$; see Proposition \ref{3.15}.  This rather subtle distinction between a rational $\eps$ and a real $\eps$ turns out not to be very important in the long run, and the reader is advised not to pay too much attention as to what type of number $\eps$ should be.
+\end{remark}
+
+\begin{example}(Informal)  Consider the sequence
+$$1.4, 1.41, 1.414, 1.4142, \dots$$
+mentioned earlier.  This sequence is already $0.1$-steady.  If one discards the first element $1.4$, then the remaining sequence
+$$1.41, 1.414, 1.4142, \dots$$
+is now $0.01$-steady, which means that the original sequence was eventually $0.01$-steady. Discarding the next element gives the $0.001$-steady sequence $1.414, 1.4142, \dots$; thus the original sequence was eventually $0.001$-steady.  Continuing in this way it seems plausible that this sequence is in fact $\eps$-steady for every $\eps > 0$, which seems to suggest that this is a Cauchy sequence. However, this discussion is not rigorous for several reasons, for instance we have not precisely defined what this sequence $1.4, 1.41, 1.414, \dots$ really is.  An example of a rigorous treatment follows next.
+\end{example}
+
+\begin{proposition}  The sequence $a_1, a_2, a_3, \dots$ defined by $a_n \coloneqq  1/n$ (i.e., the sequence $1, 1/2, 1/3, \dots$) is a Cauchy sequence.
+\end{proposition}
+
+\begin{proof}  We have to show that for every $\eps > 0$, the sequence $a_1$, $a_2, \dots$ is eventually $\eps$-steady.  So let $\eps > 0$ be arbitrary.  We now have to find a number $N \geq 1$ such that the sequence $a_N$, $a_{N+1}, \dots$ is $\eps$-steady.  Let us see what this means.  This means that $d(a_j, a_k) \leq \eps$ for every $j,k \geq N$, i.e.
+$$ |1/j - 1/k| \leq \eps \text{ for every } j, k \geq N.$$
+Now since $j, k \geq N$, we know that $0 < 1/j, 1/k \leq 1/N$, so that $|1/j - 1/k| \leq 1/N$.  So in order to force $|1/j - 1/k|$ to be less than or equal to $\eps$, it would be sufficient for $1/N$ to be less than $\eps$.  So all we need to do is choose an $N$ such that $1/N$ is less than $\eps$, or in other words that $N$ is greater than $1/\eps$.  But this can be done thanks to Proposition \ref{2.5}.
+\end{proof}
+
+As you can see, verifying from first principles (i.e., without using any of the machinery of limits, etc.) that a sequence is a Cauchy sequence requires some effort, even for a sequence as simple as $1/n$.  The part about selecting an $N$ can be particularly difficult for beginners - one has to think in reverse, working out what conditions on $N$ would suffice to force the sequence $a_N, a_{N+1}, a_{N+2}, \dots$ to be $\eps$-steady, and then finding an $N$ which obeys those conditions.  Later we will develop some limit laws which allow us to determine when a sequence is Cauchy more easily.
+
+We now relate the notion of a Cauchy sequence to another basic notion, that of a bounded sequence.
+
+\begin{definition}[Bounded sequences]\label{bounded-rational}\index{bounded!sequence}  Let $M \geq 0$ be rational.  A finite sequence $a_1, a_2, \dots, a_n$ is \emph{bounded by $M$} iff  $|a_i| \leq M$ for all $1 \leq i \leq n$.  An infinite sequence $(a_n)_{n=1}^\infty$ is \emph{bounded by $M$} iff  $|a_i| \leq M$ for all $i \geq 1$.  A sequence is said to be \emph{bounded} iff it is bounded by $M$ for some rational $M \geq 0$.
+\end{definition}
+
+\begin{example} The finite sequence $1, -2, 3, -4$ is bounded (in this case, it is bounded by 4, or indeed by any $M$ greater than or equal to $4$).  But the infinite sequence $1, -2, 3, -4, 5, -6, \dots$ is unbounded.  (Can you prove this?  Use Proposition \ref{2.5}.)  The sequence $1, -1, 1, -1, \dots$ is bounded (e.g., by 1), but is not a Cauchy sequence.
+\end{example}
+
+\begin{lemma}[Finite sequences are bounded]\label{2.8}  Every finite sequence $a_1, a_2, \dots, a_n$ is bounded.
+\end{lemma}
+
+\begin{proof}  We prove this by induction on $n$.  When $n=1$ the sequence $a_1$ is clearly bounded, for if
+we choose $M \coloneqq  |a_1|$ then clearly we have $|a_i| \leq M$ for all $1 \leq i \leq n$.  Now suppose that we have already proved the lemma for some $n \geq 1$; we now prove it for $n+1$, i.e., we prove every sequence $a_1, a_2, \dots, a_{n+1}$ is bounded.  By the induction hypothesis we know that $a_1, a_2, \dots, a_n$ is bounded by some $M \geq 0$; in particular, it must be bounded by $M + |a_{n+1}|$.  On the other hand, $a_{n+1}$ is also bounded by $M + |a_{n+1}|$.  Thus $a_1, a_2, \dots, a_n, a_{n\pp}$ is bounded by $M + |a_{n+1}|$, and is hence bounded.  This closes the induction.
+\end{proof}
+
+Note that while this argument shows that every finite sequence is bounded, no matter how long the finite sequence is, it does not say anything about whether an infinite sequence is bounded or not; infinity is not a natural number.  However, we have
+
+\begin{lemma}[Cauchy sequences are bounded]\label{2.9}  Every Cauchy sequence $(a_n)_{n=1}^\infty$ is bounded.
+\end{lemma}
+
+\begin{proof} See Exercise \ref{ex2.9}.
+\end{proof}
+
+\begin{exer}
+
+\begin{exercise}\label{ex2.9}  Prove Lemma \ref{2.9}. (\emph{Hint:} use the fact that $a_n$ is eventually $1$-steady, and thus can be split into a finite sequence and a $1$-steady sequence. Then use Lemma \ref{2.8} for the finite part.  Note
+there is nothing special about the number $1$ used here; any other positive number would have sufficed.)
+\end{exercise}
+
+\begin{exercise} If $(a_n)_{n=1}^\infty$ and $(b_n)_{n=1}^\infty$ are bounded sequences, show that $(a_n+b_n)_{n=1}^\infty$, $(a_n-b_n)_{n=1}^\infty$, and $(a_n b_n)_{n=1}^\infty$ are also bounded.
+\end{exercise}
+
+\end{exer}
+
+\section{Equivalent Cauchy sequences}
+
+Consider the two Cauchy sequences of rational numbers:
+$$ 1.4, 1.41, 1.414, 1.4142, 1.41421,  \dots$$
+and
+$$ 1.5, 1.42, 1.415, 1.4143, 1.41422,  \dots$$
+Informally, both of these sequences seem to be converging to the same number, the square root $\sqrt{2} = 1.41421\dots$ (though this statement is not yet rigorous because we have not defined real numbers yet).  If we are to define the real numbers from the rationals as limits of Cauchy sequences, we have to know when two Cauchy sequences of rationals give the same limit, without first defining a real number (since that would be circular).  To do this we use a similar set of definitions to those used to define a Cauchy sequence in the first place.
+
+\begin{definition}[$\eps$-close sequences]  Let $(a_n)_{n=0}^\infty$ and $(b_n)_{n=0}^\infty$ be two sequences, and let $\eps > 0$.  We say that the sequence $( a_n )_{n=0}^\infty$ is \emph{$\eps$-close} to $( b_n )_{n=0}^\infty$ iff $a_n$ is $\eps$-close to $b_n$ for each $n \in \N$.  In other words, the sequence $a_0, a_1, a_2, \dots$ is $\eps$-close to the sequence $b_0, b_1, b_2, \dots$ iff $|a_n - b_n| \leq \eps$ for all $n = 0, 1, 2, \dots$.
+\end{definition}
+
+\begin{example}  The two sequences
+$$ 1, -1, 1, -1, 1, \dots$$
+and
+$$ 1.1, -1.1, 1.1, -1.1, 1.1, \dots$$
+are $0.1$-close to each other.  (Note however that neither of them are $0.1$-steady).
+\end{example}
+
+\begin{definition}[Eventually $\eps$-close sequences]\index{$\eps$@$\eps$-close!eventual}\index{$\eps$@$\eps$-close!sequences}  Let $(a_n)_{n=0}^\infty$ and $(b_n)_{n=0}^\infty$ be two sequences, and let $\eps > 0$.  We say that the sequence $( a_n )_{n=0}^\infty$ is \emph{eventually $\eps$-close} to $( b_n )_{n=0}^\infty$ iff there exists an $N \geq 0$ such that the sequences $(a_n)_{n=N}^\infty$ and $(b_n)_{n=N}^\infty$ are $\eps$-close.  In other words, $a_0, a_1, a_2, \dots$ is eventually $\eps$-close to $b_0, b_1, b_2, \dots$ iff there exists an $N \geq 0$ such that $|a_n - b_n| \leq \eps$ for all $n \geq N$.
+\end{definition}
+
+\begin{remark} Again, the notions of $\eps$-close sequences and eventually $\eps$-close sequences are not standard in the literature, and we will not use them outside of this section.
+\end{remark}
+
+\begin{example}\label{conv-ex}  The two sequences
+$$ 1.1, 1.01, 1.001, 1.0001, \dots$$
+and
+$$ 0.9, 0.99, 0.999, 0.9999, \dots$$
+are not $0.1$-close (because the first elements of both sequences are not $0.1$-close to each other).  However, the sequences are still eventually $0.1$-close, because if we start from the second elements onwards in the sequence, these sequences are $0.1$-close.  A similar argument shows that the two sequences are eventually $0.01$-close (by starting from the third element onwards), and so forth.
+\end{example}
+
+\begin{definition}[Equivalent sequences]\label{equiv-seq}\index{equivalence!of sequences}  Two sequences $(a_n)_{n=0}^\infty$ and $(b_n)_{n=0}^\infty$ are \emph{equivalent} iff for each rational $\eps > 0$, the sequences $(a_n)_{n=0}^\infty$ and $(b_n)_{n=0}^\infty$ are eventually $\eps$-close.  In other words, $a_0, a_1, a_2, \dots$ and $b_0, b_1, b_2, \dots$ are equivalent iff for every rational $\eps > 0$, there exists an $N \geq 0$ such that $|a_n - b_n| \leq \eps$ for all $n \geq N$.
+\end{definition}
+
+\begin{remark} As with Definition \ref{cauchy-sequence-rational}, the quantity $\eps > 0$ is currently restricted to be a positive rational, rather than a positive real.  However, we shall eventually see that it makes no difference whether $\eps$ ranges over the positive rationals or positive reals;
+see Exercise \ref{equivalent-equivalent}.
+\end{remark}
+
+From Definition \ref{equiv-seq} it seems that the two sequences given in Example \ref{conv-ex} appear to be equivalent.  We now prove this rigorously.
+
+\begin{proposition}\label{999-prop}  Let $(a_n)_{n=1}^\infty$ and $(b_n)_{n=1}^\infty$ be the sequences $a_n = 1 + 10^{-n}$ and $b_n = 1 - 10^{-n}$.  Then the sequences $a_n$, $b_n$ are equivalent.
+\end{proposition}
+
+\begin{remark} This Proposition, in decimal notation, asserts that $1.0000\dots = 0.9999\dots$; see Proposition \ref{dec.4}.
+\end{remark}
+
+\begin{proof}  We need to prove that for every $\eps > 0$, the two sequences $(a_n)_{n=1}^\infty$ and $(b_n)_{n=1}^\infty$ are eventually $\eps$-close to each other.  So we fix an $\eps > 0$.  We need to find an $N > 0$ such that $(a_n)_{n=N}^\infty$ and $(b_n)_{n=N}^\infty$ are $\eps$-close; in other words, we need to find an $N > 0$ such that
+$$ |a_n - b_n| \leq \eps \text{ for all } n \geq N.$$
+However, we have
+$$ |a_n - b_n| = |(1 + 10^{-n}) - (1 - 10^{-n})| = 2 \times 10^{-n}.$$
+Since $10^{-n}$ is a decreasing function of $n$ (i.e., $10^{-m} < 10^{-n}$ whenever $m > n$; this is easily proven by
+induction), and $n \geq N$, we have $2 \times 10^{-n} \leq 2 \times 10^{-N}$.  Thus we have
+$$ |a_n - b_n| \leq 2 \times 10^{-N} \text{ for all } n \geq N.$$
+Thus in order to obtain $|a_n - b_n| \leq \eps$ for all $n \geq N$, it will be sufficient to choose $N$ so that $2 \times 10^{-N} \leq \eps$.  This is easy to do using logarithms, but we have not developed logarithms yet, so we will use a cruder method.  First, we observe $10^N$ is always greater than $N$ for any $N \geq 1$ (see Exercise \ref{expn}).  Thus $10^{-N} \leq 1/N$, and so $2 \times 10^{-N} \leq 2/N$.  Thus to get $2 \times 10^{-N} \leq \eps$, it will suffice to choose $N$ so that $2/N \leq \eps$, or equivalently that $N \geq 2/\eps$.  But by Proposition \ref{2.5} we can always choose such an $N$, and the claim follows.
+\end{proof}
+
+\begin{exer}
+
+\begin{exercise} Show that if $(a_n)_{n=1}^\infty$ and $(b_n)_{n=1}^\infty$ are equivalent sequences of rationals,
+then $(a_n)_{n=1}^\infty$ is a Cauchy sequence if and only if $(b_n)_{n=1}^\infty$ is a Cauchy sequence.
+\end{exercise}
+
+\begin{exercise}\label{ex.522} Let $\eps > 0$. Show that if $(a_n)_{n=1}^\infty$ and $(b_n)_{n=1}^\infty$ are eventually $\eps$-close,
+then $(a_n)_{n=1}^\infty$ is bounded if and only if $(b_n)_{n=1}^\infty$ is bounded.
+\end{exercise}
+
+\end{exer}
+
+\section{The construction of the real numbers}
+
+We are now ready to construct the real numbers.  We shall introduce a new formal
+symbol $\LIM$, similar to the formal notations $\mm$ and $//$ defined earlier; as the notation suggests, this will eventually match the familiar operation of $\lim$, at which point the formal limit symbol can be discarded.
+
+\begin{definition}[Real numbers]\index{real numbers $\R$!definition}  A \emph{real number} is defined to be an object of the form $\LIM_{n \to \infty} a_n$, where $(a_n)_{n=1}^\infty$ is a Cauchy sequence of rational numbers.  Two real numbers $\LIM_{n \to \infty} a_n$ and $\LIM_{n \to \infty} b_n$ are said to be equal iff $(a_n)_{n=1}^\infty$ and $(b_n)_{n=1}^\infty$ are equivalent Cauchy sequences.  The set of all real numbers is denoted $\R$.
+\end{definition}
+
+\begin{example}(Informal)  Let $a_1, a_2, a_3, \dots$ denote the sequence
+$$ 1.4, 1.41, 1.414, 1.4142, 1.41421,  \dots$$
+and let $b_1, b_2, b_3, \dots$ denote the sequence
+$$ 1.5, 1.42, 1.415, 1.4143, 1.41422,  \dots$$
+then $\LIM_{n \to \infty} a_n$ is a real number, and is the same real number as $\LIM_{n \to \infty} b_n$, because $(a_n)_{n=1}^\infty$ and $(b_n)_{n=1}^\infty$ are equivalent Cauchy sequences: $\LIM_{n \to \infty} a_n = \LIM_{n \to \infty} b_n$.
+\end{example}
+
+We will refer to $\LIM_{n \to \infty} a_n$ as the \emph{formal limit} of the sequence $(a_n)_{n=1}^\infty$.  Later on we will define a genuine notion of limit, and show that the formal limit of a Cauchy sequence is the same as the limit of that sequence; after that, we will not need formal limits ever again.  (The situation is much like what we did with formal subtraction $\mm$ and formal division $//$.)
+
+In order to ensure that this definition is valid, we need to check that the notion of equality in the definition obeys the first three axioms of equality:
+
+\begin{proposition}[Formal limits are well-defined]\label{2.10}\index{limit!formal ($\LIM$)}  Let $x = \LIM_{n \to \infty} a_n$, $y = \LIM_{n \to \infty} b_n$, and $z = \LIM_{n \to \infty} c_n$ be real numbers.  Then, with the above definition of equality for real numbers, we have $x=x$.  Also, if $x=y$, then $y=x$.  Finally, if $x=y$ and $y=z$, then $x=z$.
+\end{proposition}
+
+\begin{proof}  See Exercise \ref{ex2.10}.
+\end{proof}
+
+Because of this proposition, we know that our definition of equality between two real numbers is legitimate.  Of course, when we define other operations on the reals, we have to check that they obey the axiom of substitution: two real number inputs which are equal should give equal outputs when applied to any operation on the real numbers.
+
+Now we want to define on the real numbers all the usual arithmetic operations, such as addition and multiplication.  We begin with addition.
+
+\begin{definition}[Addition of reals]\index{addition!of reals}  Let $x = \LIM_{n \to \infty} a_n$ and $y = \LIM_{n \to \infty} b_n$ be real numbers.  Then we define the sum $x+y$ to be $x+y \coloneqq  \LIM_{n \to \infty} (a_n + b_n)$.
+\end{definition}
+
+\begin{example}  The sum of $\LIM_{n \to \infty} 1 + 1/n$ and $\LIM_{n \to \infty} 2 + 3/n$ is $\LIM_{n \to \infty} 3 + 4/n$.
+\end{example}
+
+We now check that this definition is valid.  The first thing we need to do is to confirm that the sum of two real numbers is in fact a real number:
+
+\begin{lemma}[Sum of Cauchy sequences is Cauchy]\label{2.11}  Let $x = \LIM_{n \to \infty} a_n$ and $y = \LIM_{n \to \infty} b_n$ be real numbers.  Then $x+y$ is also a real number \textup{(}i.e., $(a_n + b_n)_{n=1}^\infty$ is a Cauchy sequence of rationals\textup{)}.
+\end{lemma}
+
+\begin{proof}  We need to show that for every $\eps > 0$, the sequence $(a_n + b_n)_{n=1}^\infty$ is eventually $\eps$-steady.  Now from hypothesis we know that $(a_n)_{n=1}^\infty$ is eventually $\eps$-steady, and $(b_n)_{n=1}^\infty$ is eventually $\eps$-steady, but it turns out that this is not quite enough (this can be used to imply that $(a_n + b_n)_{n=1}^\infty$ is eventually $2\eps$-steady, but that's not what we want).  So we need to do a little trick, which is to play with the value of $\eps$.
+
+We know that $(a_n)_{n=1}^\infty$ is eventually $\delta$-steady for every value of $\delta$.  This implies not only that $(a_n)_{n=1}^\infty$ is eventually $\eps$-steady, but it is also eventually $\eps/2$-steady.  Similarly, the sequence $(b_n)_{n=1}^\infty$ is also eventually $\eps/2$-steady.  This will turn out to be enough to conclude that $(a_n+b_n)_{n=1}^\infty$ is eventually $\eps$-steady.
+
+Since $(a_n)_{n=1}^\infty$ is eventually $\eps/2$-steady, we know that there exists an $N \geq 1$ such that $(a_n)_{n=N}^\infty$ is $\eps/2$-steady, i.e., $a_n$ and $a_m$ are $\eps/2$-close for every $n,m \geq N$.  Similarly there exists an $M \geq 1$ such that $(b_n)_{n=M}^\infty$ is $\eps/2$-steady, i.e., $b_n$ and $b_m$ are $\eps/2$-close for every $n,m \geq M$.
+
+Let $\max(N,M)$ be the larger of $N$ and $M$ (we know from Proposition \ref{prop1.9} that one has to be greater than or equal to the other).  If $n,m \geq \max(N,M)$, then we know that $a_n$ and $a_m$ are $\eps/2$-close, and $b_n$ and $b_m$ are $\eps/2$-close, and so by Proposition \ref{2.2} we see that $a_n + b_n$ and $a_m+b_m$ are $\eps$-close for every $n,m \geq \max(N,M)$.  This implies that the sequence $(a_n+b_n)_{n=1}^\infty$ is eventually $\eps$-steady, as desired.
+\end{proof}
+
+The other thing we need to check is the axiom of substitution (see Section \ref{equality-sec}): if we replace a real number $x$ by another number equal to $x$, this should not change the sum $x+y$ (and similarly if we substitute $y$ by another number equal to $y$).
+
+\begin{lemma}[Sums of equivalent Cauchy sequences are equivalent]\label{2.12}  Let $x = \LIM_{n \to \infty} a_n$, $y = \LIM_{n \to \infty} b_n$, and $x' = \LIM_{n \to \infty} a'_n$ be real numbers.  Suppose that $x = x'$.  Then we have $x+y = x'+y$.
+\end{lemma}
+
+\begin{proof}  Since $x$ and $x'$ are equal, we know that the Cauchy sequences $(a_n)_{n=1}^\infty$ and $(a'_n)_{n=1}^\infty$ are equivalent, so in other words they are eventually $\eps$-close for each $\eps > 0$.  We need to show that the sequences $(a_n + b_n)_{n=1}^\infty$ and $(a'_n + b_n)_{n=1}^\infty$ are eventually $\eps$-close for each $\eps > 0$.  But we already know that there is an $N \geq 1$ such that $(a_n)_{n=N}^\infty$ and $(a'_n)_{n=N}^\infty$ are $\eps$-close, i.e., that $a_n$ and $a'_n$ are $\eps$-close for each $n \geq N$.  Since $b_n$ is of course $0$-close to $b_n$ (where we extend the notion of $\eps$-closeness to the $\eps=0$ case in the obvious fashion), we thus see from Proposition \ref{2.2} (extended to cover the $0$-close case) that $a_n + b_n$ and $a'_n + b_n$ are $\eps$-close for each $n \geq N$.  This implies that $(a_n + b_n)_{n=1}^\infty$ and $(a'_n + b_n)_{n=1}^\infty$ are eventually $\eps$-close for each $\eps > 0$, and we are done.
+\end{proof}
+
+\begin{remark} The above lemma verifies the axiom of substitution for the ``$x$'' variable in $x+y$, but one can similarly prove the axiom of substitution for the ``$y$'' variable.  (A quick way is to observe from the definition of $x+y$ that we certainly have $x+y = y+x$, since $a_n + b_n = b_n + a_n$.)
+\end{remark}
+
+We can define multiplication of real numbers in a manner similar to that of addition:
+
+\begin{definition}[Multiplication of reals]\index{multiplication!of reals}  Let $x = \LIM_{n \to \infty} a_n$ and $y = \LIM_{n \to \infty} b_n$ be real numbers.  Then we define the product $xy$ to be $xy \coloneqq  \LIM_{n \to \infty} a_n b_n$.
+\end{definition}
+
+The following Proposition ensures that this definition is valid, and that the product of two real numbers is in fact a real number:
+
+\begin{proposition}[Multiplication is well defined]\label{2.13}  Let $x = \LIM_{n \to \infty} a_n$, $y = \LIM_{n \to \infty} b_n$, and $x' = \LIM_{n \to \infty} a'_n$ be real numbers.  Then $xy$ is also a real number.  Furthermore, if $x=x'$, then $xy = x'y$.
+\end{proposition}
+
+\begin{proof} See Exercise \ref{ex2.13}.
+\end{proof}
+
+Of course we can prove a similar substitution rule when $y$ is replaced by a real number $y'$ which is equal to $y$.
+
+At this point we embed the rationals back into the reals, by equating every rational number $q$ with the real number $\LIM_{n \to \infty} q$.  For instance, if $a_1, a_2, a_3, \dots$ is the sequence
+$$ 0.5, 0.5, 0.5, 0.5, 0.5, \dots$$
+then we set $\LIM_{n \to \infty} a_n$ equal to $0.5$.  This embedding is consistent with our definitions of addition and multiplication, since for any rational numbers $a,b$ we have
+\begin{align*}
+(\LIM_{n \to \infty} a) + (\LIM_{n \to \infty} b) &= \LIM_{n \to \infty} (a+b) \text{ and } \\
+(\LIM_{n \to \infty} a) \times (\LIM_{n \to \infty} b) &= \LIM_{n \to \infty} (ab);
+\end{align*}
+this means that when one wants to add or multiply two rational numbers $a,b$ it does not matter whether one thinks of these numbers as rationals or as the real numbers $\LIM_{n \to \infty} a$, $\LIM_{n \to \infty} b$.  Also, this identification of rational numbers and real\index{rational numbers $\Q$!identification with reals} numbers is consistent with our definitions of equality (Exercise \ref{ex2.unequal}).
+
+We can now easily define negation $-x$ for real numbers\index{negation!of reals} $x$ by the formula
+$$ -x \coloneqq  (-1) \times x,$$
+since $-1$ is a rational number and is hence real.  Note that this is clearly consistent with our negation for rational numbers since we have $-q = (-1) \times q$ for all rational numbers $q$.  Also, from our definitions it is clear that
+$$ - \LIM_{n \to \infty} a_n = \LIM_{n \to \infty} (-a_n)$$
+(why?).  Once we have addition and negation, we can define subtraction as usual by
+$$ x - y \coloneqq  x + (-y),$$
+note that this implies
+$$ \LIM_{n \to \infty} a_n - \LIM_{n \to \infty} b_n = \LIM_{n \to \infty} (a_n - b_n).$$
+
+We can now easily show that the real numbers\index{laws of algebra!for reals} obey all the usual rules of algebra (except perhaps for the laws involving
+division, which we shall address shortly):
+
+\begin{proposition}\label{2.14}  All the laws of algebra from Proposition \ref{prop1.16} hold not only for the integers, but for the reals as well.
+\end{proposition}
+
+\begin{proof}  We illustrate this with one such rule: $x(y+z) = xy + xz$.  Let $x = \LIM_{n \to \infty} a_n$, $y = \LIM_{n \to \infty} b_n$, and $z = \LIM_{n \to \infty} c_n$ be real numbers.  Then by definition, $xy = \LIM_{n \to \infty} a_n b_n$ and $xz = \LIM_{n \to \infty} a_n c_n$, and so $xy+xz = \LIM_{n \to \infty} (a_n b_n + a_n c_n)$.  A similar line of reasoning shows that $x(y+z) = \LIM_{n \to \infty} a_n(b_n + c_n)$.  But we already know that $a_n(b_n+c_n)$ is equal to $a_n b_n + a_n c_n$ for the rational numbers $a_n$, $b_n$, $c_n$, and the claim follows.  The other laws of algebra are proven similarly.
+\end{proof}
+
+The last basic arithmetic operation we need to define is reciprocation: $x \to x^{-1}$.  This one is a little more subtle.  One obvious first guess for how to proceed would be define
+$$ (\LIM_{n \to \infty} a_n)^{-1} \coloneqq  \LIM_{n \to \infty} a_n^{-1},$$
+but there are a few problems with this.  For instance, let $a_1$, $a_2$, $a_3, \dots$ be the Cauchy sequence
+$$ 0.1, 0.01, 0.001, 0.0001, \dots,$$
+and let $x \coloneqq  \LIM_{n \to \infty} a_n$.  Then by this definition, $x^{-1}$ would be $\LIM_{n \to \infty} b_n$, where $b_1, b_2, b_3, \dots$ is the sequence
+$$ 10, 100, 1000, 10000, \dots$$
+but this is not a Cauchy sequence (it isn't even bounded).  Of course, the problem here is that our original Cauchy sequence $(a_n)_{n=1}^\infty$ was equivalent to the zero sequence $(0)_{n=1}^\infty$ (why?), and hence that our real number $x$ was in fact equal to 0.  So we should only allow the operation of reciprocal when $x$ is non-zero.
+
+However, even when we restrict ourselves to non-zero real numbers, we have a slight problem, because a non-zero real number might be the formal limit of a Cauchy sequence which contains zero elements.  For instance, the number 1, which is rational and hence real, is the formal limit $1 = \LIM_{n \to \infty} a_n$ of the Cauchy sequence
+$$ 0, 0.9, 0.99, 0.999, 0.9999, \dots$$
+but using our naive definition of reciprocal, we cannot invert the real number 1, because we can't invert the first element $0$ of this Cauchy sequence!
+
+To get around these problems we need to keep our Cauchy sequence away from zero.  To do this we first need a definition.
+
+\begin{definition}[Sequences bounded away from zero]\index{bounded!sequence away from zero}  A sequence $(a_n)_{n=1}^\infty$ of rational numbers is said to be \emph{bounded away from zero} iff there exists a rational number $c > 0$ such that $|a_n| \geq c$ for all $n \geq 1$.
+\end{definition}
+
+\begin{examples} The sequence $1$, $-1$, $1$, $-1$, $1$, $-1$, $1, \dots$ is bounded away from zero (all the coefficients have absolute value at least 1).  But the sequence $0.1, 0.01, 0.001, \dots$ is not bounded away from zero, and neither is $0, 0.9, 0.99, 0.999, 0.9999, \dots$.  The sequence $10, 100, 1000, \dots$ is bounded away from zero, but is not bounded.
+\end{examples}
+
+We now show that every non-zero real number is the formal limit of a Cauchy sequence bounded away from zero:
+
+\begin{lemma}\label{2.15}  Let $x$ be a non-zero real number.  Then $x = \LIM_{n \to \infty} a_n$ for some Cauchy sequence $(a_n)_{n=1}^\infty$ which is bounded away from zero.
+\end{lemma}
+
+\begin{proof}  Since $x$ is real, we know that $x = \LIM_{n \to \infty} b_n$ for some Cauchy sequence $(b_n)_{n=1}^\infty$.  But we are not yet done, because we do not know that $b_n$ is bounded away from zero.  On the other hand, we are given that $x \neq 0 = \LIM_{n \to \infty} 0$, which means that the sequence $(b_n)_{n=1}^\infty$ is \textbf{not} equivalent to $(0)_{n=1}^\infty$.  Thus the sequence $(b_n)_{n=1}^\infty$ cannot be eventually $\eps$-close to $(0)_{n=1}^\infty$ for \emph{every} $\eps > 0$.  Therefore we can find an $\eps > 0$ such that $(b_n)_{n=1}^\infty$ is \textbf{not} eventually $\eps$-close to $(0)_{n=1}^\infty$.
+
+Let us fix this $\eps$.  We know that $(b_n)_{n=1}^\infty$ is a Cauchy sequence, so it is eventually $\eps$-steady.  Moreover, it is eventually $\eps/2$-steady, since $\eps/2 > 0$.  Thus there is an $N \geq 1$ such that $|b_n - b_m| \leq \eps/2$ for all $n,m \geq N$.
+
+On the other hand, we cannot have $|b_n| \leq \eps$ for all $n \geq N$, since this would imply that $(b_n)_{n=1}^\infty$ is eventually $\eps$-close to $(0)_{n=1}^\infty$.  Thus there must be some $n_0 \geq N$ for which $|b_{n_0}| > \eps$.  Since we already know that $|b_{n_0} - b_n| \leq \eps/2$ for all $n \geq N$, we thus conclude from the triangle inequality (how?) that $|b_n| \geq \eps/2$ for all $n \geq N$.
+
+This almost proves that $(b_n)_{n=1}^\infty$ is bounded away from zero.  Actually, what it does is show that $(b_n)_{n=1}^\infty$ is \emph{eventually} bounded away from zero.  But this is easily fixed, by defining a new sequence $a_n$, by setting $a_n \coloneqq  \eps/2$ if $n < N$ and $a_n \coloneqq  b_n$ if $n \geq N$.  Since $b_n$ is a Cauchy sequence, it is not hard to verify that $a_n$ is also a Cauchy sequence which is equivalent to $b_n$ (because the two sequences are eventually the same), and so $x = \LIM_{n \to \infty} a_n$.  And since $|b_n| \geq \eps/2$ for all $n \geq N$, we know that $|a_n| \geq \eps/2$ for all $n \geq 1$ (splitting into the two cases $n \geq N$ and $n<N$ separately).  Thus we have a Cauchy sequence which is bounded away from zero (by $\eps/2$ instead of $\eps$, but that's still OK since $\eps/2 > 0$), and which has $x$ as a formal limit, and so we are done.
+\end{proof}
+
+Once a sequence is bounded away from zero, we can take its reciprocal without any difficulty:
+
+\begin{lemma}\label{2.16}  Suppose that $(a_n)_{n=1}^\infty$ is a Cauchy sequence which is bounded away from zero.  Then the sequence $(a_n^{-1})_{n=1}^\infty$ is also a Cauchy sequence.
+\end{lemma}
+
+\begin{proof} Since $(a_n)_{n=1}^\infty$ is bounded away from zero, we know that there is a $c > 0$ such that $|a_n| \geq c$ for all $n \geq 1$.  Now we need to show that $(a_n^{-1})_{n=1}^\infty$ is eventually $\eps$-steady for each $\eps > 0$.  Thus let us fix an $\eps > 0$; our task is now to find an $N \geq 1$ such that $|a_n^{-1} - a_m^{-1}| \leq \eps$ for all $n,m \geq N$.  But
+$$ |a_n^{-1} - a_m^{-1}| = \left|\frac{a_m - a_n}{a_m a_n}\right| \leq \frac{|a_m - a_n|}{c^2}$$
+(since $|a_m|, |a_n| \geq c$), and so to make $|a_n^{-1} - a_m^{-1}|$ less than or equal to $\eps$, it will suffice to make $|a_m - a_n|$ less than or equal to $c^2 \eps$.  But since $(a_n)_{n=1}^\infty$ is a Cauchy sequence, and $c^2 \eps > 0$, we can certainly find an $N$ such that the sequence $(a_n)_{n=N}^\infty$ is $c^2 \eps$-steady, i.e., $|a_m - a_n| \leq c^2 \eps$ for all $m, n \geq N$.  By what we have said above, this shows that $|a_n^{-1}-a_m^{-1}| \leq \eps$ for all $m,n \geq N$, and hence the sequence $(a_n^{-1})_{n=1}^\infty$ is eventually $\eps$-steady.  Since we have proven this for every $\eps$, we have that $(a_n^{-1})_{n=1}^\infty$ is a Cauchy sequence, as desired.
+\end{proof}
+
+We are now ready to define reciprocation:
+
+\begin{definition}[Reciprocals of real numbers]\index{reciprocal!of reals}  Let $x$ be a non-zero real number. Let $(a_n)_{n=1}^\infty$ be a Cauchy sequence bounded away from zero such that $x = \LIM_{n \to \infty} a_n$ (such a sequence exists by Lemma \ref{2.15}).  Then we define the reciprocal $x^{-1}$ by the formula $x^{-1} \coloneqq  \LIM_{n \to \infty} a_n^{-1}$.  (From Lemma \ref{2.16} we know that $x^{-1}$ is a real number.)
+\end{definition}
+
+We need to check one thing before we are sure this definition makes sense: what if there are two different Cauchy sequences $(a_n)_{n=1}^\infty$ and $(b_n)_{n=1}^\infty$ which have $x$ as their formal limit, $x = \LIM_{n \to \infty} a_n = \LIM_{n \to \infty} b_n$.  The above definition might conceivably give \emph{two} different reciprocals $x^{-1}$, namely $\LIM_{n \to \infty} a_n^{-1}$ and $\LIM_{n \to \infty} b_n^{-1}$.  Fortunately, this never happens:
+
+\begin{lemma}[Reciprocation is well defined]\label{2.17}  Let $(a_n)_{n=1}^\infty$ and $(b_n)_{n=1}^\infty$ be two Cauchy sequences bounded away from zero such that $\LIM_{n \to \infty} a_n = \LIM_{n \to \infty} b_n$ \textup{(}i.e., the two sequences are equivalent\textup{)}.  Then $\LIM_{n \to \infty} a_n^{-1} = \LIM_{n \to \infty} b_n^{-1}$.
+\end{lemma}
+
+\begin{proof}  Consider the following product $P$ of three real numbers:
+$$ P \coloneqq  (\LIM_{n \to \infty} a_n^{-1}) \times (\LIM_{n \to \infty} a_n) \times (\LIM_{n \to \infty} b_n^{-1}).$$
+If we multiply this out, we obtain
+$$ P = \LIM_{n \to \infty} a_n^{-1} a_n b_n^{-1} = \LIM_{n \to \infty} b_n^{-1}.$$
+On the other hand, since $\LIM_{n \to \infty} a_n = \LIM_{n \to \infty} b_n$, we can write $P$ in another way
+as
+$$ P = (\LIM_{n \to \infty} a_n^{-1}) \times (\LIM_{n \to \infty} b_n) \times (\LIM_{n \to \infty} b_n^{-1})$$
+(cf. Proposition \ref{2.13}).  Multiplying\index{cancellation law!of multiplication in $\R$} things out again, we get
+$$ P = \LIM_{n \to \infty} a_n^{-1} b_n b_n^{-1} = \LIM_{n \to \infty} a_n^{-1}.$$
+Comparing our different formulae for $P$ we see that $\LIM_{n \to \infty} a_n^{-1} = \LIM_{n \to \infty} b_n^{-1}$, as desired.
+\end{proof}
+
+Thus reciprocal is well-defined (for each non-zero real number $x$, we have exactly one definition of the
+reciprocal $x^{-1}$).  Note it is clear from the definition that $x x^{-1} = x^{-1} x = 1$ (why?); thus all the field axioms (Proposition \ref{prop1.20}) apply to the reals as well as to the rationals.  We of course cannot give $0$ a reciprocal, since $0$ multiplied by anything gives 0, not 1.  Also note that if $q$ is a non-zero rational, and hence equal to the real number $\LIM_{n \to \infty} q$, then the reciprocal of $\LIM_{n \to \infty} q$ is $\LIM_{n \to \infty} q^{-1} = q^{-1}$; thus the operation of reciprocal on real numbers is consistent with the operation of reciprocal on rational numbers.
+
+Once one has reciprocal, one can define division $x/y$ of two real numbers $x, y$, provided $y$ is non-zero, by the formula
+$$ x / y \coloneqq  x \times y^{-1},$$
+just as we did with the rationals.  In particular, we have the \emph{cancellation law}: if $x$, $y$, $z$ are real numbers such that $xz = yz$, and $z$ is non-zero, then by dividing by $z$ we conclude that $x=y$.  Note that this cancellation law does not work when $z$ is zero.
+
+We now have all four of the basic arithmetic operations on the reals: addition, subtraction, multiplication, and division, with all the usual rules of algebra.  Next we turn to the notion of order on the reals.
+
+\begin{exer}
+
+\begin{exercise}\label{ex2.10}  Prove Proposition \ref{2.10}.  (\emph{Hint:} you may find Proposition \ref{2.2} to be useful.)
+\end{exercise}
+
+\begin{exercise}\label{ex2.13}  Prove Proposition \ref{2.13}.  (\emph{Hint:} again, Proposition \ref{2.2} may be useful.)
+\end{exercise}
+
+\begin{exercise}\label{ex2.unequal} Let $a,b$ be rational numbers.  Show that $a=b$ if and only if
+$\LIM_{n \to \infty} a = \LIM_{n \to \infty} b$ (i.e., the Cauchy sequences $a,a,a,a,\dots$ and $b,b,b,b\dots$ are equivalent if and only if $a=b$).  This allows us to embed the rational numbers inside the real numbers in a well-defined manner.
+\end{exercise}
+
+\begin{exercise}
+Let $(a_n)_{n=0}^\infty$ be a sequence of rational numbers which is bounded.  Let $(b_n)_{n=0}^\infty$ be another sequence of rational numbers which is equivalent to $(a_n)_{n=0}^\infty$.  Show that $(b_n)_{n=0}^\infty$ is also bounded.  (\emph{Hint:} use Exercise \ref{ex.522}.)
+\end{exercise}
+
+\begin{exercise}\label{1n}  Show that $\LIM_{n \to \infty} 1/n = 0$.
+\end{exercise}
+
+\end{exer}
+
+\section{Ordering the reals}
+
+We know that every rational number is positive, negative, or zero.  We now want to say the same thing for the reals: each real number should be positive, negative, or zero.  Since a real number $x$ is just a formal limit of rationals $a_n$, it is tempting to make the following definition: a real number $x = \LIM_{n \to \infty} a_n$ is positive if all of the $a_n$ are positive, and negative if all of the $a_n$ are negative (and zero if all of the $a_n$ are zero).  However, one soon realizes some problems with this definition.  For instance, the sequence $(a_n)_{n=1}^\infty$ defined by $a_n \coloneqq  10^{-n}$, thus
+$$ 0.1, 0.01, 0.001, 0.0001, \dots$$
+consists entirely of positive numbers, but this sequence is equivalent to the zero sequence\index{bounded!sequence away from zero} $0,0,0,0,\dots$ and thus $\LIM_{n \to \infty} a_n = 0$.  Thus even though all the rationals were positive, the real formal limit of these rationals was zero rather than positive.  Another example is
+$$ 0.1, -0.01, 0.001, -0.0001, \dots;$$
+this sequence is a hybrid of positive and negative numbers, but again the formal limit is zero.
+
+The trick, as with the reciprocals in the previous section, is to limit one's attention to sequences which are bounded away from zero.
+
+\begin{definition}  Let $(a_n)_{n=1}^\infty$ be a sequence of rationals.  We say that this sequence is \emph{positively bounded away from zero} iff we have a positive rational $c > 0$ such that $a_n \geq c$ for all $n \geq 1$ (in particular, the sequence is entirely positive).  The sequence is \emph{negatively bounded away from zero} iff we have a negative rational $-c < 0$ such that $a_n \leq -c$ for all $n \geq 1$ (in particular, the sequence is entirely negative).
+\end{definition}
+
+\begin{examples}  The sequence $1.1, 1.01, 1.001, 1.0001, \dots$ is positively bounded away from zero (all terms are greater than or equal to $1$).  The sequence $-1.1, -1.01, -1.001, -1.0001, \dots$ is negatively bounded away from zero.  The sequence $1,-1, 1, -1, 1, -1, \dots$ is bounded away from zero, but is neither positively bounded away from zero nor negatively bounded away from zero.
+\end{examples}
+
+It is clear that any sequence which is positively or negatively bounded away from zero, is bounded away from zero.  Also, a sequence cannot be both positively bounded away from zero and negatively bounded away from zero at the same time.
+
+\begin{definition}  A real\index{positive!real} number $x$ is said to be \emph{positive} iff it can be written as $x = \LIM_{n \to \infty} a_n$ for some Cauchy sequence $(a_n)_{n=1}^\infty$ which is positively bounded away from zero.  $x$ is said to be \emph{negative} iff it can be written as $x = \LIM_{n \to \infty} a_n$ for some sequence $(a_n)_{n=1}^\infty$ which is negatively bounded away from zero.
+\end{definition}
+
+
+\begin{proposition}[Basic properties of positive reals]\label{2.18}  For every real number $x$, exactly one of the following three statements is true: \textup{(}a\textup{)} $x$ is zero; \textup{(}b\textup{)} $x$ is positive; \textup{(}c\textup{)} $x$ is negative.  A real number $x$ is negative if and only if $-x$ is positive.  If $x$ and $y$ are positive, then so are $x+y$ and $xy$.
+\end{proposition}
+
+\begin{proof}  See Exercise \ref{ex2.18}.
+\end{proof}
+
+Note that if $q$ is a positive rational number, then the Cauchy sequence $q, q, q, \dots$ is positively bounded away from zero, and hence $\LIM_{n \to \infty} q = q$ is a positive real number\index{absolute value!for reals}.  Thus the notion of positivity for rationals is consistent with that for reals.  Similarly, the notion of negativity for rationals is consistent with that for reals.\index{trichotomy of order!for reals}
+
+Once we have defined positive and negative numbers, we can define absolute value and order.
+
+\begin{definition}[Absolute value]  Let $x$ be a real number.  We define the \emph{absolute value} $|x|$ of $x$ to equal $x$ if $x$ is positive,
+$-x$ when $x$ is negative, and $0$ when $x$ is zero.
+\end{definition}
+
+\begin{definition}[Ordering of the real numbers]\label{order-r}\index{ordering!of the reals}  Let $x$ and $y$ be real numbers.  We say that $x$ is \emph{greater than} $y$, and write $x > y$, iff $x-y$ is a positive real number, and $x<y$ iff $x-y$ is a negative real number.  We define $x \geq y$ iff $x>y$ or $x=y$, and similarly define $x \leq y$.
+\end{definition}
+
+Comparing this with the definition of order on the rationals from Definition \ref{order-rat} we see that order on the reals is consistent with order on the rationals, i.e., if two rational numbers $q$, $q'$ are such that $q$ is less than $q'$ in the rational number system, then $q$ is still less than $q'$ in the real number system, and similarly for ``greater than''.   In the same way we see that the definition of absolute value given
+here is consistent with that in Definition \ref{abs-def}.
+
+\begin{proposition}\label{2.19}  All the claims in Proposition \ref{prop1.22} which held for rationals, continue to hold for real numbers.
+\end{proposition}
+
+\begin{proof}  We just prove one of the claims and leave the rest to Exercise \ref{ex2.19}.
+Suppose we have $x < y$ and $z$ a positive real,
+and want to conclude that $xz < yz$.  Since $x < y$, $y-x$ is positive, hence
+by Proposition \ref{2.18} we have $(y-x)z = yz-xz$ is positive, hence $xz < yz$.
+\end{proof}
+
+As an application of these propositions, we prove
+
+\begin{proposition}\label{2.20}  Let $x$ be a positive real number.  Then $x^{-1}$ is also positive.  Also, if $y$ is another positive number and $x > y$, then $x^{-1} < y^{-1}$.
+\end{proposition}
+
+\begin{proof}  Let $x$ be positive.  Since $x x^{-1} = 1$, the real number $x^{-1}$ cannot be zero (since $x 0 = 0 \neq 1$).  Also, from Proposition \ref{2.18} it is easy to see that a positive number times a negative number is negative; this shows that $x^{-1}$ cannot be negative, since this would imply that $x x^{-1} = 1$ is negative, a contradiction.  Thus, by Proposition \ref{2.18}, the only possibility left is that $x^{-1}$ is positive.
+
+Now let $y$ be positive as well, so $x^{-1}$ and $y^{-1}$ are also positive.  Suppose that $x>y$.  If $x^{-1} \geq y^{-1}$, then by Proposition \ref{2.19} we have $x x^{-1} > y x^{-1} \geq y y^{-1}$, thus $1 > 1$, which is a contradiction.  Thus we must have
+$x^{-1} < y^{-1}$.
+\end{proof}
+
+Another application is that the laws of exponentiation (Proposition \ref{2.4})
+that were previously proven for rationals, are also true for reals; see Section \ref{2-appendix}.
+
+We have already seen that the formal limit of positive rationals need not be positive; it could be zero, as the example $0.1, 0.01, 0.001, \dots$ showed.  However, the formal limit of \emph{non-negative} rationals (i.e., rationals that are either positive or zero) is non-negative.
+
+\begin{proposition}\label{2.21}  Let $a_1$, $a_2$, $a_3, \dots$ be a Cauchy sequence of non-negative rational numbers.  Then $\LIM_{n \to \infty} a_n$ is a non-negative real number.
+\end{proposition}
+
+Eventually, we will see a better explanation of this fact: the set of non-negative reals is \emph{closed}, whereas the set of positive reals is \emph{open}.  See Section 1.7 of \emph{Analysis II}.
+
+\begin{proof}  We argue by contradiction, and suppose that the real number $x \coloneqq  \LIM_{n \to \infty} a_n$ is a negative number.  Then by definition of negative real number, we have $x = \LIM_{n \to \infty} b_n$ for some sequence $b_n$ which is negatively bounded away from zero, i.e., there is a negative rational $-c < 0$ such that $b_n \leq -c$ for all $n \geq 1$.  On the other hand, we have $a_n \geq 0$ for all $n \geq 1$, by hypothesis.  Thus the numbers $a_n$ and $b_n$ are never $c/2$-close, since $c/2 < c$.  Thus the sequences $(a_n)_{n=1}^\infty$ and $(b_n)_{n=1}^\infty$ are not eventually $c/2$-close.  Since $c/2 > 0$, this implies that $(a_n)_{n=1}^\infty$ and $(b_n)_{n=1}^\infty$ are not equivalent.  But this contradicts the fact that both these sequences have $x$ as their formal limit.
+\end{proof}
+
+\begin{corollary}\label{2.22}  Let $(a_n)_{n=1}^\infty$ and $(b_n)_{n=1}^\infty$ be Cauchy sequences of rationals such that $a_n \geq b_n$ for all $n \geq 1$.  Then $\LIM_{n \to \infty} a_n \geq \LIM_{n \to \infty} b_n$.
+\end{corollary}
+
+\begin{proof}  Apply Proposition \ref{2.21} to the sequence $a_n - b_n$.
+\end{proof}
+
+\begin{remark} Note that the above corollary does not work if the $\geq$ signs are replaced by $>$: for instance if $a_n \coloneqq  1 + 1/n$ and $b_n \coloneqq  1-1/n$, then $a_n$ is always strictly greater than $b_n$, but the formal limit of $a_n$ is not greater than the formal limit of $b_n$, instead they are equal.
+\end{remark}
+
+We now observe that while positive real numbers can be arbitrarily large or small, they cannot be larger than all of the positive integers, or smaller in magnitude than all of the positive rationals:
+
+\begin{proposition}[Bounding of reals by rationals]\label{2.23}  Let $x$ be a positive real number.  Then there exists a positive rational number $q$ such that $q \leq x$, and there exists a positive integer $N$ such that $x \leq N$.
+\end{proposition}
+
+\begin{proof}  Since $x$ is a positive real, it is the formal limit of some Cauchy sequence $(a_n)_{n=1}^\infty$ which is positively bounded away from zero.  Also, by Lemma \ref{2.9}, this sequence is bounded.  Thus we have rationals $q > 0$ and $r$ such that $q \leq a_n \leq r$ for all $n \geq 1$.  But by Proposition \ref{2.5} we know that there is some integer $N$ such that $r \leq N$; since $q$ is positive and $q \leq r \leq N$, we see that $N$ is positive.  Thus $q \leq a_n \leq N$ for all $n \geq 1$.  Applying Corollary \ref{2.22} we obtain that $q \leq x \leq N$, as desired.
+\end{proof}
+
+\begin{corollary}[Archimedean property]\label{2.24}\index{Archimedian property}  Let $x$ be a real number, and let $\eps$ be a positive real\index{rational numbers $\Q$!interspersing with reals} number.  Then there exists a positive integer $M$ such that $M \eps > x$.
+\end{corollary}
+
+\begin{proof}  If $x$ is zero or negative, one can just take $M=1$, so suppose that $x$ is positive.  Then the number $x/\eps$ is positive, and hence by Proposition \ref{2.23} there exists a positive integer $N$ such that $x/\eps \leq N$.  If we set $M \coloneqq  N+1$, then $x/\eps < M$.  Now multiply by $\eps$.
+\end{proof}
+
+This property is quite important; it says that no matter how large $x$ is and how small $\eps$ is, if one keeps adding $\eps$ to itself, one will eventually overtake $x$.
+
+\begin{proposition}\label{2.25}  Given any two real numbers $x < y$, we can find a rational number $q$ such that $x < q < y$.
+\end{proposition}
+
+\begin{proof} See Exercise \ref{ex2.25}.
+\end{proof}
+
+We have now completed our construction of the real numbers.  This number system contains the rationals, and has almost everything that the rational number system has: the arithmetic operations, the laws of algebra, the laws of order.  However, we have not yet demonstrated any \emph{advantages} that the real numbers have over the rationals; so far, even after much effort, all we have done is shown that they are \emph{at least as good as} the rational number system.  But in the next few sections we show that the real numbers can do more things than rationals: for example, we can take square roots in a real number system.
+
+\begin{remark} Up until now, we have not addressed the fact that real numbers can be expressed using the decimal system.  For instance, the formal limit of
+$$ 1.4, 1.41, 1.414, 1.4142, 1.41421,  \dots$$
+is more conventionally represented as the decimal $1.41421\dots$.
+We will address this in an Appendix (\S \ref{decimal}), but for now let us just remark that there are
+some subtleties in the decimal system, for instance $0.9999\dots$ and $1.000\dots$ are in fact the same real number.
+\end{remark}
+
+\begin{exer}
+
+\begin{exercise}\label{ex2.18}  Prove Proposition \ref{2.18}.  (\emph{Hint:} if $x$ is not zero, and $x$ is the formal limit of some sequence $(a_n)_{n=1}^\infty$, then this sequence cannot be eventually $\eps$-close to the zero sequence $(0)_{n=1}^\infty$ for every single $\eps > 0$.  Use this to show that the sequence $(a_n)_{n=1}^\infty$ is eventually either positively bounded away from zero or negatively bounded away from zero.)
+\end{exercise}
+
+\begin{exercise}\label{ex2.19} Prove the remaining claims in Proposition \ref{2.19}.
+\end{exercise}
+
+\begin{exercise}\label{floor-ex}  Show that for every real number $x$ there is exactly one integer $N$ such that $N \leq x < N+1$.
+(This integer $N$ is called the \emph{integer part}\index{integer part} of $x$, and is sometimes denoted $N = \lfloor x \rfloor$.)
+\end{exercise}
+
+\begin{exercise}\label{tiny}  Show that for any positive real number $x > 0$ there exists a positive integer $N$ such that $x > 1/N > 0$.
+\end{exercise}
+
+\begin{exercise}\label{ex2.25}  Prove Proposition \ref{2.25}.  (\emph{Hint:} use Exercise \ref{tiny}.  You may also need to argue by contradiction.)
+\end{exercise}
+
+\begin{exercise}  Let $x,y$ be real numbers and let $\eps > 0$ be a positive real.  Show that $|x-y| < \eps$ if and only if $y-\eps < x < y+\eps$,
+and that $|x-y| \leq \eps$ if and only if $y-\eps \leq x \leq y+\eps$.
+\end{exercise}
+
+\begin{exercise}\label{ex.bounded}  Let $x$ and $y$ be real numbers.  Show that $x \leq y + \eps$ for all real numbers $\eps > 0$
+if and only if $x \leq y$.  Show that $|x-y| \leq \eps$ for all real numbers $\eps > 0$ if and only if $x=y$.
+\end{exercise}
+
+\begin{exercise}\label{ex.compar}  Let $(a_n)_{n=1}^\infty$ be a Cauchy sequence of rationals, and let $x$ be a real number.  Show that
+if $a_n \leq x$ for all $n \geq 1$, then $\LIM_{n \to \infty} a_n \leq x$.  Similarly, show that if $a_n \geq x$ for all $n \geq 1$,
+then $\LIM_{n \to \infty} a_n \geq x$.  (\emph{Hint:} prove by contradiction.  Use Proposition \ref{2.25} to find a rational between $\LIM_{n \to \infty} a_n$
+and $x$, and then use Proposition \ref{2.21} or Corollary \ref{2.22}.)
+\end{exercise}
+
+\begin{exercise}\label{minmax}  If $x,y$ are real numbers, define the \emph{maximum}\index{maximum} $\max(x,y)$ of $x$ and $y$ to equal $x$ if $x \geq y$, and $y$ if $x < y$.  Similarly, define the \emph{minimum}\index{minimum} $\min(x,y)$ of $x$ and $y$ to equal $x$ if $x \leq y$, and $y$ if $x > y$.
+\begin{itemize}
+\item[\textup{(}i\textup{)}] If $x,y$ are real numbers, show that $\max(x,y) = -\min(-x,-y)$ and $\min(x,y) = -\max(-x,-y)$.
+\item[\textup{(}ii\textup{)}] If $x,y,z$ are real numbers, show that $\max(x,y) = \max(y,x)$, $\max(x,x) = x$, and $\max(x+z,y+z) = \max(x,y) + z$.  If $z$ is non-negative, show that $\max(xz,yz) = z\max(x,y)$. What happens to the last claim if $z$ is negative?
+\item[\textup{(}iii\textup{)}]  Show that all the claims in (ii) also hold if $\max$ is replaced with $\min$.
+\item[\textup{(}iv\textup{)}]  If $x,y$ are positive real numbers, show that $\max(x,y)^{-1} = \min(x^{-1},y^{-1})$ and $\min(x,y)^{-1} = \max(x^{-1},y^{-1})$.
+\end{itemize}
+\end{exercise}
+
+\end{exer}
+
+\section{The least upper bound property}\index{upper bound!of a set
+of reals}\index{upper bound!see@ |subnseealso{least upper bound}}
+
+We now give one of the most basic advantages of the real numbers over the rationals; one can take the \emph{least upper bound} $\sup(E)$ of any (non-empty, upper-bounded) subset $E$ of the real numbers $\R$.
+
+\begin{definition}[Upper bound]  Let $E$ be a subset of $\R$, and let $M$ be a real number.  We say that $M$ is an \emph{upper bound} for $E$, iff we have $x \leq M$ for every element $x$ in $E$.
+\end{definition}
+
+\begin{example}  Let $E$ be the interval $E \coloneqq  \{ x \in \R: 0 \leq x \leq 1\}$.  Then 1 is an upper bound for $E$, since every element of $E$ is less than or equal to 1.  It is also true that 2 is an upper bound for $E$, and indeed every number greater or equal to 1 is an upper bound for $E$.  On the other hand, any other number, such as $0.5$, is not an upper bound, because $0.5$ is not larger than \emph{every} element in $E$.  (Merely being larger than \emph{some} elements of $E$ is not necessarily enough to make $0.5$ an upper bound.)
+\end{example}
+
+\begin{example}  Let $\R^+$ be the set of positive reals: $\R^+ \coloneqq  \{ x \in \R: x > 0 \}$.  Then $\R^+$ does not have any upper bounds\footnote{More precisely, $\R^+$ has no upper bounds which are real numbers.  In Section \ref{extended-reals} we shall introduce the \emph{extended real number system} $\R^*$, which allows one to give the upper bound of $+\infty$ for sets such as $\R^+$.}  at all (why?).
+\end{example}
+
+\begin{example}  Let $\emptyset$ be the empty set.  Then every number $M$ is an upper bound for $\emptyset$, because $M$ is greater than every element of the empty set (this is a vacuously true statement, but still true).
+\end{example}
+
+It is clear that if $M$ is an upper bound of $E$, then any larger number $M' \geq M$ is also an upper bound of $E$.  On the other hand, it is not so clear whether it is also possible for any number smaller than $M$ to
+also be an upper bound of $E$.  This motivates the following definition:
+
+\begin{definition}[Least upper bound]\index{least upper bound}  Let $E$ be a subset of $\R$, and $M$ be a real number.  We say that $M$ is a \emph{least upper bound} for $E$ iff (a) $M$ is an upper bound for $E$, and also (b) any other upper bound $M'$ for $E$ must be larger than or equal to $M$.
+\end{definition}
+
+\begin{example}  Let $E$ be the interval $E \coloneqq  \{ x \in \R: 0 \leq x \leq 1\}$.  Then, as noted before, $E$ has many upper bounds, indeed every number greater than or equal to 1 is an upper bound.  But only 1 is the \emph{least} upper bound; all other upper bounds are larger than $1$.
+\end{example}
+
+\begin{example} The empty set does not have a least upper bound (why?).
+\end{example}
+
+\begin{proposition}[Uniqueness of least upper bound]\label{2.26}  Let $E$ be a subset of $\R$.  Then $E$ can have at most one least upper bound.
+\end{proposition}
+
+\begin{proof}  Let $M_1$ and $M_2$ be two least upper bounds.  Since $M_1$ is a least upper bound and $M_2$ is an upper bound, then by definition of least upper bound we have $M_2 \geq M_1$.  Since $M_2$ is a least upper bound and $M_1$ is an upper bound, we similarly have $M_1 \geq M_2$.  Thus $M_1 = M_2$.  Thus there is at most one least upper bound.
+\end{proof}
+
+Now we come to an important property of the real numbers:
+
+\begin{theorem}[Existence of least upper bound]\label{2.27}\index{least upper bound!least upper bound property}  Let $E$ be a non-empty subset of $\R$.  If $E$ has an upper bound,  \textup{(}i.e., $E$ has some upper bound $M$\textup{)}, then it must have exactly one \emph{least} upper bound.
+\end{theorem}
+
+\begin{proof}  This theorem will take quite a bit of effort to prove, and many of the steps will be left as exercises.
+
+Let $E$ be a non-empty subset of $\R$ with an upper bound $M$.  By Proposition \ref{2.26}, we know that $E$ has at most one least upper bound; we have to show that $E$ has at least one least upper bound.  Since $E$ is non-empty, we can choose some element $x_0$ in $E$.
+
+Let $n \geq 1$ be a positive integer.  We know that $E$ has an upper bound $M$.  By the Archimedean property (Corollary \ref{2.24}), we can
+find an integer $K$ such that $K/n \geq M$, and hence $K/n$ is also an upper bound for $E$.  By the Archimedean property again, there exists
+another integer $L$ such that $L/n < x_0$.  Since $x_0$ lies in $E$, we see that $L/n$ is \emph{not} an upper bound for $E$.  Since
+$K/n$ is an upper bound but $L/n$ is not, we see that $K \geq L$.
+
+Since $K/n$ is an upper bound for $E$ and $L/n$ is not, we can find an integer $L < m_n \leq K$ with the property that
+$m_n/n$ is an upper bound for $E$, but $(m_n-1)/n$ is not (see Exercise \ref{upper-one}).  In fact, this integer $m_n$ is unique
+(Exercise \ref{upper-two}).  We subscript $m_n$ by $n$ to emphasize the fact that this integer $m$ depends on the choice of $n$.
+This gives a well-defined (and unique) sequence $m_1, m_2, m_3, \dots$ of integers, with each of the $m_n/n$ being upper bounds and each of the $(m_n-1)/n$ not being upper bounds.
+
+Now let $N \geq 1$ be a positive integer, and let $n, n' \geq N$ be integers larger than or equal to $N$.
+Since $m_n/n$ is an upper bound for $E$ and $(m_{n'}-1)/n'$ is not, we must have
+$m_n/n > (m_{n'}-1)/n'$ (why?).  After a little algebra, this implies that
+$$ \frac{m_n}{n} - \frac{m_{n'}}{n'} > -\frac{1}{n'} \geq -\frac{1}{N}.$$
+Similarly, since $m_{n'}/n'$ is an upper bound for $E$ and $(m_n-1)/n$ is not, we have $m_{n'}/n' > (m_n-1)/n$, and hence
+$$ \frac{m_n}{n} - \frac{m_{n'}}{n'} \leq \frac{1}{n} \leq \frac{1}{N}.$$
+Putting these two bounds together, we see that
+$$
+\left|\frac{m_n}{n} - \frac{m_{n'}}{n'}\right| \leq \frac{1}{N} \text{ for all } n,n' \geq N \geq 1.
+$$
+This implies that $\frac{m_n}{n}$ is a Cauchy sequence (Exercise \ref{upper-three}).  Since the $\frac{m_n}{n}$ are rational numbers, we can
+now define the real number $S$ as
+$$ S \coloneqq  \LIM_{n \to \infty} \frac{m_n}{n}.$$
+From Exercise \ref{1n} we conclude that
+$$ S = \LIM_{n \to \infty} \frac{m_n-1}{n}.$$
+To finish the proof of the theorem, we need to show that $S$ is the least upper bound for $E$.  First we show that it is an upper bound.
+Let $x$ be any element of $E$.  Then, since $m_n/n$ is an upper bound for $E$, we have $x \leq m_n/n$ for all $n \geq 1$.  Applying
+Exercise \ref{ex.compar}, we conclude that $x \leq \LIM_{n \to \infty} m_n/n = S$.  Thus $S$ is indeed an upper bound for $E$.
+
+Now we show it is a least upper bound.  Suppose $y$ is an upper bound for $E$.  Since $(m_n-1)/n$ is not an upper bound, we conclude
+that $y \geq (m_n-1)/n$ for all $n \geq 1$.  Applying Exercise \ref{ex.compar}, we conclude that $y \geq \LIM_{n \to \infty} (m_n-1)/n = S$.
+Thus the upper bound $S$ is less than or equal to every upper bound of $E$, and $S$ is thus a least upper bound of $E$.
+\end{proof}
+
+\begin{definition}[Supremum]\label{supremum}  Let $E$ be a subset of the real numbers.\index{supremum (and infimum)!of a set of reals}  If $E$ is non-empty and has some upper bound,
+we define $\sup(E)$ to be the least upper bound of $E$ (this is well-defined by Theorem \ref{2.27}).  We introduce
+two additional symbols, $+\infty$ and $-\infty$.  If $E$ is non-empty and has no upper bound, we set $\sup(E) \coloneqq  +\infty$;
+if $E$ is empty, we set $\sup(E) \coloneqq  -\infty$.  We refer to $\sup(E)$ as the \emph{supremum} of $E$, and also denote it by $\sup E$.
+\end{definition}
+
+\begin{remark} At present, $+\infty$ and $-\infty$ are meaningless symbols; we have no operations on them at present, and none of our results involving real numbers apply to $+\infty$ and $-\infty$, because these are not real numbers.  In Section \ref{extended-reals} we add $+\infty$ and $-\infty$ to the reals to form the \emph{extended real number system},\index{extended real number system $\R^*$} but this system is not as convenient to work with as the real number system, because many of the laws of algebra break down.  For instance, it is not a good idea to try to define $+\infty + -\infty$; setting this equal to $0$ causes some problems.
+\end{remark}
+
+Now we give an example of how the least upper bound property is useful.
+
+\begin{proposition}\label{2.28}  There exists a positive real number $x$ such that $x^2 = 2$.
+\end{proposition}
+
+\begin{remark} Comparing this result with Proposition \ref{2.6}, we see that certain numbers are real but not rational.%{\pagebreak}
+The proof of this \text{proposition} also shows that the
+rationals $\Q$ do not obey the least upper bound property, otherwise one could use that property to
+construct a square\index{irrationality!of $\sqrt{2}$} root of 2, which by Proposition \ref{2.6} is not possible.
+\end{remark}
+
+\begin{proof} Let $E$ be the set $\{ y \in \R: y \geq 0 \text{ and } y^2 < 2\}$; thus $E$ is the set of all non-negative real numbers whose square is less than $2$.  Observe that $E$ has an upper bound of $2$ (because if $y > 2$, then $y^2 > 4 > 2$ and hence $y \not \in E$).  Also, $E$ is non-empty (for instance, $1$ is an element of $E$).  Thus by the least upper bound property, we have a real number $x \coloneqq  \sup(E)$ which is the least upper bound of $E$.  Then $x$ is greater than or equal to 1 (since $1 \in E$) and less than or equal to 2 (since $2$ is an upper bound for $E$).  So $x$ is positive.  Now we show that $x^2 = 2$.
+
+We argue this by contradiction.  We show that both $x^2 < 2$ and $x^2 > 2$ lead to contradictions.  First suppose that $x^2 < 2$.  Let $0 < \eps < 1$ be a small number; then we have
+$$ (x+\eps)^2 = x^2 + 2\eps x + \eps^2 \leq x^2 + 4\eps + \eps = x^2 + 5\eps$$
+since $x \leq 2$ and $\eps^2 \leq \eps$.  Since $x^2 < 2$, we see that we can choose an $0 < \eps < 1$ such that $x^2 + 5\eps < 2$, thus $(x+\eps)^2 < 2$.  By construction of $E$, this means that $x+\eps \in E$; but this contradicts the fact that $x$ is an upper bound of $E$.
+
+Now suppose that $x^2 > 2$.  Let $0 < \eps < 1$ be a small number; then we have
+$$ (x-\eps)^2 = x^2 - 2\eps x + \eps^2 \geq x^2 - 2\eps x \geq x^2 - 4\eps$$
+since $x \leq 2$ and $\eps^2 \geq 0$.  Since $x^2 > 2$, we can choose $0 < \eps < 1$ such that $x^2 - 4\eps > 2$, and thus $(x-\eps)^2 > 2$.  But then this implies that $x-\eps \geq y$ for all $y \in E$. (Why?  If $x-\eps < y$ then $(x-\eps)^2 < y^2 \leq 2$, a contradiction.)  Thus $x-\eps$ is an upper bound for $E$, which contradicts the fact that $x$ is the \emph{least} upper bound of $E$.  From these two contradictions we see that $x^2 = 2$, as desired.
+\end{proof}
+
+\begin{remark} In Chapter \ref{limits-chapter} we will use the least upper bound property to develop the theory of limits, which allows us to do many more things than just take square roots.
+\end{remark}
+
+\begin{remark} We can of course talk about lower bounds, and greatest lower bounds,\index{greatest lower bound:|see{least upper bound}} of sets $E$; the greatest %{\pagebreak}
+lower bound of a set $E$ is also known as the \emph{infimum}\index{infimum:|see{supremum}}\footnote{Supremum means ``highest'' and infimum means ``lowest'',
+and the plurals are suprema and infima.
+Supremum is to superior, and infimum to inferior, as maximum is to major, and
+minimum to minor.  The root words are ``super'', which means ``above'', and ``infer'', which means ``below'' (this usage only survives in a few rare
+English words such as ``infernal'', with the Latin prefix ``sub'' having
+mostly replaced ``infer'' in English).}
+of $E$ and is denoted $\inf(E)$ or $\inf E$.  Everything we say about suprema has a counterpart for infima; we will usually leave such statements to the reader.  A precise relationship
+between the two notions is given by Exercise \ref{ex-infsup}.  See also Section \ref{extended-reals}.
+\end{remark}
+
+\begin{exer}
+
+\begin{exercise}\label{ex-infsup}
+Let $E$ be a subset of the real numbers ${\bf R}$, and suppose that $E$ has a least upper bound $M$ which is a real number, i.e., $M = \sup(E)$.  Let $-E$ be the set
+$$ -E \coloneqq  \{ -x: x \in E \}.$$
+Show that $-M$ is the greatest lower bound of $-E$, i.e., $-M = \inf(-E)$.
+\end{exercise}
+
+\begin{exercise}\label{upper-one}  Let $E$ be a non-empty subset of $\R$, let $n \geq 1$ be an integer, and let $L < K$ be integers.  Suppose that
+$K/n$ is an upper bound for $E$, but that $L/n$ is not an upper bound for $E$.  Without using Theorem \ref{2.27}, show that there exists an integer
+$L < m \leq K$ such that $m/n$ is an upper bound for $E$, but that $(m-1)/n$ is not an upper bound for $E$.  (\emph{Hint:} prove by contradiction, and use
+induction.  It may also help to draw a picture of the situation.)
+\end{exercise}
+
+\begin{exercise}\label{upper-two}  Let $E$ be a non-empty subset of $\R$, let $n \geq 1$ be an integer, and let $m, m'$ be integers
+with the properties that $m/n$ and $m'/n$ are upper bounds for $E$, but $(m-1)/n$ and $(m'-1)/n$ are not upper bounds for $E$.  Show
+that $m=m'$.  This shows that the integer $m$ constructed in Exercise \ref{upper-one} is unique.  (\emph{Hint:} again, drawing a picture will be helpful.)
+\end{exercise}
+
+\begin{exercise}\label{upper-three} Let $q_1, q_2, q_3, \dots$ be a sequence of rational numbers with the property that
+$|q_n - q_{n'}| \leq \frac{1}{M}$ whenever $M \geq 1$ is an integer and $n, n' \geq M$.  Show that $q_1, q_2, q_3, \dots$ is a Cauchy sequence.
+Furthermore, if $S \coloneqq  \LIM_{n \to \infty} q_n$, show that $|q_M - S| \leq \frac{1}{M}$ for every $M \geq 1$.  (\emph{Hint:} use Corollary \ref{2.22} or Exercise \ref{ex.compar}.)
+\end{exercise}
+
+\begin{exercise}\label{upper-four} Establish an analogue of Proposition \ref{2.25}, in which ``rational'' is replaced by ``irrational''.
+\end{exercise}
+
+\end{exer}
+
+\section{Real exponentiation, part I}\label{2-appendix}\index{supremum (and infimum)!of a set of reals}
+
+In Section \ref{exp-sec} we defined exponentiation $x^n$
+when $x$ is rational and $n$ is a natural number, or when $x$ is a non-zero
+rational and $n$ is an integer.  Now that we have all the arithmetic operations
+on the reals (and Proposition \ref{2.19} assures us that the arithmetic properties
+of the rationals that we are used to, continue to hold for the reals) we
+can similarly define exponentiation of the reals.
+
+\begin{definition}[Exponentiating a real by a natural number]
+Let $x$ be a real number.  To raise $x$ to the power 0, we define $x^0 \coloneqq  1$.  Now suppose recursively that $x^n$ has been defined for some natural number $n$, then we define $x^{n+1} \coloneqq  x^n \times x$.
+\end{definition}
+
+\begin{definition}[Exponentiating a real by an integer]\index{exponentiation!with base in $\R$ and exponent in $\Z$}  Let $x$ be a non-zero real number.  Then for any negative integer $-n$, we define $x^{-n} \coloneqq  1 / x^n$.
+\end{definition}
+
+Clearly these definitions are consistent with the definition of rational
+exponentiation given earlier.  We can then assert
+
+\begin{proposition}\label{2.33}  All the properties in Propositions \ref{2.3} and \ref{2.4}
+remain valid if $x$ and $y$ are assumed to be real numbers instead of
+rational numbers.
+\end{proposition}
+
+Instead of giving an actual proof of this proposition, we shall give
+a meta-proof\index{meta-proof} (an argument appealing to the nature of proofs, rather
+than the nature of real and rational numbers).
+
+\noindent
+\emph{Meta-proof.}  If one inspects the proof of Propositions \ref{2.3} and \ref{2.4}
+we see that they rely on the laws of algebra and the laws of order
+for the rationals (Propositions \ref{prop1.20} and \ref{prop1.22}).  But by
+Propositions \ref{2.14}, \ref{2.19}, and the identity $xx^{-1} = x^{-1} x = 1$ we know
+that all these laws of algebra and order continue to hold for real numbers
+as well as rationals.  Thus we can modify the proof of Proposition \ref{2.3} and \ref{2.4}
+to hold in the case when $x$ and $y$ are real.
+\hfill$\square$
+
+Now we consider exponentiation to exponents which are not integers.
+We begin with the notion of an $n^{\operatorname{th}}$ root,\index{root} which we can define using our notion of supremum.
+
+\begin{definition}
+Let $x \geq 0$ be a non-negative real, and let $n \geq 1$ be a positive integer.  We define $x^{1/n}$, also known as the \emph{$n^{\operatorname{th}}$ root of $x$}, by the formula
+$$ x^{1/n} \coloneqq  \sup \{ y \in \R: y \geq 0 \text{ and } y^n \leq x \}.$$
+We often write $\sqrt{x}$ for $x^{1/2}$.
+\end{definition}
+
+Note we do not define the $n^{\operatorname{th}}$ root of a negative number.  In fact, we will leave the $n^{\operatorname{th}}$ roots of negative numbers
+undefined for the rest of the text (one can define these $n^{\operatorname{th}}$ roots once one defines the complex numbers, but we shall
+refrain from doing so).\index{laws of exponentiation}
+
+\begin{lemma}[Existence of $n^{\operatorname{th}}$ roots]\label{lemma-root} Let $x \geq 0$ be a non-negative real, and let $n \geq 1$ be a positive integer.  Then the set $E \coloneqq  \{ y \in \R: y \geq 0 \text{ and } y^n \leq x \}$ is non-empty and is also bounded above.  In particular, $x^{1/n}$ is a real number.
+\end{lemma}
+
+\begin{proof}  The set $E$ contains $0$ (why?), so it is certainly not empty.  Now we show it has an upper bound.  We divide into two cases: $x \leq 1$ and $x > 1$.  First suppose that we are in the case where $x \leq 1$.  Then we claim that the set $E$ is bounded above by $1$.  To see this, suppose for sake of contradiction that there was an element $y \in E$ for which $y > 1$.  But then $y^n > 1$ (why?), and hence $y^n > x$, a contradiction.  Thus $E$ has an upper bound.  Now suppose that we are in the case where $x > 1$.  Then we claim that the set $E$ is bounded above by $x$.  To see this, suppose for contradiction that there was an element $y \in E$ for which $y > x$.  Since $x > 1$, we thus have $y > 1$.  Since $y>x$ and $y>1$, we have $y^n > x$ (why?), a contradiction.  Thus in both cases $E$ has an upper bound, and so $x^{1/n}$ is finite.
+\end{proof}
+
+We list some basic properties of $n^{\operatorname{th}}$ roots below.
+
+\begin{lemma}\label{5.2}  Let $x, y \geq 0$ be non-negative reals, and let $n, m \geq 1$ be positive integers.
+
+\begin{itemize}
+
+\item[\textup{(}a\textup{)}] If $y = x^{1/n}$, then $y^n = x$.
+
+\item[\textup{(}b\textup{)}] Conversely, if $y^n = x$, then $y = x^{1/n}$.
+
+\item[\textup{(}c\textup{)}] $x^{1/n}$ is a non-negative real number, and is positive iff $x$ is positive.
+
+\item[\textup{(}d\textup{)}] We have $x > y$ if and only if $x^{1/n} > y^{1/n}$.
+
+\item[\textup{(}e\textup{)}] If $x > 1$, then $x^{1/k}$ is a decreasing function of $k$, where $k$ ranges over the positive integers; that is to say, $x^{1/k} < x^{1/l}$ whenever $k>l$.  If $0 < x < 1$, then $x^{1/k}$ is an increasing function of $k$ (i.e., $x^{1/k} > x^{1/l}$ whenever $k > l$).  If $x = 1$, then $x^{1/k} = 1$ for all $k$.
+
+\item[\textup{(}f\textup{)}] We have $(xy)^{1/n} = x^{1/n} y^{1/n}$.
+
+\item[\textup{(}g\textup{)}] We have $(x^{1/n})^{1/m} = x^{1/nm}$.
+
+\end{itemize}
+
+\end{lemma}
+
+\begin{proof} See Exercise \ref{ex5.2}.
+\end{proof}
+
+The observant reader may note that this definition of $x^{1/n}$ might possibly be inconsistent with our previous notion of $x^n$ when $n=1$, but it is easy to check that $x^{1/1} = x = x^1$ (why?), so there is no inconsistency.
+
+One consequence of Lemma \ref{5.2}(b) is another proof of the cancellation law from Proposition \ref{2.4}(c) and Proposition \ref{2.33}: if $y$ and $z$ are positive and $y^n = z^n$, then $y=z$.  (Why does this follow from Lemma \ref{5.2}(b)?)  Note that this only works when $y$ and $z$ are positive; for instance, $(-3)^2 = 3^2$, but we cannot conclude from this that $-3 = 3$.
+
+Now we define how to raise a positive number $x$ to a \emph{rational} exponent\index{exponentiation!with base in $\R^+$ and exponent in $\Q$} $q$.
+
+\begin{definition}  Let $x > 0$ be a positive real number, and let $q$ be a rational number.  To define $x^q$, we write $q = a/b$ for some integer $a$ and positive integer $b$, and define
+$$ x^q \coloneqq  (x^{1/b})^a.$$
+\end{definition}
+
+Note that every rational $q$, whether positive, negative, or zero, can be written in the form $a/b$ where $a$ is an integer and $b$ is positive (why?).  However, the rational number $q$ can be expressed in the form $a/b$ in more than one way, for instance $1/2$ can also be expressed as $2/4$ or $3/6$.  So to ensure that this definition is well-defined, we need to check that different expressions $a/b$ give the same formula for $x^q$:
+
+\begin{lemma}\label{5.3}  Let $a,a'$ be integers and $b,b'$ be positive integers such that $a/b = a'/b'$, and let $x$ be a positive real number.  Then we have $(x^{1/b'})^{a'} = (x^{1/b})^a$.
+\end{lemma}
+
+\begin{proof}  There are three cases: $a = 0$, $a > 0$, $a < 0$.  If $a=0$, then we must have $a' = 0$ (why?) and so both $(x^{1/b'})^{a'}$ and $(x^{1/b})^a$ are equal to 1, so we are done.
+
+Now suppose that $a > 0$.  Then $a' > 0$ (why?), and $ab' = ba'$.  Write $y \coloneqq  x^{1/(ab')} = x^{1/(ba')}$.  By Lemma \ref{5.2}(g) we have
+$y = (x^{1/b'})^{1/a}$ and $y = (x^{1/b})^{1/a'}$; by Lemma \ref{5.2}(a) we thus have
+$y^a = x^{1/b'}$ and $y^{a'} = x^{1/b}$.  Thus we have
+$$ (x^{1/b'})^{a'} = (y^a)^{a'} = y^{aa'} = (y^{a'})^a = (x^{1/b})^a$$
+as desired.
+
+Finally, suppose that $a < 0$.  Then we have $(-a)/b = (-a')/b'$.  But $-a$ is positive, so the previous case applies and we have
+$(x^{1/b'})^{-a'} = (x^{1/b})^{-a}$.  Taking the reciprocal of both sides we obtain the result.
+\end{proof}
+
+Thus $x^q$ is well-defined for every rational $q$.  Note that this new definition is consistent with our old definition for $x^{1/n}$ (why?) and is also consistent with our old definition for $x^n$ (why?).%{\pagebreak}
+
+Some basic facts about rational exponentiation:\index{laws of exponentiation}
+
+\begin{lemma}\label{5.4}  Let $x, y > 0$ be positive reals, and let $q, r$ be rationals.
+
+\begin{itemize}
+
+\item[\textup{(}a\textup{)}] $x^q$ is a positive real.
+
+\item[\textup{(}b\textup{)}] $x^{q+r} = x^q x^r$ and $(x^q)^r = x^{qr}$.
+
+\item[\textup{(}c\textup{)}] $x^{-q} = 1/x^q$.
+
+\item[\textup{(}d\textup{)}] If $q > 0$, then $x > y$ if and only if $x^q > y^q$.
+
+\item[\textup{(}e\textup{)}] If $x > 1$, then $x^q > x^r$ if and only if $q > r$.  If $x < 1$, then $x^q > x^r$ if and only if $q < r$.
+
+\item[\textup{(}f\textup{)}] $(xy)^q = x^q y^q$.
+\end{itemize}
+
+\end{lemma}
+
+\begin{proof}
+See Exercise \ref{ex5.4}.
+\end{proof}
+
+
+We still have to do real exponentiation; in other words, we still have to define $x^y$ where $x > 0$ and $y$ is a real number - but we will defer that until Section \ref{real-exp}, once we have formalized the concept of limit.
+
+In the rest of the text we shall now just assume the real numbers
+to obey all the usual laws of algebra, order, and exponentiation.
+
+\begin{exer}
+
+\begin{exercise}\label{ex5.2} Prove Lemma \ref{5.2}.  (\emph{Hints:} review the proof of Proposition \ref{2.28}.  Also, you will find proof by contradiction a useful tool, especially when combined with the trichotomy of order in Proposition \ref{2.19} and Proposition \ref{2.23}.  The earlier parts of the lemma can be used to prove later parts of the lemma.  With part (e), first show that if $x > 1$ then $x^{1/n} > 1$, and if $x < 1$ then $x^{1/n} < 1$.)
+\end{exercise}
+
+\begin{exercise}\label{ex5.4} Prove Lemma \ref{5.4}.  (\emph{Hint:} you should rely mainly on Lemma \ref{5.2} and on algebra.)
+\end{exercise}
+
+\begin{exercise}  If $x$ is a real number and $n$ is an even natural number (thus $n=2m$ for some natural number $m$), show that $x^n \geq 0$.
+\end{exercise}
+
+\begin{exercise}\label{square}  If $x$ is a real number, show that $|x| = (x^2)^{1/2}$.
+\end{exercise}
+
+\begin{exercise}  If $x,y$ are positive reals, and $q$ is a positive rational, show that $\max(x^q,y^q) = \max(x,y)^q$ and $\min(x^q,y^q) = \min(x,y)^q$, where the operations $\min, \max$ were defined in Exercise \ref{minmax}.  What happens if we have $q$ is negative instead of positive?
+\end{exercise}
+
+\end{exer}

@@ -1,0 +1,1115 @@
+\chapter{Continuous functions on $\R$}\label{continuous-chapter}
+
+In previous chapters we have been focusing primarily on \emph{sequences}.  A sequence $(a_n)_{n=0}^\infty$ can be viewed as a function from $\N$ to $\R$, i.e., an object which assigns a real number $a_n$ to each natural number $n$.  We then did various things with these functions from $\N$ to $\R$, such as take their limit at infinity (if the function was convergent), or form suprema, infima, etc., or computed the sum of all the elements in the sequence (again, assuming the series was convergent).
+
+Now we will look at functions not on the natural numbers $\N$, which are ``discrete'', but instead look at functions on a \emph{continuum}\index{continuum}\footnote{We will not rigorously define the notion of a discrete set or a continuum in this text, but roughly speaking a set is discrete if each element is separated from the rest of the set by some non-zero distance, whereas a set is a \emph{continuum} if it is connected and contains no ``holes''.} such as the real line $\R$, or perhaps on an interval such as $\{ x \in \R: a \leq x \leq b\}$.  Eventually we will perform a number of operations
+on these functions, including taking limits, computing derivatives, and evaluating integrals.  In this chapter
+we will focus primarily on limits of functions, and on the closely related concept of a \emph{continuous function}.
+
+Before we discuss functions, though, we must first set out some notation for subsets of the real line.
+
+\section{Subsets of the real line}
+
+Very often in analysis we do not work on the whole real line $\R$, but on certain subsets of the real line, such
+as the positive real axis $\{ x \in \R: x > 0\}$.  Also, we occasionally work with the extended real line $\R^*$
+defined in Section \ref{extended-reals}, or in subsets of that extended real line.
+
+There are of course infinitely many subsets of the real line; indeed, Cantor's theorem (Theorem \ref{cantor-thm}; see
+also Exercise \ref{cantor-stronger}) shows that there are even more such sets than there are real numbers.  However,
+there are certain special subsets of the real line (and the extended real line) which arise quite often.  One such
+family of sets are the \emph{intervals}.
+
+\begin{definition}[Intervals]\label{interval-def}\index{interval}  Let $a, b \in \R^*$ be extended real numbers.  We define the
+\emph{closed interval}\index{closed!interval} $[a,b]$ by
+$$ [a,b] \coloneqq  \{ x \in \R^*: a \leq x \leq b \},$$
+the \emph{half-open intervals}\index{half-open} $[a,b)$ and $(a,b]$ by
+$$ [a,b) \coloneqq  \{ x \in \R^*: a \leq x < b \}; \quad (a,b] \coloneqq  \{ x \in \R^*: a < x \leq b \},$$
+and the \emph{open interval}\index{open!interval} $(a,b)$ by
+$$ (a,b) \coloneqq  \{ x \in \R^*: a < x < b \}.$$
+We call $a$ the \emph{left endpoint} of these intervals, and $b$ the \emph{right endpoint}.
+\end{definition}
+
+\begin{remark} Once again, we are overloading the parenthesis notation; for instance, we are now using
+$(2,3)$ to denote both an open interval from $2$ to $3$, as well as an ordered pair in the Cartesian
+plane $\R^2 \coloneqq  \R \times \R$.  This can cause some genuine ambiguity, but the reader should still be able to
+resolve which meaning of the parentheses is intended from context.  In some texts, this issue is resolved by using
+reversed brackets instead of parenthesis, thus for instance $[a,b)$ would now be $[a,b[$,
+$(a,b]$ would be $]a,b]$, and $(a,b)$ would be $]a,b[$.
+\end{remark}
+
+\begin{examples}  If $a$ and $b$ are real numbers (i.e., not equal to $+\infty$ or $-\infty$) then all of the above
+intervals are subsets of the real line, for instance $[2, 3) = \{ x \in \R: 2 \leq x < 3 \}$.  The positive
+real axis $\{ x \in \R: x > 0 \}$ is the open interval $(0,+\infty)$, while the non-negative real axis
+$\{ x \in \R: x \geq 0\}$ is the half-open interval $[0,+\infty)$.  Similarly, the negative real axis
+$\{ x \in \R: x < 0 \}$ is $(-\infty,0)$, and the non-positive real axis $\{ x \in \R: x \leq 0\}$ is
+$(-\infty,0]$.  Finally, the real line $\R$ itself is the open interval $(-\infty,+\infty)$,
+while the extended real line $\R^*$ is the closed interval $[-\infty, +\infty]$.  We sometimes
+refer to an interval in which one endpoint is infinite (either $+\infty$ or $-\infty$) as \emph{half-infinite}\index{half-infinite}
+intervals, and intervals in which both endpoints are infinite as \emph{doubly-infinite}\index{doubly infinite} intervals; all other
+intervals are \emph{bounded intervals}.\index{bounded!interval}
+Thus $[2,3)$ is a bounded interval, the positive and negative real axes are half-infinite intervals, and $\R$
+and $\R^*$ are infinite intervals.\index{infinite!interval}
+\end{examples}
+
+\begin{example} If $a > b$ then all four of the intervals $[a,b]$, $[a,b)$, $(a,b]$, and $(a,b)$ are the empty
+set (why?).  If $a=b$, then the three intervals $[a,b)$, $(a,b]$, and $(a,b)$ are the empty set, while $[a,b]$
+is just the singleton set $\{a\}$ (why?).  Because of this, we call these intervals \emph{degenerate}; most (but not all)
+of our analysis will be restricted to non-degenerate intervals.
+\end{example}
+
+Of course intervals are not the only interesting subsets of the real line.  Other important examples include
+the \emph{natural numbers} $\N$, the \emph{integers} $\Z$, and the \emph{rationals} $\Q$.  One can form additional
+sets using such operations as union and intersection (see Section \ref{fundamental-sec}), for instance
+one could have a disconnected union of two intervals such as $(1,2) \cup [3,4]$, or one could consider
+the set $[-1,1] \cap \Q$ of rational numbers between $-1$ and $1$ inclusive.  Clearly there are infinitely many possibilities of sets one could create by such operations.
+
+Just as sequences of real numbers have limit points, sets of real numbers have \emph{adherent points}, which
+we now define.
+
+\begin{definition}[$\eps$-adherent points] Let\index{$\eps$@$\eps$-adherent} $X$ be a subset of $\R$, let $\eps > 0$, and let $x \in \R$.  We say that $x$ is \emph{$\eps$-adherent to $X$} iff there exists a $y \in X$ which is $\eps$-close to $x$ (i.e., $|x-y| \leq \eps$).
+\end{definition}
+
+\begin{remark} The terminology ``$\eps$-adherent'' is not standard in the literature.  However, we shall shortly use it to define the notion of an adherent point, which is standard.
+\end{remark}
+
+\begin{example}  The point $1.1$ is $0.5$-adherent to the open interval $(0,1)$, but is not $0.1$-adherent to this interval (why?).  The point $1.1$ is $0.5$-adherent to the finite set\index{adherent point!of sets} $\{1,2,3\}$.  The point $1$ is $0.5$-adherent to $\{1,2,3\}$ (why?).
+\end{example}
+
+\begin{definition}[Adherent points]\label{adherent-def}  Let $X$ be a subset of $\R$, and let $x \in \R$.  We say that $x$ is an \emph{adherent point} of $X$ iff it is $\eps$-adherent to $X$ for every $\eps > 0$.
+\end{definition}
+
+\begin{example} The number $1$ is $\eps$-adherent to the open interval $(0,1)$ for every $\eps > 0$ (why?), and is thus an adherent point of $(0,1)$.  The point $0.5$ is similarly an adherent point of $(0,1)$.  However, the number $2$ is not  $0.5$-adherent (for instance) to $(0,1)$, and is thus not an adherent point to $(0,1)$.
+\end{example}
+
+\begin{definition}[Closure]\label{closure-def}\index{closure}  Let $X$ be a subset of $\R$.  The \emph{closure} of $X$, sometimes denoted $\overline{X}$ is defined to be the set of all the adherent points of $X$.
+\end{definition}
+
+\begin{lemma}[Elementary properties of closures]\label{closure}  Let $X$ and $Y$ be arbitrary subsets of $\R$.  Then $X \subseteq \overline{X}$, $\overline{X \cup Y} = \overline{X} \cup \overline{Y}$, and $\overline{X \cap Y} \subseteq \overline{X}
+\cap \overline{Y}$.  If $X \subseteq Y$, then $\overline{X} \subseteq \overline{Y}$.
+\end{lemma}
+
+\begin{proof} See Exercise \ref{closure-elem}.
+\end{proof}
+
+We now compute some closures.
+
+\begin{lemma}[Closures of intervals]\label{7.4}  Let $a < b$ be real numbers, and let $I$ be any one of the four intervals $(a,b)$, $(a,b]$, $[a,b)$, or $[a,b]$.  Then the closure of $I$ is $[a,b]$.  Similarly, the closure of $(a, +\infty)$ or $[a, +\infty)$ is $[a, +\infty)$, while the closure of $(-\infty,a)$ or $(-\infty,a]$ is $(-\infty,a]$.  Finally, the closure of $(-\infty, +\infty)$ is $(-\infty, +\infty)$.
+\end{lemma}
+
+\begin{proof}
+We will just show one of these facts, namely that the closure of $(a,b)$ is $[a,b]$; the other results are proven similarly (or one can use Exercise \ref{intermediate-closure}).
+
+First let us show that every element of $[a,b]$ is adherent to $(a,b)$.  Let $x \in [a,b]$.  If $x \in (a,b)$ then it is definitely adherent to $(a,b)$.  If $x=b$ then $x$ is also adherent to $(a,b)$ (why?).  Similarly when $x=a$.  Thus every point in $[a,b]$ is adherent to $(a,b)$.
+
+Now we show that every point $x$ that is adherent to $(a,b)$ lies in $[a,b]$.  Suppose for sake of contradiction that $x$ does not lie in $[a,b]$, then either $x > b$ or $x < a$.  If $x > b$ then $x$ is not $(x-b)$-adherent to $(a,b)$ (why?), and is hence not an adherent point to $(a,b)$. Similarly, if $x < a$,
+then $x$ is not $(a-x)$-adherent to $(a,b)$, and is hence not an adherent point to $(a,b)$.
+This contradiction shows that $x$ is in fact in $[a,b]$ as claimed.
+\end{proof}
+
+\begin{lemma}\label{7.closures}  The closure of $\N$ is $\N$.  The closure of $\Z$ is $\Z$.  The closure of $\Q$ is $\R$,
+and the closure of $\R$ is $\R$.  The closure of the empty set $\emptyset$ is $\emptyset$.
+\end{lemma}
+
+\begin{proof}  See Exercise \ref{ex.closure}.
+\end{proof}
+
+The following lemma shows that adherent points of a set $X$ can be obtained as the limit of elements in $X$:
+
+\begin{lemma}\label{7.5}  Let $X$ be a subset of $\R$, and let $x \in \R$.  Then $x$ is an adherent point of $X$ if and only if there exists a sequence $(a_n)_{n=0}^\infty$, consisting entirely of elements in $X$, which converges to $x$.
+\end{lemma}
+
+\begin{proof}  See Exercise \ref{ex7.5}.
+\end{proof}
+
+\begin{definition}\label{closed-def} A subset $E \subseteq \R$ is said to be \emph{closed} if $\overline{E} = E$, or in other words that $E$ contains all of its adherent points.\index{closed!set}
+\end{definition}
+
+\begin{examples}  From Lemma \ref{7.4} we see that if $a < b$ are real numbers, then $[a,b]$, $[a,+\infty)$, $(-\infty,a]$,
+and $(-\infty,+\infty)$ are closed, while $(a,b)$, $(a,b]$, $[a,b)$, $(a,+\infty)$, and $(-\infty,a)$ are not.  From
+Lemma \ref{7.closures} we see that $\N$, $\Z$, $\R$, $\emptyset$ are closed, while $\Q$ is not.
+\end{examples}
+
+From Lemma \ref{7.5} we can define closure in terms of sequences:
+
+\begin{corollary}\label{7-closed}  Let $X$ be a subset of $\R$.  If $X$ is closed, and $(a_n)_{n=0}^\infty$ is a convergent sequence consisting of elements in $X$, then $\lim_{n \to \infty} a_n$ also lies in $X$.  Conversely, if
+it is true that every convergent sequence $(a_n)_{n=0}^\infty$ of elements in $X$ has its limit in $X$ as well, then $X$
+is necessarily closed.
+\end{corollary}
+
+When we study differentiation in the next chapter, we shall need to replace the concept of an adherent point by
+the closely related notion of a \emph{limit point}.\index{limit point!of sets}
+
+\begin{definition}[Limit points]  Let $X$ be a subset of the real line.  We say that $x$ is a \emph{limit point}
+(or a \emph{cluster point})\index{cluster point:|see{limit point}} of $X$ iff it is an adherent point of $X \backslash \{x\}$.  We say that $x$ is an \emph{isolated point}\index{isolated point} of $X$ if $x \in X$
+and there exists some $\eps > 0$ such that $|x-y| > \eps$ for all $y \in X \backslash \{x\}$.
+\end{definition}
+
+\begin{example}  Let $X$ be the set $X = (1,2) \cup \{3\}$.  Then $3$ is an adherent point of $X$, but it is not
+a limit point of $X$, since $3$ is not adherent to $X \backslash \{3\} = (1,2)$; instead, $3$ is an isolated point of $X$.  On the other hand, $2$ is still a limit point of $X$, since $2$ is adherent to $X \backslash \{2\} = X$; but it is not isolated (why?).
+\end{example}
+
+\begin{remark}\label{limit-remark} From Lemma \ref{7.5} we see that $x$ is a limit point of $X$ iff  there exists a sequence $(a_n)_{n=0}^\infty$,
+consisting entirely of elements in $X$ that are distinct from $x$, and such that
+$(a_n)_{n=0}^\infty$ converges to $x$.  It turns out
+that the set of adherent points splits into the set of limit points and the set of isolated points (Exercise \ref{adherent-split}).
+\end{remark}
+
+\begin{lemma}\label{8.11}  Let $I$ be an interval \textup{(}possibly infinite\textup{)}, i.e., $I$ is a set of the form $(a,b)$, $(a,b]$, $[a,b)$, $[a,b]$, $(a,+\infty)$, $[a,+\infty)$, $(-\infty,a)$, or $(-\infty,a]$, with $a < b$ in the first four cases.  Then every element of $I$ is a limit point of $I$.{\pagebreak}
+\end{lemma}
+
+\begin{proof}  We show this for the case $I = [a,b]$; the other cases are similar and are left to the reader.
+ Let $x \in I$; we have to show that $x$ is a limit point of $I$.  There are three cases: $x = a$, $a < x < b$, and $x=b$.  If $x = a$, then consider the sequence $(x + \frac{1}{n})_{n=N}^\infty$.  This sequence converges to $x$, and will lie inside $I \backslash \{a\} = (a,b]$ if $N$ is chosen large enough (why?).  Thus by Remark \ref{limit-remark} we see that $x = a$ is a limit point of $[a,b]$.  A similar argument works when $a < x < b$.  When $x=b$ one has to use the sequence $(x - \frac{1}{n})_{n=N}^\infty$ instead (why?) but the argument is otherwise the same.
+\end{proof}
+
+
+
+Next, we define the concept of a bounded set.
+
+\begin{definition}[Bounded sets]\label{bounded-set}\index{bounded!set}\index{unbounded set}  A subset $X$ of the real line\index{Heine--Borel theorem!for the real line} is said to be \emph{bounded} if we have $X \subseteq [-M,M]$
+for some real number $M > 0$.  A subset $X$ of the real line is \emph{unbounded} if it is not bounded.
+\end{definition}
+
+\begin{example} For any real numbers $a, b$, the interval $[a,b]$ is bounded, because it is contained inside $[-M,M]$, where $M \coloneqq  \max(|a|,|b|)$.  However, the
+half-infinite interval $[0,+\infty)$ is unbounded (why?).  In fact, no half-infinite interval or doubly infinite interval
+can be bounded.  The sets $\N$, $\Z$, $\Q$, and $\R$ are all unbounded (why?).
+\end{example}
+
+A basic property of closed and bounded sets is the following.
+
+\begin{theorem}[Heine--Borel theorem for the line]\label{heine-borel}  Let $X$ be a subset of $\R$.  Then
+the following two statements are equivalent:
+
+\begin{itemize}
+
+\item[\textup{(}a\textup{)}] $X$ is closed and bounded.
+
+\item[\textup{(}b\textup{)}] Given any sequence $(a_n)_{n=0}^\infty$ of real numbers which takes values in $X$ \textup{(}i.e., $a_n \in X$ for all $n$\textup{)},
+there exists a subsequence $(a_{n_j})_{j=0}^\infty$ of the original sequence, which converges to some number $L$ in $X$.
+\end{itemize}
+
+\end{theorem}
+
+\begin{proof} See Exercise \ref{ex.heine}.
+\end{proof}
+
+\begin{remark} This theorem shall play a key r\^ole in subsequent sections of this chapter.  In the language of metric space
+topology, it asserts that every subset of the real line which is closed and bounded, is also compact; see Section 1.5 of \emph{Analysis II}.
+A more general version of this theorem, due to Eduard Heine (1821--1881) and Emile Borel (1871--1956), can be found in Theorem 1.5.7 of \emph{Analysis II}.{\pagebreak}
+\end{remark}
+
+\begin{exer}
+
+
+\begin{exercise}\label{closure-elem} Prove Lemma \ref{closure}.
+\end{exercise}
+
+\begin{exercise}\label{ex.closure} Prove Lemma \ref{7.closures}. (\emph{Hint:} for computing the closure of $\Q$, you will
+need Proposition \ref{2.25}.)
+\end{exercise}
+
+\begin{exercise} Give an example of two subsets $X, Y$ of the real line such that $\overline{X \cap Y} \neq \overline{X} \cap \overline{Y}$.
+\end{exercise}
+
+\begin{exercise}\label{ex7.5} Prove Lemma \ref{7.5}.  (\emph{Hint:} in order to prove one of the two implications here you will need the axiom of choice, as in Lemma \ref{sup-is-limit}.)
+\end{exercise}
+
+\begin{exercise}  Let $X$ be a subset of $\R$.  Show that $\overline{X}$ is closed (i.e., $\overline{\overline{X}} = \overline{X}$).  Furthermore, show that if $Y$ is any closed set that contains $X$, then $Y$ also contains $\overline{X}$.
+Thus the closure $\overline{X}$ of $X$ is the smallest closed set which contains $X$.
+\end{exercise}
+
+
+\begin{exercise}\label{intermediate-closure}  Let $X$ be any subset of the real line, and let $Y$ be a set such that $X \subseteq Y \subseteq \overline{X}$.  Show that $\overline{Y} = \overline{X}$.
+\end{exercise}
+
+\begin{exercise}  Let $n \geq 1$ be a positive integer, and let $X_1, \dots, X_n$ be closed subsets of $\R$.  Show
+that $X_1 \cup X_2 \cup \dots \cup X_n$ is also closed.
+\end{exercise}
+
+\begin{exercise}  Let $I$ be a non-empty set (possibly infinite), and for each $\alpha \in I$ let $X_\alpha$ be a closed subset of $\R$.  Show that the intersection $\bigcap_{\alpha \in I} X_\alpha$ (defined in \eqref{alpha-intersect}) is also closed.
+\end{exercise}
+
+\begin{exercise}\label{adherent-split} Let $X$ be a subset of the real line.  Show that every adherent point of $X$ is either a limit point or an isolated point of $X$, but cannot be both.  Conversely, show that every limit
+point and every isolated point of $X$ is an adherent point of $X$.
+\end{exercise}
+
+\begin{exercise} If $X$ is a non-empty subset of $\R$, show that $X$ is bounded if and only if $\inf(X)$ and $\sup(X)$
+are finite.
+\end{exercise}
+
+\begin{exercise} Show that if $X$ is a bounded subset of $\R$, then the closure $\overline{X}$ is also bounded.
+\end{exercise}
+
+\begin{exercise} Show that the union of any finite collection of bounded subsets of $\R$ is still a bounded set.  Is
+this conclusion still true if one takes an infinite collection of bounded subsets of $\R$?
+\end{exercise}
+
+\begin{exercise}\label{ex.heine} Prove Theorem \ref{heine-borel}.  (\emph{Hint:} to show (a) implies (b),
+use the Bolzano--Weierstrass theorem (Theorem \ref{thm-bw}) and Corollary \ref{7-closed}.  To show (b) implies
+(a), argue by contradiction, using Corollary \ref{7-closed} to establish that $X$ is closed.  You will need
+the axiom of choice to show that $X$ is bounded, as in Lemma \ref{sup-is-limit}.)
+\end{exercise}
+
+\begin{exercise} Show that any finite subset of $\R$ is closed and bounded.
+\end{exercise}
+
+\begin{exercise} Let $E$ be a bounded non-empty subset of $\R$, and let $S \coloneqq  \sup(E)$ be the least upper bound of $E$.  (Note from the least upper bound principle, Theorem \ref{2.27}, that $S$ is a real number.)  Show that $S$ is an adherent point of $E$, and is also an adherent point of $\R \backslash E$.
+\end{exercise}
+
+\end{exer}
+
+\section{The algebra of real-valued functions}
+
+You are familiar with many functions $f\colon \R \to \R$ from the real line to the real line.  Some examples are: $f(x) \coloneqq  x^2 + 3x + 5$; $f(x) \coloneqq  2^x / (x^2 + 1)$; $f(x) \coloneqq  \sin(x) \exp(x)$ (we will define $\sin$ and $\exp$ formally in Chapter \ref{power-sec}).  These are functions from $\R$ to $\R$ since to every real number $x$ they assign a single real number $f(x)$.  We can also consider more exotic functions, e.g.
+$$ f(x) \coloneqq  \left\{ \begin{array}{ll}
+1 & \text{ if } x \in \Q \\
+0 & \text{ if } x \not \in \Q.
+\end{array}\right.$$
+This function is not \emph{algebraic} (i.e., it cannot be expressed in terms of $x$ purely by using the standard algebraic operations of $+$, $-$, $\times$, $/$, $\sqrt{}$, etc.; we will not need this notion in this text), but it is still a function from $\R$ to $\R$, because it still assigns a real number $f(x)$ to each $x \in \R$.
+
+We can take any one of the previous functions $f\colon \R \to \R$ defined on all of $\R$, and \emph{restrict}\index{restriction of functions} the domain to a smaller set $X \subseteq \R$, creating a new function, sometimes called $f|_X$, from $X$ to $\R$.  This is the same function as the original function $f$, but is only defined on a smaller domain.  (Thus $f|_X(x) \coloneqq  f(x)$ when $x \in X$, and $f|_X(x)$ is undefined when $x \not \in X$.)  For instance, we can restrict the function $f(x) \coloneqq  x^2$, which is initially defined from $\R$ to $\R$, to the interval $[1,2]$, thus creating a new function $f|_{[1,2]}: [1,2] \to \R$, which is defined as $f|_{[1,2]}(x) = x^2$ when $x \in [1,2]$ but is undefined elsewhere.
+
+One could also restrict the codomain from $\R$ to some smaller subset $Y$ of $\R$, provided of course that all the values of $f(x)$ lie inside $Y$.  For instance, the function $f\colon \R \to \R$ defined by $f(x) \coloneqq  x^2$ could also be thought of as a function from $\R$ to $[0, +\infty)$, instead of a function from $\R$ to $\R$.  Formally, these two functions are different functions, but the distinction between them is so minor that we shall often be careless about the range of a function in our discussion.
+
+Strictly speaking, there is a distinction between a \emph{function} $f$, and its \emph{value} $f(x)$ at a point $x$.  $f$ is a function; but $f(x)$ is a number (which depends on some free variable $x$).  This distinction is rather subtle and we will not stress it too much, but there are times when one has to distinguish between the two.  For instance, if $f\colon \R \to \R$ is the function $f(x) \coloneqq  x^2$, and $g \coloneqq  f|_{[1,2]}$ is the restriction of $f$ to the interval $[1,2]$, then $f$ and $g$ both perform the operation of squaring, i.e., $f(x) = x^2$ and $g(x) = x^2$, but the two functions $f$ and $g$ are not considered the same function, $f \neq g$, because they have different domains.  Despite this distinction, we shall often be careless, and say things like ``consider the function $x^2 + 2x + 3$'' when really we should be saying ``consider the function $f\colon \R \to \R$ defined by $f(x) \coloneqq  x^2 + 2x + 3$''.  (This distinction makes more of a difference when we start doing things like differentiation.  For instance, if $f\colon \R \to \R$ is the function $f(x) = x^2$, then of course $f(3) = 9$, but the derivative of $f$ at $3$ is 6, whereas the derivative of 9 is of course 0, so we cannot simply ``differentiate both sides'' of $f(3) = 9$ and conclude that $6=0$.)
+
+If $X$ is a subset of $\R$, and $f\colon X \to \R$ is a function, we can form the \emph{graph}\index{graph} $\{ (x,f(x)): x \in X \}$
+of the function $f$; this is a subset of $X \times \R$, and hence a subset of the Euclidean plane $\R^2 = \R \times \R$.
+One can certainly study a function through its graph, by using the geometry of the plane $\R^2$ (e.g., employing
+such concepts as tangent lines, area, and so forth).  We however will pursue a more ``analytic'' approach, in which
+we rely instead on the properties of the real numbers to analyze these functions.  The two approaches are complementary;
+the geometric approach offers more visual intuition, while the analytic approach offers rigour and precision.  Both the geometric intuition and the analytic formalism become useful when extending analysis of functions of one variable
+to functions of many variables (or possibly even infinitely many variables).
+
+Just as numbers can be manipulated arithmetically, so can functions:\index{addition!of functions} the sum of two functions is a function, the
+product of two functions is a function, and so forth.
+
+\begin{definition}[Arithmetic operations on functions]\label{arithmetic-def}\index{division!of functions} Given two functions $f\colon X \to \R$ and $g: X \to \R$, we can define their sum $f+g: X \to \R$ by the formula
+$$ (f+g)(x) \coloneqq  f(x) + g(x),$$
+their difference $f-g\colon X \to \R$ by the formula
+$$ (f-g)(x) \coloneqq  f(x) - g(x),$$
+their maximum\index{maximum!of functions} $\max(f,g): X \to \R$ by
+$$ \max(f,g)(x) \coloneqq  \max(f(x),g(x)),$$
+their minimum\index{minimum!of functions} $\min(f,g): X \to \R$ by
+$$ \min(f,g)(x) \coloneqq  \min(f(x),g(x)),$$
+their product $fg\colon X \to \R$ (or $f \cdot g\colon X \to \R$) by the formula
+$$ (fg)(x) \coloneqq  f(x) g(x),$$
+and (provided that $g(x) \neq 0$ for all $x \in X$) the quotient $f/g\colon X \to \R$ by the formula
+$$ (f/g)(x) \coloneqq  f(x) / g(x).$$
+Finally, if $c$ is a real number, we can define the function $cf\colon X \to \R$ \textup{(}or $c \cdot f\colon X \to \R$\textup{)} by the formula
+$$ (cf)(x) \coloneqq  c \times f(x).$$
+\end{definition}
+
+\begin{example} If $f\colon \R \to \R$ is the function\index{subtraction!of functions} $f(x) \coloneqq  x^2$, and $g\colon \R \to \R$ is the function $g(x) \coloneqq  2x$, then $f+g\colon \R \to \R$ is the function $(f+g)(x) \coloneqq  x^2 + 2x$, while $fg\colon \R \to \R$ is the function $fg(x) = 2x^3$.
+Similarly $f-g\colon \R \to \R$ is the function $(f-g)(x) \coloneqq  x^2 - 2x$, while $6f\colon \R \to \R$ is the function $(6f)(x) = 6x^2$.
+Observe that $fg$ is not the same function as $f \circ g$, which maps $x \mapsto 4x^2$, nor is it the same
+as $g \circ f$, which maps $x \mapsto 2x^2$ (why?).  Thus multiplication\index{multiplication!of functions}\index{scalar multiplication!of functions} of functions and composition of functions
+are two different operations.
+\end{example}
+
+\begin{exer}
+
+\begin{exercise} Let $f\colon \R \to \R$, $g\colon \R \to \R$, $h\colon \R \to \R$.  Which of the following identities are true,
+and which ones are false?  In the former case, give a proof; in the latter case, give a counterexample.
+\begin{align*}
+(f+g) \circ h &= (f \circ h) + (g \circ h)\\
+f \circ (g+h) &= (f \circ g) + (f \circ h)\\
+(f+g) \cdot h &= (f \cdot h) + (g \cdot h)\\
+f \cdot (g+h) &= (f \cdot g) + (f \cdot h)
+\end{align*}
+\end{exercise}
+
+\end{exer}
+
+\section{Limiting values of functions}\index{$\eps$@$\eps$-close!functions}\index{limit!limiting values of functions}
+
+In Chapter \ref{limits-chapter} we defined what it means for a sequence $(a_n)_{n=0}^\infty$ to converge to a limit $L$.  We now define a similar notion for what it means for a function $f$ defined on the real line, or on some subset of the real line, to converge to some value at a point.  Just as we used the notions of $\eps$-closeness and eventual $\eps$-closeness to deal with limits of sequences, we shall need a notion of $\eps$-closeness and local\index{$\eps$@$\eps$-close!local} $\eps$-closeness to deal with limits of functions.
+
+\begin{definition}[$\eps$-closeness] Let $X$ be a subset of $\R$, let $f\colon X \to \R$ be a function, let $L$ be a real number, and let $\eps > 0$ be a real number.  We say that the function $f$ is \emph{$\eps$-close to $L$} iff $f(x)$ is $\eps$-close to $L$ for every $x \in X$.
+\end{definition}
+
+\begin{example}  When the function $f(x) \coloneqq  x^2$ is restricted to the interval $[1, 3]$, then it is $5$-close to $4$, since when $x \in [1,3]$ then $1 \leq f(x) \leq 9$, and hence $|f(x)-4| \leq 5$.  When instead it is restricted to the smaller interval $[1.9, 2.1]$, then it is $0.41$-close to $4$, since if $x \in [1.9, 2.1]$, then $3.61 \leq f(x) \leq 4.41$, and hence $|f(x)-4| \leq 0.41$.
+\end{example}
+
+\begin{definition}[Local $\eps$-closeness]\label{locepsc}  Let $X$ be a subset of $\R$, let $f\colon X \to \R$ be a function, let $L$ be a real number, $x_0$ be an adherent point of $X$, and $\eps > 0$ be a real number.  We say that $f$ is \emph{$\eps$-close to $L$ near $x_0$} iff there exists a $\delta > 0$ such that $f$ becomes $\eps$-close to $L$ when restricted to the set $\{ x \in X: |x-x_0| < \delta \}$.
+\end{definition}
+
+\begin{example}  Let $f\colon [1,3] \to \R$ be the function $f(x) \coloneqq  x^2$, restricted to the interval $[1,3]$.  This function is not $0.1$-close to $4$, since for instance $f(1)$ is not $0.1$-close to $4$.  However, $f$ is $0.1$-close to $4$ near $2$, since when restricted to the set $\{ x \in [1,3]: |x-2| < 0.01 \}$, the function $f$ is indeed $0.1$-close to $4$.  This is because when $|x-2| < 0.01$, we have $1.99 < x < 2.01$, and hence $3.9601 < f(x) < 4.0401$, and in particular $f(x)$ is $0.1$-close to $4$.
+\end{example}
+
+\begin{example}  Continuing with the same function $f$ used in the previous example, we observe that $f$ is not $0.1$-close to $9$, since for instance $f(1)$ is not $0.1$-close to $9$.  However, $f$ is $0.1$-close to $9$ near $3$, since when restricted to the set $\{ x \in [1,3]: |x-3| < 0.01 \}$ - which is the same as the half-open interval $(2.99,3]$ (why?), the function $f$ becomes $0.1$-close to $9$ (since if $2.99 < x \leq 3$, then $8.9401 < f(x) \leq 9$, and hence $f(x)$ is $0.1$-close to $9$).
+\end{example}
+
+\begin{definition}[Convergence of functions at a point]\label{conv-d}\index{convergence!of a function at a point}  Let $X$ be a subset of $\R$, let $f\colon X \to \R$ be a function, let $E$ be a subset of $X$, $x_0$ be an adherent point of $E$, and let $L$ be a real number.  We say that $f$ \emph{converges to $L$ at $x_0$ in $E$}, and write $\lim_{x \to x_0; x \in E} f(x) = L$, iff $f$, after restricting to $E$, is $\eps$-close to $L$ near $x_0$ for every $\eps > 0$.  If $f$ does not converge to any number $L$ at $x_0$, we say that $f$ \emph{diverges} at $x_0$, and leave $\lim_{x \to x_0; x \in E} f(x)$ undefined.
+\end{definition}
+
+In other words, we have $\lim_{x \to x_0; x \in E} f(x) = L$ iff for every $\eps > 0$, there exists a $\delta > 0$ such that $|f(x) - L| \leq \eps$ for all $x \in E$ such that $|x-x_0| < \delta$.  (Why is this definition equivalent to the one given above?)
+
+\begin{remark} In many cases we will omit the set $E$ from the above notation (i.e., we will just say that $f$ converges to $L$ at $x_0$, or that $\lim_{x \to x_0} f(x) = L$), although this is slightly dangerous.  For instance, it sometimes makes a difference whether $E$ actually contains $x_0$ or not.  To give an example, if $f\colon \R \to \R$ is the function defined by setting $f(x) = 1$ when $x=0$ and $f(x) = 0$ when $x \neq 0$, then
+one has $\lim_{x \to 0; x \in \R \backslash \{0\}} f(x) = 0$, but $\lim_{x \to 0; x \in \R} f(x)$ is undefined.  Some authors only define the limit $\lim_{x \to x_0; x \in E} f(x)$ when $E$ does not contain $x_0$ (so that $x_0$ is now a limit point of $E$ rather than an adherent point), or would use
+$\lim_{x \to x_0; x \in E} f(x)$ to denote what we would call $\lim_{x \to x_0; x \in E \backslash \{x_0\}} f(x)$, but we have chosen a
+slightly more general notation, which allows the possibility that $E$ contains $x_0$.
+\end{remark}
+
+\begin{example}  Let $f\colon [1,3] \to \R$ be the function $f(x) \coloneqq  x^2$.  We have seen before that $f$ is $0.1$-close to $4$ near $2$.  A similar argument shows that $f$ is $0.01$-close to $4$ near $2$ (one just has to pick a smaller value of $\delta$).
+\end{example}
+
+Definition \ref{conv-d} is rather unwieldy.  However, we can rewrite this definition in terms of a more familiar one, involving limits of sequences.
+
+\begin{proposition}\label{7.6}  Let $X$ be a subset of $\R$, let $f\colon X \to \R$ be a function, let $E$ be a subset of $X$, let $x_0$ be an adherent point of $E$, and let $L$ be a real number. Then the following two statements are logically equivalent:
+
+\begin{itemize}
+
+\item[\textup{(}a\textup{)}] $f$ converges\index{continuity!and convergence} to $L$ at $x_0$ in $E$.
+
+\item[\textup{(}b\textup{)}] For every sequence $(a_n)_{n=0}^\infty$ which consists entirely of elements of $E$ and converges to $x_0$, the sequence $(f(a_n))_{n=0}^\infty$ converges to $L$.
+
+\end{itemize}
+\end{proposition}
+
+\begin{proof} See Exercise \ref{ex7.6}.
+\end{proof}
+
+In view of the above proposition, we will sometimes write 	``$f(x) \to L$ as $x \to x_0$ in $E$'' or ``$f$ has a limit $L$ at $x_0$ in $E$'' instead of ``$f$ converges to $L$ at $x_0$'', or ``$\lim_{x \to x_0} f(x) = L$''.
+
+\begin{remark}  With the notation of Proposition \ref{7.6}, we have the following corollary: if $\lim_{x \to x_0; x \in E} f(x) = L$, and $\lim_{n \to \infty} a_n = x_0$, then $\lim_{n \to \infty} f(a_n) = L$.
+\end{remark}
+
+\begin{remark} We only consider limits of a function $f$ at $x_0$ in the case when $x_0$ is an adherent point of $E$.  When $x_0$ is not an adherent point then it is not worth it to define the concept of a limit. (Can you see why there will be problems?)
+\end{remark}
+
+\begin{remark} The variable $x$ used to denote a limit is a dummy variable; we could replace it by any other variable and obtain exactly the same limit.  For instance, if $\lim_{x \to x_0; x \in E} f(x) = L$, then $\lim_{y \to x_0; y \in E} f(y) = L$, and conversely (why?).
+\end{remark}
+
+Proposition \ref{7.6} has some immediate corollaries.  For instance, we now know that a function can have at most one limit at each point:
+
+\begin{corollary}\label{7.7}  Let $X$ be a subset of $\R$, let $E$ be a subset of $X$, let $x_0$ be an adherent point of $E$, and let $f\colon X \to \R$ be a function.  Then $f$ can have at most one limit at $x_0$ in $E$.
+\end{corollary}
+
+\begin{proof}  Suppose for sake of contradiction that there are two distinct numbers  $L$ and $L'$ such that $f$ has a limit $L$ at $x_0$ in $E$, and such that $f$ also has a limit $L'$ at $x_0$ in $E$.  Since $x_0$ is an adherent point of $E$, we know by Lemma \ref{7.5} that there is a sequence $(a_n)_{n=0}^\infty$ consisting of elements in $E$ which converges to $x_0$.  Since $f$ has a limit $L$ at $x_0$ in $E$, we thus see by Proposition \ref{7.6}, that $(f(a_n))_{n=0}^\infty$ converges to $L$.  But since $f$ also has a limit $L'$ at $x_0$ in $E$, we see that $(f(a_n))_{n=0}^\infty$ also converges to $L'$.  But this contradicts the uniqueness\index{limit!uniqueness of} of limits of sequences (Proposition \ref{3.16}).
+\end{proof}
+
+Using the limit laws for sequences, one can now deduce the limit laws for functions:
+
+\begin{proposition}[Limit laws for functions]\label{7.8}\index{limit!laws} Let $X$ be a subset of $\R$, let $E$ be a subset of $X$, let $x_0$ be an adherent point of $E$, and let $f\colon X \to \R$ and $g\colon X \to \R$ be functions.  Suppose that $f$ has a limit $L$ at $x_0$ in $E$, and $g$ has a limit $M$ at $x_0$ in $E$.  Then $f+g$ has a limit $L+M$ at $x_0$ in $E$, $f-g$ has a limit $L-M$ at $x_0$ in $E$, $\max(f,g)$ has a limit $\max(L,M)$ at $x_0$ in $E$, $\min(f,g)$ has a limit $\min(L,M)$ at $x_0$ in $E$ and $fg$ has a limit $LM$ at $x_0$ in $E$.  If $c$ is a real number, then $cf$ has a limit $cL$ at $x_0$ in $E$.  Finally, if $g$ is non-zero on $E$ \textup{(}i.e., $g(x) \neq 0$ for all $x \in E$\textup{)} and $M$ is non-zero, then $f/g$ has a limit $L/M$ at $x_0$ in $E$ (where we set $f(x)/g(x)$ to some arbitrary value when $g(x)=0$).
+\end{proposition}
+
+\begin{proof}  We just prove the first claim (that $f+g$ has a limit $L+M$); the others are very similar and are left to Exercise \ref{ex7.8}.
+Let $(a_n)_{n=0}^\infty$ be an arbitrary sequence of elements in $E$ that converges to $x_0$. Since $f$ has a limit $L$ at $x_0$ in $E$, we thus see from Proposition \ref{7.6} that $(f(a_n))_{n=0}^\infty$ converges to $L$.  Similarly $(g(a_n))_{n=0}^\infty$ converges to $M$.  By the limit laws for sequences (Theorem \ref{3.21}) we conclude that $((f+g)(a_n))_{n=0}^\infty$ converges to $L+M$.  By Proposition \ref{7.6} again, this implies that $f+g$ has a limit $L+M$ at $x_0$ in $E$ as desired (since $(a_n)_{n=0}^\infty$ was an arbitrary sequence in $E$ converging to $x_0$).
+\end{proof}
+
+\begin{remark}
+ One can phrase Proposition \ref{7.8} more informally as saying that
+\begin{align*}
+\lim_{x \to x_0} (f \pm g)(x) &= \lim_{x \to x_0} f(x) \pm \lim_{x \to x_0} g(x)\\
+\lim_{x \to x_0} \max(f,g)(x) &= \max\left(\lim_{x \to x_0} f(x), \lim_{x \to x_0} g(x)\right)\\
+\lim_{x \to x_0} \min(f,g)(x) &= \min\left(\lim_{x \to x_0} f(x), \lim_{x \to x_0} g(x)\right)\\
+\lim_{x \to x_0} (fg)(x) &= \lim_{x \to x_0} f(x) \lim_{x \to x_0} g(x)\\
+\lim_{x \to x_0} (cf)(x) &= c \lim_{x \to x_0} f(x)\\
+\lim_{x \to x_0} (f/g)(x) &= \frac{\lim_{x \to x_0} f(x)}{\lim_{x \to x_0} g(x)}
+\end{align*}
+(where we have dropped the restriction $x \in E$ for brevity)
+but bear in mind that these identities are only true when the right-hand side makes sense, and furthermore for the final identity we need $g$ to be non-zero, and also $\lim_{x \to x_0} g(x)$ to be non-zero.  (See Example
+\ref{ex-limit} for some examples of what goes wrong when limits are manipulated carelessly.)
+\end{remark}
+
+Using the limit laws in Proposition \ref{7.8} we can already deduce several limits.  First of all, it is easy to check the basic limits
+$$ \lim_{x \to x_0; x \in \R} c = c$$
+and
+$$ \lim_{x \to x_0; x \in \R} x = x_0$$
+for any real numbers $x_0$ and $c$. (Why? Use Proposition \ref{7.6}.)  By the limit laws we can thus conclude that
+$$ \lim_{x \to x_0; x \in \R} x^2 = x_0^2$$
+$$ \lim_{x \to x_0; x \in \R} cx = cx_0$$
+$$ \lim_{x \to x_0; x \in \R} x^2 + cx + d = x_0^2 + cx_0 + d$$
+etc., where $c,d$ are arbitrary real numbers.
+
+If $f$ converges to $L$ at $x_0$ in $X$, and $Y$ is any subset of $X$ such that $x_0$ is still an adherent point of $Y$, then $f$ will also converge to $L$ at $x_0$ in $Y$ (why?).  Thus convergence on a large set implies convergence on a smaller set.  The converse, however, is not true:
+
+\begin{example}\label{signum-ex}  Consider the \emph{signum function}\index{signum function} $\sgn\colon \R \to \R$, defined by
+$$ \sgn(x) \coloneqq  \left\{ \begin{array}{ll}
+1 & \text{ if } x > 0 \\
+0 & \text{ if } x = 0 \\
+-1 & \text{ if } x < 0 \\
+\end{array}\right.$$
+Then $\lim_{x \to 0; x \in (0, +\infty)} \sgn(x) = 1$ (why?), whereas $\lim_{x \to 0; x \in (-\infty, 0)} = -1$ (why?) and
+$\lim_{x \to 0; x \in \R}\sgn(x)$ is undefined (why?).  Thus it is sometimes dangerous to drop the set $E$ from the notation of limit.  However, in many cases it is safe to do so; for instance, since we know that $\lim_{x \to x_0; x \in \R} x^2 = x_0^2$, we know in fact that $\lim_{x \to x_0; x \in X} x^2 = x_0^2$ for any set $X$ with $x_0$ as an adherent point (why?).  Thus it is safe to write $\lim_{x \to x_0} x^2 = x_0^2$.
+\end{example}
+
+\begin{example} Let $f(x)$ be the function
+$$ f(x) \coloneqq  \left\{ \begin{array}{ll}
+1 & \text{ if } x = 0 \\
+0 & \text{ if } x \neq 0.
+\end{array}\right.$$
+Then $\lim_{x \to 0; x \in \R \backslash \{0\}} f(x) = 0$ (why?), but $\lim_{x \to 0; x \in \R} f(x)$ is undefined (why?).  (When this happens, we say that $f$ has a ``removable singularity''\index{removable singularity} or ``removable discontinuity''\index{discontinuity:|see{singularity}}\index{removable discontinuity:|see{removable singularity}} at 0.  Because of such singularities, it is sometimes the convention when writing $\lim_{x \to x_0} f(x)$ to automatically exclude $x_0$ from the set; for instance, in some textbooks, $\lim_{x \to x_0} f(x)$ is used as shorthand for $\lim_{x \to x_0; x \in X \backslash \{x_0\}} f(x)$.)
+\end{example}
+
+On the other hand, the limit at $x_0$ should only depend on the values of the function near $x_0$; the values away from $x_0$ are not relevant.  The following proposition reflects this intuition:
+
+\begin{proposition}[Limits are local]\label{7.9}  Let $X$ be a subset of $\R$, let $E$ be a subset of $X$, let $x_0$ be an adherent point of $E$, let $f\colon X \to \R$ be a function, and let $L$ be a real number.  Let $\delta > 0$.  Then we have
+$$ \lim_{x \to x_0; x \in E} f(x) = L$$
+if and only if
+$$ \lim_{x \to x_0; x \in E \cap (x_0-\delta,x_0+\delta)} f(x) = L.$$
+\end{proposition}
+
+\begin{proof}  See Exercise \ref{ex7.9}.
+\end{proof}
+
+Informally, the above proposition asserts that
+$$ \lim_{x \to x_0; x \in E} f(x) = \lim_{x \to x_0; x \in E \cap (x_0-\delta,x_0+\delta)} f(x).$$
+Thus the limit of a function at $x_0$, if it exists, only depends on the values of $f$ near $x_0$; the values far away do not actually influence the limit.
+
+We now give a few more examples of limits.
+
+\begin{example}  Consider the functions $f\colon \R \to \R$ and $g\colon \R \to \R$ defined by $f(x) \coloneqq  x+2$ and $g(x) \coloneqq  x+1$.
+Then $\lim_{x \to 2; x \in \R} f(x) = 4$ and $\lim_{x \to 2; x \in \R} g(x) = 3$.  We would like to use the limit laws to conclude that $\lim_{x \to 2; x \in \R} f(x)/g(x) = 4/3$, or in other words that $\lim_{x \to 2; x \in \R} \frac{x+2}{x+1} = \frac{4}{3}$.  Strictly speaking, we cannot use Proposition \ref{7.8} to ensure this, because $x+1$ is zero at $x = -1$, and so $f(x)/g(x)$ is not defined.  However, this is easily solved, by restricting the domain of $f$ and $g$ from $\R$ to a smaller domain, such as $\R \backslash \{-1\}$.  Then Proposition \ref{7.8} does apply, and we have $\lim_{x \to 2; x \in \R \backslash \{-1\}} \frac{x+2}{x+1} = \frac{4}{3}$.
+\end{example}
+
+\begin{example} Consider the function $f\colon \R \backslash \{1\} \to \R$ defined by $f(x) \coloneqq  (x^2-1)/(x-1)$.  This function is well-defined for every real number except $1$, so $f(1)$ is undefined.  However, $1$ is still an adherent point of $\R \backslash \{1\}$ (why?), and the limit $\lim_{x \to 1; x \in \R-\{1\}} f(x)$ is still defined.  This is because on the domain $\R \backslash \{1\}$ we have the identity $(x^2-1)/(x-1) = (x+1)(x-1)/(x-1) = x+1$, and $\lim_{x \to 1; x \in \R-\{1\}} x+1 = 2$.
+\end{example}
+
+\begin{example}\label{Q-step} Let $f\colon \R \to \R$ be the function
+$$ f(x) \coloneqq  \left\{ \begin{array}{ll}
+1 & \text{ if } x \in \Q \\
+0 & \text{ if } x \not \in \Q.
+\end{array}\right.$$
+We will show that $f(x)$ has no limit at $0$ in $\R$.  Suppose for sake of contradiction that $f(x)$ had some limit $L$ at $0$ in $\R$.  Then we would have $\lim_{n \to \infty} f(a_n) = L$ whenever $(a_n)_{n=1}^\infty$ is a sequence of non-zero numbers converging to $0$.  Since $(1/n)_{n=1}^\infty$ is such a sequence, we would have
+$$ L = \lim_{n \to \infty} f(1/n) = \lim_{n \to \infty} 1 = 1.$$
+On the other hand, since $(\sqrt{2}/n)_{n=1}^\infty$ is another sequence of non-zero numbers converging to $0$ - but now these numbers are irrational instead of rational - we have
+$$ L = \lim_{n \to \infty} f(\sqrt{2}/n) = \lim_{n \to \infty} 0 = 0.$$
+Since $1 \neq 0$, we have a contradiction.  Thus this function does not have a limit at $0$.
+\end{example}
+
+\begin{exer}
+
+\begin{exercise}\label{ex7.6} Prove Proposition \ref{7.6}.
+\end{exercise}
+
+\begin{exercise}\label{ex7.8} Prove the remaining claims in Proposition \ref{7.8}.
+\end{exercise}
+
+\begin{exercise}\label{ex7.9} Prove Proposition \ref{7.9}.
+\end{exercise}
+
+\begin{exercise}\label{limsupex} Propose a definition for limit superior $\limsup_{x \to x_0; x \in E} f(x)$ and limit inferior $\liminf_{x \to x_0; x \in E} f(x)$, and then propose an analogue of Proposition \ref{7.6} for your definition.  (For an additional challenge: prove that analogue.)
+\end{exercise}
+
+\begin{exercise}  (Continuous version of squeeze test) Let $X$ be a subset of $\R$, let $E$ be a subset of $X$, let $x_0$ be an adherent point of $E$, and let $f\colon X \to \R$, $g\colon X \to \R$, $h\colon X \to \R$ be functions such that $f(x) \leq g(x) \leq h(x)$ for all $x \in E$.  If we have $\lim_{x \to x_0; x \in E} f(x) = \lim_{x \to x_0; x \in E} h(x) = L$ for some real number $L$, show that $\lim_{x \to x_0; x \in E} g(x) = L$.
+\end{exercise}
+
+\end{exer}
+
+\section{Continuous functions}\label{cont-sec}\index{continuity}
+
+We now introduce one of the most fundamental notions in the theory of functions - that of \emph{continuity}.
+
+\begin{definition}[Continuity]\label{cont-def}  Let $X$ be a subset of $\R$, and let $f\colon X \to \R$ be a function.  Let $x_0$ be an element of $X$.  We say that $f$ is \emph{continuous at $x_0$} iff we have
+$$ \lim_{x \to x_0; x \in X} f(x) = f(x_0);$$
+in other words, the limit of $f(x)$ as $x$ converges to $x_0$ in $X$ exists and is equal to $f(x_0)$.  We say that $f$ is \emph{continuous on $X$} (or simply \emph{continuous}) iff $f$ is continuous at $x_0$ for every $x_0 \in X$.  We say that $f$ is \emph{discontinuous at $x_0$} iff it is not continuous at $x_0$.
+
+We also extend these notions to functions $f \colon X \to Y$ that take values in a subset $Y$ of $\R$, by identifying such functions (by abuse of notation) with the function $\tilde f \colon X \to \R$ that agrees everywhere with $f$ (so $\tilde f(x) = f(x)$ for all $x \in X$) but where the codomain has been enlarged from $Y$ to $\R$.
+\end{definition}
+
+\begin{example}  Let $c$ be a real number, and let $f\colon \R \to \R$ be the constant function $f(x) \coloneqq  c$.  Then for every real number $x_0 \in \R$, we have
+$$\lim_{x \to x_0; x \in \R} f(x) = \lim_{x \to x_0; x \in \R} c = c = f(x_0),$$
+thus $f$ is continuous at every point $x_0 \in \R$, or in other words $f$ is continuous on $\R$.
+\end{example}
+
+\begin{example}  Let $f\colon \R \to \R$ be the identity function $f(x) \coloneqq  x$.  Then for every real number $x_0 \in \R$, we have $$\lim_{x \to x_0; x \in \R} f(x) = \lim_{x \to x_0; x \in \R} x = x_0 = f(x_0),$$
+thus $f$ is continuous at every point $x_0 \in \R$, or in other words $f$ is continuous on $\R$.
+\end{example}
+
+\begin{example}  Let $\sgn\colon \R \to \R$ be the signum function defined in Example \ref{signum-ex}.  Then $\sgn(x)$ is continuous at every non-zero value of $x$; for instance, at 1, we have (using Proposition \ref{7.9})
+\begin{align*}
+\lim_{x \to 1; x \in \R} \sgn(x) &= \lim_{x \to 1; x \in (0.9, 1.1)} \sgn(x) \\
+&= \lim_{x \to 1; x \in (0.9,1.1)} 1 \\
+&= 1 \\
+&= \sgn(1).
+\end{align*}
+On the other hand, $\sgn$ is not continuous at 0, since the limit $\lim_{x \to 0; x \in \R} \sgn(x)$ does not exist.
+\end{example}
+
+\begin{example} Let $f\colon \R \to \R$ be the function
+$$ f(x) \coloneqq  \left\{ \begin{array}{ll}
+1 & \text{ if } x \in \Q \\
+0 & \text{ if } x \not \in \Q.
+\end{array}\right.$$
+Then by the discussion in the previous section, $f$ is not continuous at 0.  In fact, it turns out that $f$ is not continuous at any real number $x_0$ (can you see why?).
+\end{example}
+
+\begin{example}  Let $f\colon \R \to \R$ be the function
+$$ f(x) \coloneqq  \left\{ \begin{array}{ll}
+1 & \text{ if } x \geq 0 \\
+0 & \text{ if } x < 0.
+\end{array}\right.$$
+Then $f$ is continuous at every non-zero real number (why?), but is not continuous at 0.  However, if we restrict $f$ to the right-hand line $[0, +\infty)$, then the resulting function $f|_{[0, +\infty)}$ now becomes continuous everywhere in its domain, including 0.  Thus restricting the domain of a function can make a discontinuous function continuous again.%{\pagebreak}
+\end{example}
+
+There are several ways to phrase the statement that ``$f$ is continuous at $x_0$'':\vspace*{-2pt}
+
+\begin{proposition}[Equivalent formulations of continuity]\label{7.10}  Let $X$ be a subset of $\R$, let $f\colon X \to \R$ be a function, and let $x_0$ be an element of $X$.  Then the following four statements are logically equivalent:\vspace*{-2pt}
+
+\begin{itemize}
+
+\item[\textup{(}a\textup{)}] $f$ is continuous at $x_0$.\vspace*{-2pt}
+
+\item[\textup{(}b\textup{)}] For every sequence $(a_n)_{n=0}^\infty$ consisting of elements of $X$ with $\lim_{n \to \infty} a_n = x_0$, we have $\lim_{n \to \infty} f(a_n) = f(x_0)$.\vspace*{-2pt}
+
+\item[\textup{(}c\textup{)}] For every $\eps > 0$, there exists a $\delta > 0$ such that $|f(x) - f(x_0)| < \eps$ for all $x \in X$ with $|x - x_0| < \delta$.\vspace*{-2pt}
+
+\item[\textup{(}d\textup{)}] For every $\eps > 0$, there exists a $\delta > 0$ such that $|f(x) - f(x_0)| \leq \eps$ for all $x \in X$ with $|x - x_0| \leq \delta$.\vspace*{-2pt}
+
+\end{itemize}
+\end{proposition}
+
+\begin{proof}  See Exercise \ref{ex7.10}.
+\end{proof}
+
+\begin{remark}
+A particularly useful consequence of Proposition \ref{7.10} is the following: if $f$ is continuous at $x_0$, and $a_n \to x_0$ as $n \to \infty$, then $f(a_n) \to f(x_0)$ as $n \to \infty$ (provided that all the elements of the sequence $(a_n)_{n=0}^\infty$ lie in the domain of $f$, of course).  Thus continuous functions are very useful in computing limits.
+\end{remark}
+
+The limit laws in Proposition \ref{7.8}, combined with the definition of continuity in Definition \ref{cont-def}, immediately imply
+
+\begin{proposition}[Arithmetic preserves continuity]\label{7.11}  Let $X$ be a subset of $\R$, and let $f\colon X \to \R$ and $g\colon X \to \R$ be functions.  Let $x_0 \in X$.  Then if $f$ and $g$ are both continuous at $x_0$, then the functions $f+g$, $f-g$, $\max(f,g)$, $\min(f,g)$ and $fg$ are also continuous at $x_0$.  If $g$ is non-zero on $X$, then $f/g$ is also continuous at $x_0$.
+\end{proposition}
+
+In particular, the sum, difference, maximum, minimum, and product of continuous functions are continuous; and the quotient of two continuous functions is continuous as long as the denominator does not become zero.
+
+One can use Proposition \ref{7.11} to show that a lot of functions are continuous.  For instance, just by starting from the fact that constant functions are continuous, and the identity function $f(x) = x$ is continuous (Exercise \ref{identity}), one can show that the function $g(x) \coloneqq  \max(x^3 + 4x^2 + x + 5, x^4 - x^3) / (x^2 - 4)$, for instance, is continuous at every point of $\R$ except the two points $x = +2$, $x=-2$ where the denominator vanishes.%{\pagebreak}
+
+The class of continuous functions is not only closed under addition, subtraction, multiplication, and division, but is also closed under composition:
+
+\begin{proposition}[Composition preserves continuity]\label{7.15}  Let $X$ and $Y$ be subsets of $\R$, and let $f\colon X \to Y$ and $g\colon Y \to \R$ be functions.  Let $x_0$ be a point in $X$.  If $f$ is continuous at $x_0$, and $g$ is continuous at $f(x_0)$, then the composition $g \circ f\colon X \to \R$ is continuous at $x_0$.
+\end{proposition}
+
+\begin{proof}  See Exercise \ref{ex7.15}.
+\end{proof}
+
+Some other examples of continuous functions are given below.
+
+\begin{proposition}[Exponentiation is continuous, I]\label{7.12}  Let $a > 0$ be a positive real number.  Then the function $f\colon \R \to \R$ defined by $f(x) \coloneqq  a^x$ is continuous.
+\end{proposition}
+
+\begin{proof}  See Exercise \ref{ex7.12}.
+\end{proof}
+
+\begin{proposition}[Exponentiation is continuous, II]\label{7.13}  Let $p$ be a real number.  Then the function $f\colon (0, +\infty) \to \R$ defined by $f(x) \coloneqq  x^p$ is continuous.
+\end{proposition}
+
+\begin{proof}  See Exercise \ref{ex7.13}.
+\end{proof}
+
+There is a stronger statement than Propositions \ref{7.12}, \ref{7.13}, namely that exponentiation is \emph{jointly continuous} in both the exponent and the base, but this is harder to show; see Exercise 4.5.10 of \emph{Analysis II}.
+
+\begin{proposition}[Absolute value is continuous]\label{7.14}  The function $f\colon \R \to \R$ defined by $f(x) \coloneqq  |x|$ is continuous.
+\end{proposition}
+
+\begin{proof}  This follows since $|x| = \max(x, -x)$ and the functions $x, -x$ are already continuous.
+\end{proof}
+
+\begin{example} Since the function $f(x) \coloneqq  3x+1$ is continuous on all of $\R$, and the function $g(x) \coloneqq  5^x$ is continuous on all of $\R$, the function $g \circ f(x) = 5^{3x+1}$ is continuous on all of $\R$.  By several applications of the above propositions, one can show that far more complicated functions, e.g., $h(x) \coloneqq  |x^2 - 8x + 7|^{\sqrt{2}} / (x^2 + 1)$, are also continuous. (Why is this function continuous?)  There are still a few functions though that are not yet easy to test for continuity, such as $k(x) \coloneqq  x^x$; this function can be dealt with more easily once we have the machinery of logarithms, which we will see in Section \ref{log-sec} of \emph{Analysis II}.
+\end{example}
+
+\begin{exer}
+
+\begin{exercise}\label{ex7.10} Prove Proposition \ref{7.10}. (\emph{Hint:} this can largely be done by applying the previous propositions and lemmas.  Note that to prove that (a), (b), (c), and (d) are equivalent, you do not have to prove all ten implications, but you do have to prove at least four; for instance, showing that (a) implies (b), (b) implies (c), (c) implies (d), and (d) implies (a) will suffice, although this is not necessarily the shortest or simplest way to do this question.)
+\end{exercise}
+
+\begin{exercise}\label{identity} Let $X$ be a subset of $\R$, and let $c \in \R$.  Show that the constant function $f\colon X \to \R$
+defined by $f(x) \coloneqq  c$ is continuous, and show that the identity function $g\colon X \to \R$ defined by $g(x) \coloneqq  x$
+is also continuous.
+\end{exercise}
+
+\begin{exercise}\label{ex7.15} Prove Proposition \ref{7.15}.
+\end{exercise}
+
+\begin{exercise}\label{ex7.12} Prove Proposition \ref{7.12}. (\emph{Hint:} you can use Lemma \ref{lroot}, combined with the squeeze test (Corollary \ref{3.29}) and Proposition \ref{5.31}.)
+\end{exercise}
+
+\begin{exercise}\label{ex7.13} Prove Proposition \ref{7.13}. (\emph{Hint:} from limit laws (Proposition \ref{7.8}) one can show that $\lim_{x \to 1} x^n = 1$ for all integers $n$.  From this and the squeeze test (Corollary \ref{3.29}) deduce that $\lim_{x \to 1} x^p = 1$ for all real numbers $p$.  Finally, apply Proposition \ref{5.31}.)
+\end{exercise}
+
+\begin{exercise}\label{restriction-continuous} Let $X$ be a subset of $\R$, and let $f\colon X \to \R$ be a continuous function.  If $Y$ is a subset of $X$, show that the restriction $f|_Y: Y \to \R$ of $f$ to $Y$ is also a continuous function.  (\emph{Hint:} this is a simple result, but it requires you to follow the definitions carefully.)
+\end{exercise}
+
+\begin{exercise}\label{poly-cts} Let $n \geq 0$ be an integer, and for each $0 \leq i \leq n$ let $c_i$ be a real number.  Let $P: \R \to \R$ be the function
+$$ P(x) \coloneqq  \sum_{i=0}^n c_i x^i;$$
+such a function is known as a \emph{polynomial\index{polynomial} of one variable}; a typical example is $P(x) = 6x^4 - 3x^2 + 4$.  Show
+that $P$ is continuous.
+\end{exercise}
+
+\end{exer}
+
+\section{Left and right limits}\index{limit!left and right}
+
+We now introduce the notion of left and right limits, which can be thought of as two seperate ``halves'' of the complete limit $\lim_{x \to x_0; x \in X} f(x)$.
+
+\begin{definition}[Left and right limits]  Let $X$ be a subset of $\R$, $f\colon X \to \R$ be a function, and let $x_0$ be a real number.  If $x_0$ is an adherent point of $X \cap (x_0, +\infty)$, then we define the \emph{right limit} $f(x_0+)$ of $f$ at $x_0$ by the formula
+$$ f(x_0+) \coloneqq  \lim_{x \to x_0; x \in X \cap (x_0, +\infty)} f(x),$$
+provided of course that this limit exists.  Similarly, if $x_0$ is an adherent point of $X \cap (-\infty,x_0)$, then we define the \emph{left limit} $f(x_0-)$ of $f$ at $x_0$ by the formula
+$$ f(x_0-) \coloneqq  \lim_{x \to x_0; x \in X \cap (-\infty, x_0)} f(x),$$
+again provided that the limit exists.  (Thus in many cases $f(x_0+)$ and $f(x_0-)$ will not be defined.)
+\end{definition}
+
+Sometimes we use the shorthand notations
+\begin{align*}
+ \lim_{x \to x_0+} f(x) &\coloneqq  \lim_{x \to x_0; x \in X \cap (x_0, +\infty)} f(x); \\
+\lim_{x \to x_0-} f(x) &\coloneqq  \lim_{x \to x_0; x \in X \cap (-\infty, x_0)} f(x)
+\end{align*}
+when the domain $X$ of $f$ is clear from context.
+
+\begin{example}  Consider the signum function $\sgn\colon \R \to \R$ defined in Example \ref{signum-ex}.  We have
+$$ \sgn(0+) = \lim_{x \to 0; x \in \R \cap (0, +\infty)} \sgn(x) = \lim_{x \to 0; x \in \R \cap (0, +\infty)} 1
+= 1$$
+and
+$$ \sgn(0-) = \lim_{x \to 0; x \in \R \cap (-\infty,0)} \sgn(x) = \lim_{x \to 0; x \in \R \cap (-\infty,0)} -1
+= -1,$$
+while $\sgn(0) = 0$ by definition.
+\end{example}
+
+Note that $f$ does not necessarily have to be defined at $x_0$ in order for $f(x_0+)$ or $f(x_0-)$ to be defined.  For instance, if $f\colon \R \backslash \{0\} \to \R$ is the function $f(x) \coloneqq  x/|x|$, then $f(0+) = 1$ and $f(0-) = -1$ (why?), even though $f(0)$ is undefined.
+
+From Proposition \ref{7.6} we see that if the right limit $f(x_0+)$ exists, and $(a_n)_{n=0}^\infty$ is a sequence in $X$ converging to $x_0$ from the right (i.e., $a_n > x_0$ for all $n \in \N$), then $\lim_{n \to \infty} f(a_n) = f(x_0+)$.  Similarly, if $(b_n)_{n=0}^\infty$ is a sequence converging to $x_0$ from the left (i.e., $b_n < x_0$ for all $n \in \N$) then $\lim_{n \to \infty} f(b_n) = f(x_0-)$.
+
+Let $x_0$ be an adherent point of both $X \cap (x_0, +\infty)$ and $X \cap (-\infty, x_0)$.  If $f$ is continuous at $x_0$, it is clear %{\pagebreak}
+from Proposition \ref{7.10} that $f(x_0+)$ and $f(x_0-)$ both exist and are equal to $f(x_0)$. (Can you see why?)  A converse is also true (compare this with Proposition \ref{3.27}(f)):
+
+\begin{proposition}\label{7.16}  Let $X$ be a subset of $\R$ containing a real number $x_0$, and suppose that $x_0$ is an adherent point of both $X \cap (x_0, +\infty)$ and $X \cap (-\infty, x_0)$.  Let $f\colon X \to \R$ be a function.  If $f(x_0+)$ and $f(x_0-)$ both exist and are both equal to $f(x_0)$, then $f$ is continuous at $x_0$.
+\end{proposition}
+
+\begin{proof}  Let us write $L \coloneqq  f(x_0)$.  Then by hypothesis we have
+\begin{equation}\label{first-limit} \lim_{x \to x_0; x \in X \cap (x_0, +\infty)} f(x) = L
+\end{equation}
+and
+\begin{equation}\label{second-limit}
+\lim_{x \to x_0; x \in X \cap (-\infty, x_0)} f(x) = L.
+\end{equation}
+Let $\eps > 0$ be given.  From \eqref{first-limit}, Definition \ref{conv-d}, and Definition \ref{locepsc} (applied to the restriction of $f$ to $X \cap (x_0,+\infty)$), we know that there exists a $\delta_+ > 0$ such that
+$|f(x)-L| < \eps$ for all $x \in X \cap (x_0, +\infty)$ for which $|x-x_0| < \delta_+$.  From \eqref{second-limit} we similarly know that there exists a $\delta_- > 0$ such that $|f(x)-L| < \eps$ for all $x \in X \cap (-\infty,x_0)$ for which $|x-x_0| < \delta_-$.  Now let $\delta \coloneqq  \min(\delta_-, \delta_+)$; then $\delta > 0$ (why?), and suppose that $x \in X$ is such that $|x-x_0| < \delta$.  Then there are three cases: $x > x_0$, $x = x_0$, and $x < x_0$, but in all three cases we know that $|f(x) - L| < \eps$. (Why? The reason is different in each of the three cases.)  By Proposition \ref{7.10} we thus have that $f$ is continuous at $x_0$, as desired.
+\end{proof}
+
+As we saw with the signum function in Example \ref{signum-ex}, it is possible for the left and right limits $f(x_0-)$, $f(x_0+)$ of a function $f$ at a point $x_0$ to both exist, but not be equal to each other; when this happens, we say that $f$ has a \emph{jump discontinuity}\index{jump discontinuity} at $x_0$.  Thus, for instance, the signum function has a jump discontinuity at zero.  Also, it is possible for the left and right limits $f(x_0-)$, $f(x_0+)$ to exist and be equal each other, but not be equal to $f(x_0)$; when this happens we say that $f$ has a \emph{removable discontinuity} (or \emph{removable singularity})\index{removable singularity} at $x_0$.  For instance, if we take $f\colon \R \to \R$ to be the function
+$$ f(x) \coloneqq  \left\{ \begin{array}{ll}
+1 & \text{ if } x = 0 \\
+0 & \text{ if } x \neq 0,
+\end{array}\right.$$
+then $f(0+)$ and $f(0-)$ both exist and equal $0$ (why?), but $f(0)$ equals 1; thus $f$ has a removable discontinuity at $0$.
+
+\begin{remark} Jump discontinuities and removable discontinuities are not the only way a function can be discontinuous.  Another way is for a function to go to infinity at the discontinuity: for instance, the function $f\colon \R \backslash \{0\} \to \R$ defined by $f(x) \coloneqq  1/x$ has a discontinuity at $0$ which is neither a jump discontinuity or a removable singularity; informally, $f(x)$ converges to $+\infty$ when $x$ approaches $0$ from the right, and converges to $-\infty$ when $x$ approaches $0$ from the left.  These types of singularities are sometimes known as \emph{asymptotic discontinuities}.\index{asymptotic discontinuity}  There are also \emph{oscillatory discontinuities},\index{oscillatory discontinuity} where the function remains bounded but still does not have a limit near $x_0$.  For instance, the function $f\colon \R \to \R$ defined by
+$$ f(x) \coloneqq  \left\{ \begin{array}{ll}
+1 & \text{ if } x \in \Q \\
+0 & \text{ if } x \not \in \Q
+\end{array}\right.$$
+has an oscillatory discontinuity at $0$ (and in fact at any other real number also).  This is because the function does not have
+left or right limits at $0$, despite the fact that the function is bounded.
+
+The study of discontinuities (also called \emph{singularities})\index{singularity} continues further, but is beyond the scope of this text.
+For instance, singularities play a key r\^ole in complex analysis.
+\end{remark}
+
+\begin{exer}
+
+\begin{exercise}  Let $E$ be a subset of $\R$, let $f\colon E \to \R$ be a function,\index{bounded!function} and let $x_0$ be an adherent point of $E$.
+Write down a definition of what it would mean for the limit $\lim_{x \to x_0; x \in E} f(x)$ to exist and equal $+\infty$ or $-\infty$.  If
+$f\colon \R \backslash \{0\} \to \R$ is the function $f(x) \coloneqq  1/x$, use your definition to conclude $f(0+) = +\infty$ and $f(0-) = -\infty$.  Also,
+state and prove some analogue of Proposition \ref{7.6} when $L = +\infty$ or $L = -\infty$.
+\end{exercise}
+
+\end{exer}
+
+\section{The maximum principle}
+
+In the previous two sections we saw that a large number of functions were continuous, though certainly not
+all functions were continuous.  We now show that continuous functions enjoy a number of other useful properties, especially if their domain is a closed interval.  It is here that we shall begin exploiting the full power of
+the Heine--Borel theorem (Theorem \ref{heine-borel}).
+
+\begin{definition}  Let $X$ be a subset of $\R$, and let $f\colon X \to \R$ be a function.  We say that $f$ is \emph{bounded from above} iff there exists a real number $M$ such that $f(x) \leq M$ for all $x \in X$.  We say that $f$ is \emph{bounded from below}\index{bounded!from above and below} iff there exists a real number $M$ such that $f(x) \geq -M$ for all $x \in X$.  We say that $f$ is \emph{bounded} iff there exists a real number $M$ such that $|f(x)| \leq M$ for all $x \in X$.
+\end{definition}
+
+\begin{remark} A function is bounded if and only if it is bounded both from above and below.  (Why?  Note that one part of the ``if and only if'' is slightly trickier than the other.)  Also, a function $f\colon X \to \R$ is bounded if and only if its image $f(X)$ is a bounded set in the sense of Definition \ref{bounded-set} (why?).
+\end{remark}
+
+Not all continuous functions are bounded.  For instance, the function $f(x) \coloneqq  x$ on the domain $\R$ is continuous but unbounded (why?), although it is bounded on some smaller domains, such as $[1,2]$.  The function $f(x) \coloneqq  1/x$ is continuous but unbounded on $(0,1)$ (why?), though it is continuous and bounded on $[1,2]$ (why?).
+However, if the domain of the continuous function is a closed and bounded interval, then we do have boundedness:
+
+\begin{lemma}\label{8.1}  Let $a < b$ be real numbers, and let $f\colon [a,b] \to \R$ be a function continuous on $[a,b]$.  Then $f$ is a bounded function.
+\end{lemma}
+
+\begin{proof}  Suppose for sake of contradiction that $f$ is not bounded.  Thus for every real number $M$ there exists an element $x \in [a,b]$ such that $|f(x)| > M$.
+
+In particular, for every natural number $n$, the set $\{ x \in [a,b]: |f(x)| \geq n \}$ is non-empty.  We can thus choose\footnote{Strictly speaking, this requires the axiom of choice, as in Lemma \ref{sup-is-limit}.  However, one can also proceed without the axiom of choice, by
+defining $x_n \coloneqq  \sup \{ x \in [a,b]: |f(x)| \geq n \}$, and using the continuity of $f$ to show that $|f(x_n)| \geq n$.  We leave the details to the reader.}
+a sequence $(x_n)_{n=0}^\infty$ in $[a,b]$ such that $|f(x_n)| \geq n$ for all $n$.    This sequence lies in $[a,b]$, and so by Theorem \ref{heine-borel} there exists a subsequence $(x_{n_j})_{j=0}^\infty$ which converges to some limit $L \in [a,b]$, where $n_0 < n_1 < n_2 < \dots$ is an increasing sequence of natural numbers.  In particular, we see that $n_j \geq j$ for all $j \in \N$ (why? Use induction).
+
+Since $f$ is continuous on $[a,b]$, it is continuous at $L$, and in particular we see that
+$$ \lim_{j \to \infty} f(x_{n_j}) = f(L).$$
+Thus the sequence $(f(x_{n_j}))_{j=0}^\infty$ is convergent, and hence it is bounded.  On the other hand, we know from the construction that $|f(x_{n_j})| \geq n_j \geq j$ for all $j$, and hence the sequence $(f(x_{n_j}))_{j=0}^\infty$ is not bounded, a contradiction.
+\end{proof}
+
+\begin{remark} There are two things about this proof that are worth noting.  Firstly, it shows how useful the Heine--Borel theorem (Theorem \ref{heine-borel}) is. Secondly, it is an indirect proof; it doesn't say \emph{how} to find the bound for $f$, but it shows that having $f$ unbounded leads to a contradiction.
+\end{remark}
+
+We now improve Lemma \ref{8.1} to say something more.
+
+\begin{definition}[Maxima and minima]\label{global-max}  Let $X$ be a set, let $f\colon X \to \R$ be a function, and let $x_0 \in X$.  We say that $f$ \emph{attains its maximum at $x_0$} if we have $f(x_0) \geq f(x)$ for all $x \in X$ (i.e., the value of $f$ at the point $x_0$ is larger than or equal to the value of $f$ at any other point in $X$).  We say that $f$ \emph{attains its minimum\index{minimum!of functions} at $x_0$} if we have $f(x_0) \leq f(x)$.
+\end{definition}
+
+\begin{remark} If a function attains its maximum somewhere, then it must be bounded from above (why?).  Similarly if it attains its minimum somewhere, then it must be bounded from below.  These notions of maxima and minima are \emph{global}; local versions will be defined in Definition \ref{local-max}.
+\end{remark}
+
+\begin{proposition}[Maximum principle]\label{max-principle}\index{maximum!principle}\index{maximum!of functions}  Let $a < b$ be real numbers, and let $f\colon [a,b] \to \R$ be a function continuous on $[a,b]$.  Then $f$ attains its maximum at some point $x_{max} \in [a,b]$, and also attains its minimum at some point $x_{min} \in [a,b]$.
+\end{proposition}
+
+\begin{remark} Strictly speaking, ``maximum principle'' is a misnomer, since the principle also concerns the minimum.  Perhaps a more precise name would have been ``extremum principle'';\index{extremum:|see{maximum, minimum}} the word ``extremum'' is used to denote either a maximum or a minimum.
+\end{remark}
+
+\begin{proof}  We shall just show that $f$ attains its maximum somewhere; the proof that it attains its minimum also is similar but is left to the reader.
+
+From Lemma \ref{8.1} we know that $f$ is bounded, thus there exists an $M$ such that $-M \leq f(x) \leq M$ for each $x \in [a,b]$.  Now let $E$ denote the set
+$$ E \coloneqq  \{ f(x): x \in [a,b] \}.$$
+(In other words, $E \coloneqq  f([a,b])$.)  By what we just said, this set is a subset of $[-M,M]$.  It is also non-empty, since it contains for instance the point $f(a)$.  Hence by the least upper bound principle, it has a supremum $\sup(E)$ which is a real number.
+
+Write $m \coloneqq  \sup(E)$.  By definition of supremum, we know that $y \leq m$ for all $y \in E$; by definition of $E$, this means that $f(x) \leq m$ for all $x \in [a,b]$.  Thus to show that $f$ attains its maximum somewhere, it will suffice to find an $x_{max} \in [a,b]$ such that $f(x_{max}) = m$. (Why will this suffice?)
+
+Let $n \geq 1$ be any integer.  Then $m - \frac{1}{n} < m = \sup(E)$.  As $\sup(E)$ is the least upper bound for $E$, $m - \frac{1}{n}$ cannot be an upper bound for $E$, thus there exists a $y \in E$ such that $m - \frac{1}{n} < y$.  By definition of $E$, this implies that there exists an $x \in [a,b]$ such that $m - \frac{1}{n} < f(x)$.
+
+We now choose a sequence $(x_n)_{n=1}^\infty$ by choosing, for each $n$, $x_n$ to be an element of $[a,b]$ such that $m - \frac{1}{n} < f(x_n)$.  (Again, this requires the axiom of choice; however it is possible to prove this principle without the axiom of choice.  For instance, you will see a better proof of this proposition using the notion of \emph{compactness} in Proposition 2.3.2 of \emph{Analysis II}.) This is a sequence in $[a,b]$; by the Heine--Borel theorem (Theorem \ref{heine-borel}), we can thus find a subsequence $(x_{n_j})_{j=1}^\infty$, where $n_1 < n_2 < \dots$, which converges to some limit $x_{max} \in [a,b]$.  Since $(x_{n_j})_{j=1}^\infty$ converges to $x_{max}$, and $f$ is continuous at $x_{max}$, we have as before that
+$$ \lim_{j \to \infty} f(x_{n_j}) = f(x_{max}).$$
+On the other hand, by construction we know that
+$$ f(x_{n_j}) > m - \frac{1}{n_j} \geq m - \frac{1}{j},$$
+and so by taking limits of both sides we see that
+$$ f(x_{max}) = \lim_{j \to \infty} f(x_{n_j}) \geq \lim_{j \to \infty} m - \frac{1}{j} = m.$$
+On the other hand, we know that $f(x) \leq m$ for all $x \in [a,b]$, so in particular $f(x_{max}) \leq m$.  Combining these two inequalities we see that $f(x_{max}) = m$ as desired.
+\end{proof}
+
+Note that the maximum principle does not prevent a function from attaining its maximum or minimum at more than one point.  For instance, the function $f(x) \coloneqq  x^2$ on the interval $[-2,2]$ attains its maximum at two different points, at $-2$ and at $2$.
+
+Let us write $\sup_{x \in [a,b]} f(x)$ as short-hand for $\sup \{ f(x): x \in [a,b] \}$, and similarly define $\inf_{x \in [a,b]} f(x)$.  The maximum principle thus asserts that $m \coloneqq  \sup_{x \in [a,b]} f(x)$ is a real number and is the \emph{maximum value} of $f$ on $[a,b]$, i.e., there is at least one point $x_{max}$ in $[a,b]$ for which $f(x_{max}) = m$, and for every other $x \in [a,b]$, $f(x)$ is less than or equal to $m$.  Similarly $\inf_{x \in [a,b]} f(x)$ is the minimum value of $f$ on $[a,b]$.
+
+We now know that on a closed interval, every continuous function is bounded and attains its maximum at least once and minimum at least once.  The same is not true for open or infinite intervals; see Exercise \ref{unbounded-ex}.
+
+\begin{remark} You may encounter a rather different ``maximum principle'' in complex analysis or partial differential equations, involving analytic functions and harmonic functions respectively, instead of continuous functions.  Those maximum principles are not directly related to this one (though they are also concerned with whether maxima exist, and where the maxima are located).
+\end{remark}
+
+\begin{exer}
+
+\begin{exercise}\label{unbounded-ex} Give examples of
+
+\begin{itemize}
+
+\item[\textup{(}a\textup{)}] a function $f\colon (1,2) \to \R$ which is continuous and bounded, attains its minimum somewhere, but does not attain its maximum anywhere;
+
+\item[\textup{(}b\textup{)}] a function $f\colon [0, +\infty) \to \R$ which is continuous, bounded, attains its maximum somewhere, but does not attain its minimum anywhere;
+
+\item[\textup{(}c\textup{)}] a function $f\colon [-1,1] \to \R$ which is bounded but does not attain its minimum anywhere or its maximum anywhere;
+
+\item[\textup{(}d\textup{)}] a function $f\colon [-1,1] \to \R$ which has no upper bound and no lower bound.
+\end{itemize}
+Explain why none of the examples you construct violate the maximum principle.  (\emph{Note:} read the assumptions of that principle \emph{carefully}!)
+\end{exercise}
+
+\begin{exercise} If $f,g \colon X \to \R$ are bounded functions, show that $f+g$, $f-g$, and $f \cdot g$ are also bounded functions.  If we furthermore assume that $g(x) \neq 0$ for all $x \in X$, is it true that $f/g$ is bounded?  Prove this or give a counterexample.
+\end{exercise}
+
+\end{exer}
+
+\section{The intermediate value theorem}
+
+We have just shown that a continuous function on a closed interval attains both its maximum value and its minimum value.  We now show that $f$ also attains every value in between.  To do this, we first prove a very intuitive theorem:
+
+\begin{theorem}[Intermediate value theorem]\label{intermediate-thm}\index{intermediate value theorem}  Let $a < b$, and let $f\colon [a,b] \to \R$ be a continuous function on $[a,b]$.  Let $y$ be a real number between $f(a)$ and $f(b)$, i.e., either $f(a) \leq y \leq f(b)$ or $f(a) \geq y \geq f(b)$.  Then there exists $c \in [a,b]$ such that $f(c) = y$.
+\end{theorem}
+
+\begin{proof}  We have two cases: $f(a) \leq y \leq f(b)$ or $f(a) \geq y \geq f(b)$.  We will assume the former, that $f(a) \leq y \leq f(b)$; the latter is proven similarly and is left to the reader.
+
+If $y = f(a)$ or $y = f(b)$ then the claim is easy, as one can simply set $c=a$ or $c=b$, so we will assume that $f(a) < y < f(b)$. Let $E$ denote the set
+$$ E \coloneqq  \{ x \in [a,b]: f(x) < y \}.$$
+Clearly $E$ is a subset of $[a,b]$, and is hence bounded.  Also, since $f(a) < y$, we see that $a$ is an element of $E$, so $E$ is non-empty.  By the least upper bound principle, the supremum
+$$ c \coloneqq  \sup(E)$$
+is thus finite. Since $E$ is bounded by $b$, we know that $c \leq b$; since $E$ contains $a$, we know that $c \geq a$.  Thus we have $c \in [a,b]$.  To complete the proof we now show that $f(c) = y$. The idea is to work from the left of $c$ to show that $f(c) \leq y$, and to work from the right of $c$ to show that $f(c) \geq y$.
+
+Let $n \geq 1$ be an integer.  The number $c-\frac{1}{n}$ is less than $c = \sup(E)$ and hence cannot be an upper bound for $E$.  Thus there exists a point, call it $x_n$, which lies in $E$ and which is greater than $c-\frac{1}{n}$.  Also $x_n \leq c$ since $c$ is an upper bound for $E$.  Thus
+$$ c - \frac{1}{n} \leq x_n \leq c.$$
+By the squeeze test (Corollary \ref{3.29}) we thus have $\lim_{n \to \infty} x_n = c$.  Since $f$ is continuous at $c$, this implies that $\lim_{n \to \infty} f(x_n) = f(c)$.  But since $x_n$ lies in $E$ for every $n$, we have $f(x_n) < y$ for every $n$.  By the comparison principle (Lemma \ref{3.28}) we thus have $f(c) \leq y$.  Since $f(b) > f(c)$, we conclude $c \neq b$.
+
+Since $c \neq b$ and $c \in [a,b]$, we must have $c < b$.  In particular there is an $N > 0$ such that $c + \frac{1}{n} < b$ for all $n > N$ (since $c + \frac{1}{n}$ converges to $c$ as $n \to \infty$).   Since $c$ is the supremum of $E$ and $c+\frac{1}{n} > c$, we thus have $c + \frac{1}{n} \not \in E$ for all $n > N$.  Since $c + \frac{1}{n} \in [a,b]$, we thus have $f(c+\frac{1}{n}) \geq y$ for all $n \geq N$.  But $c + \frac{1}{n}$ converges to $c$, and $f$ is continuous at $c$, thus $f(c) \geq y$.  But we already knew that $f(c) \leq y$, thus $f(c) = y$, as desired.
+\end{proof}
+
+The intermediate value theorem says that if $f$ takes the values $f(a)$ and $f(b)$, then it must also take all the values in between.  Note that if $f$ is not assumed to be continuous, then the intermediate value theorem no longer applies.  For instance, if $f\colon [-1,1] \to \R$ is the function
+$$ f(x) \coloneqq  \left\{\begin{array}{ll}
+-1 & \text{ if } x \leq 0 \\
+1 & \text{ if } x > 0
+\end{array}\right.$$
+then $f(-1) = -1$, and $f(1) = 1$, but there is no $c \in [-1,1]$ for which $f(c) = 0$.  Thus if a function is discontinuous, it can ``jump'' past intermediate values; however continuous functions cannot do so.
+
+\begin{remark} A continuous function may take an intermediate value multiple times.  For instance, if $f\colon [-2, 2] \to \R$ is the function $f(x) \coloneqq  x^3 - x$, then $f(-2) = -6$ and $f(2) = 6$, so we know that there exists a $c \in [-2,2]$ for which $f(c) = 0$.  In fact, in this case there exists three such values of $c$: we have $f(-1) = f(0) = f(1) = 0$.
+\end{remark}
+
+\begin{remark} The intermediate value theorem gives another way to show that one can take $n^{th}$ roots of a number.  For instance, to construct the square root of 2, consider the function $f\colon [0,2] \to \R$ defined by $f(x) = x^2$.  This function is continuous, with $f(0) = 0$ and $f(2) = 4$.  Thus there exists a $c \in [0,2]$ such that $f(c) = 2$, i.e., $c^2 = 2$.  (This argument does not show that there is just one square root of 2, but it does prove that there is \emph{at least} one square root of 2.)
+\end{remark}
+
+\begin{corollary}[Images of continuous functions]\label{8.2}  Let $a < b$, and let $f\colon [a,b] \to \R$ be a continuous function on $[a,b]$.  Let $M \coloneqq  \sup_{x \in [a,b]} f(x)$ be the maximum value of $f$, and let $m \coloneqq  \inf_{x \in [a,b]} f(x)$ be the minimum value.  Let $y$ be a real number between $m$ and $M$ (i.e., $m \leq y \leq M$).  Then there exists a $c \in [a,b]$ such that $f(c) = y$.  Furthermore, we have $f([a,b]) = [m, M]$.
+\end{corollary}
+
+\begin{proof} See Exercise \ref{ex8.2}.
+\end{proof}
+
+\begin{exer}
+
+\begin{exercise}\label{ex8.2}  Prove Corollary \ref{8.2}.  (\emph{Hint:} you may need Exercise \ref{restriction-continuous}
+in addition to the intermediate value theorem.)
+\end{exercise}
+
+\begin{exercise} Let $f\colon [0,1] \to [0,1]$ be a continuous function.  Show that there exists a real number $x$ in $[0,1]$ such that $f(x) = x$.  (\emph{Hint:} apply the intermediate value theorem to the% {\pagebreak}
+ function $f(x) - x$.)  This point $x$ is known as a \emph{fixed point}\index{fixed point theorem} of $f$, and this result is a basic example of a \emph{fixed point theorem}, which play an important r\^ole in certain types of analysis.
+\end{exercise}
+
+\end{exer}
+
+\section{Monotonic functions}\index{monotone (increasing or decreasing)!function}
+
+We now discuss a class of functions which is distinct from the class of continuous functions, but has somewhat similar properties: the class of monotone (or monotonic) functions.
+
+\begin{definition}[Monotonic functions]  Let $X$ be a subset of $\R$, and let $f\colon X \to \R$ be a function.  We say that $f$ is \emph{monotone increasing} iff $f(y) \geq f(x)$ whenever $x, y \in X$ and $y > x$.  We say that $f$ is \emph{strictly monotone increasing} iff $f(y) > f(x)$ whenever $x,y \in X$ and $y > x$.  Similarly, we say $f$ is \emph{monotone decreasing} iff $f(y) \leq f(x)$ whenever $x,y \in X$ and $y > x$, and \emph{strictly monotone decreasing} iff $f(y) < f(x)$ whenever $x,y \in X$ and $y > x$.  We say that $f$ is \emph{monotone} if it is monotone increasing or monotone decreasing, and \emph{strictly monotone} if it is strictly monotone increasing or strictly monotone decreasing.
+\end{definition}
+
+\begin{examples} The function $f(x) \coloneqq  x^2$, when restricted to the domain $[0, +\infty)$, is strictly monotone increasing (why?), but when restricted instead to the domain $(-\infty, 0]$, is strictly monotone decreasing (why?).  Thus the function is strictly monotone on both $(-\infty,0]$ and $[0, +\infty)$, but is not strictly monotone (or monotone) on the full real line $(-\infty, +\infty)$.  Note that if a function is strictly monotone on a domain $X$, it is automatically monotone as well on the same domain $X$.  The constant function $f(x) \coloneqq  6$, when restricted to an arbitrary domain $X \subseteq \R$, is both monotone increasing and monotone decreasing, but is not strictly monotone (unless $X$ consists of at most one point - why?).
+\end{examples}
+
+Continuous functions are not necessarily monotone (consider for instance the function $f(x) = x^2$ on $\R$), and monotone functions are not necessarily continuous; for instance, consider the function $f\colon [-1,1] \to \R$ defined earlier by
+$$ f(x) \coloneqq  \left\{\begin{array}{ll}
+-1 & \text{ if } x \leq 0 \\
+1 & \text{ if } x > 0.
+\end{array}\right.$$
+Monotone functions obey the maximum principle (Exercise \ref{ex8.monotone}), but not the intermediate value principle (Exercise \ref{ex8.intermediate}).  On the other hand, it is possible for a monotone function to have many, many discontinuities (Exercise \ref{ex8.discontinuous}).
+
+If a function is both strictly monotone and continuous, then it has many nice properties.  In particular, it is invertible:
+
+\begin{proposition}\label{8.3}  Let $a < b$ be real numbers, and let $f\colon [a,b] \to \R$ be a function which is both continuous and strictly monotone increasing.  Then $f$ is a bijection from $[a,b]$ to $[f(a), f(b)]$, and the inverse $f^{-1}: [f(a), f(b)] \to [a,b]$ is also continuous and strictly monotone increasing.
+\end{proposition}
+
+\begin{proof}  See Exercise \ref{ex8.3}.
+\end{proof}
+
+There is a similar Proposition for functions which are strictly monotone decreasing; see Exercise \ref{ex8.3}.
+
+\begin{example} Let $n$ be a positive integer and $R > 0$.  Since the function $f(x) \coloneqq  x^n$ is strictly increasing on the interval $[0,R]$, we see from Proposition \ref{8.3} that this function is a bijection from $[0,R]$ to $[0, R^n]$, and hence there is an inverse from $[0,R^n]$ to $[0,R]$.  This can be used to give an alternate means to construct the $n^{th}$ root $x^{1/n}$ of a number $x \in [0,R]$ than what was done in Lemma \ref{lemma-root}.
+\end{example}
+
+\begin{exer}
+
+\begin{exercise}\label{ex8.monotone}  Explain why the maximum principle remains true if the hypothesis that $f$ is continuous is replaced with $f$ being monotone, or with $f$ being strictly monotone.  (You can use the same explanation for both cases.)
+\end{exercise}
+
+\begin{exercise}\label{ex8.intermediate}  Give an example to show that the intermediate value theorem becomes false if the hypothesis that $f$ is continuous is replaced with $f$ being monotone, or with $f$ being strictly monotone.  (You can use the same counterexample for both cases.)
+\end{exercise}
+
+\begin{exercise} Let $a < b$ be real numbers, and let $f\colon [a,b] \to \R$ be a function which is both continuous and one-to-one.  Show that $f$ is strictly monotone.  (\emph{Hint:} divide into the three cases $f(a) < f(b)$, $f(a) = f(b)$, $f(a) > f(b)$.  The second case leads directly to a contradiction.  In the first case, use contradiction and the intermediate value theorem to show that $f$ is strictly monotone increasing; in the third case, argue similarly to show $f$ is strictly monotone decreasing.)
+\end{exercise}
+
+\begin{exercise}\label{ex8.3} Prove Proposition \ref{8.3}.  (\emph{Hint:} to show that $f^{-1}$ is continuous, it is easiest to use the ``epsilon-delta'' definition of continuity, Proposition \ref{7.10}(c).)  Is the proposition still true if
+the continuity assumption is dropped, or if strict monotonicity is replaced just by monotonicity?  How should one
+modify the proposition to deal with strictly monotone decreasing functions instead of strictly monotone increasing functions?
+\end{exercise}
+
+\begin{exercise}\label{ex8.discontinuous}  In this exercise we give an example of a function which has a discontinuity at every rational point, but is continuous at every irrational.  Since the rationals are countable, we can write them as $\Q = \{ q(0), q(1), q(2), \dots \}$, where $q: \N \to \Q$ is a bijection from $\N$ to $\Q$.  Now define a function $g\colon \Q \to \R$ by setting $g(q(n)) \coloneqq  2^{-n}$ for each natural number $n$; thus $g$ maps $q(0)$ to $1$, $q(1)$ to $2^{-1}$, etc.  Since $\sum_{n = 0}^\infty 2^{-n}$ is absolutely convergent, we see that $\sum_{r \in \Q} g(r)$ is also absolutely convergent.  Now define the function $f\colon \R \to \R$ by
+$$ f(x) \coloneqq  \sum_{r \in \Q: r < x} g(r).$$
+Since $\sum_{r \in \Q} g(r)$ is absolutely convergent, we know that $f(x)$ is well-defined for every real number $x$.
+
+\begin{itemize}
+
+\item[\textup{(}a\textup{)}] Show that $f$ is strictly monotone increasing.  (\emph{Hint:} you will need Proposition \ref{2.25}.)
+
+\item[\textup{(}b\textup{)}] Show that for every rational number $r$, $f$ is discontinuous at $r$.  (\emph{Hint:} since $r$ is rational, $r = q(n)$ for some natural number $n$.  Show that $f(x) \geq f(r) + 2^{-n}$ for all $x > r$.)
+
+\item[\textup{(}c\textup{)}] Show that for every irrational number $x$, $f$ is continuous at $x$.  (\emph{Hint:} first demonstrate that the functions $$f_n(y) \coloneqq  \sum_{r \in \Q: r < y, g(r) \geq 2^{-n}} g(r)$$ are continuous at $x$, and that
+$|f(x)-f_n(x)| \leq 2^{-n}$.)
+
+\end{itemize}
+\end{exercise}
+
+\end{exer}
+
+\section{Uniform continuity}
+
+We know that a continuous function on a closed interval $[a,b]$ remains bounded (and in fact attains its maximum and minimum, by the maximum principle).
+However, if we replace the closed interval by an open interval, then continuous functions need not be bounded any more.  An example is the function $f\colon (0,2) \to \R$ defined by $f(x) \coloneqq  1/x$.  This function is continuous at every point in $(0,2)$, and is hence continuous on $(0,2)$, but is not bounded. Informally speaking, the problem here is that while the function is indeed continuous at every point in the open interval $(0,2)$, it becomes ``less and less'' continuous as one approaches the endpoint 0.
+
+Let us analyze this phenomenon further, using the ``epsilon-delta'' definition of continuity - Proposition \ref{7.10}(c).  We know that if $f\colon X \to \R$ is continuous at a point $x_0$, then for every $\eps > 0$ there exists a $\delta$ such that $f(x)$ will be $\eps$-close to $f(x_0)$ whenever $x \in X$ is $\delta$-close to $x_0$.  In other words, we can force $f(x)$ to be $\eps$-close to $f(x_0)$ if we ensure that $x$ is sufficiently close to $x_0$.  One way of thinking about this is that around every point $x_0$ there is an ``island of stability'' $[x_0-\delta, x_0+\delta]$, where the function $f(x)$ doesn't stray by more than $\eps$ from $f(x_0)$.
+
+\begin{example} Take the function $f(x) \coloneqq  1/x$ mentioned above at the point $x_0 = 1$.  In order to ensure that $f(x)$ is $0.1$-close to $f(x_0)$, it suffices to take $x$ to be $1/11$-close to $x_0$, since if $x$ is $1/11$-close to $x_0$ then $10/11 < x < 12/11$, and so $11/12 < f(x) < 11/10$, and so $f(x)$ is $0.1$-close to $f(x_0)$.  Thus the ``$\delta$'' one needs to make $f(x)$ $0.1$-close to $f(x_0)$ is about $1/11$ or so, at the point $x_0 = 1$.
+
+Now let us look instead at the point $x_0 = 0.1$.  The function $f(x) = 1/x$ is still continuous here, but we shall see the continuity is much worse.  In order to ensure that $f(x)$ is $0.1$-close to $f(x_0)$, we need $x$ to be $1/1010$-close to $x_0$. Indeed, if $x$ is $1/1010$ close to $x_0$, then $10/101 < x < 102/1010$, and so $9.901 < f(x) < 10.1$, so $f(x)$ is $0.1$-close to $f(x_0)$.  Thus one needs a much smaller ``$\delta$'' for the same value of $\eps$ - i.e., $f(x)$ is much more ``unstable'' near $0.1$ than it is near $1$, in the sense that there is a much smaller ``island of stability'' around $0.1$ as there is around $1$ (if one is interested in keeping $f(x)$ $0.1$-stable).
+\end{example}
+
+On the other hand, there are other continuous functions which do not exhibit this behavior.  Consider the function $g\colon (0,2) \to \R$ defined by $g(x) \coloneqq  2x$.  Let us fix $\eps = 0.1$ as before, and investigate the island of stability around $x_0 = 1$.  It is clear that if $x$ is $0.05$-close to $x_0$, then $g(x)$ is $0.1$-close to $g(x_0)$; in this case we can take $\delta$ to be $0.05$ at $x_0 = 1$.  And if we move $x_0$ around, say if we set $x_0$ to $0.1$ instead, the $\delta$ does not change - even when $x_0$ is set to $0.1$ instead of $1$, we see that $g(x)$ will stay $0.1$-close to $g(x_0)$ whenever $x$ is $0.05$-close to $x_0$.  Indeed, the same $\delta$ works for every $x_0$.  When this happens, we say that the function $g$ is \emph{uniformly continuous}.  More precisely:
+
+\begin{definition}[Uniform continuity]\label{def-uc}\index{uniform continuity}  Let $X$ be a subset of $\R$, and let $f\colon X \to \R$ be a function.  We say that $f$ is \emph{uniformly continuous} if, for every $\eps > 0$, there exists a $\delta > 0$ such that $f(x)$ and $f(x_0)$ are $\eps$-close whenever $x, x_0 \in X$ are two points in $X$ which are $\delta$-close.
+\end{definition}
+
+\begin{remark}  This definition should be compared with the notion of continuity.  From Proposition \ref{7.10}(c), we
+know that a function $f$ is \emph{continuous} if for every $\eps > 0$, and every $x_0 \in X$, there is a $\delta > 0$ such that $f(x)$ and $f(x_0)$ are $\eps$-close whenever $x \in X$ is $\delta$-close to $x_0$.  The difference between uniform continuity %{\pagebreak}
+and continuity is that in uniform continuity one can take a single $\delta$ which works for all $x_0 \in X$; for ordinary continuity, each $x_0 \in X$ might use a different $\delta$.  Thus every uniformly continuous function is continuous, but not conversely.
+\end{remark}
+
+\begin{example}(Informal)  The function $f\colon (0,2) \to \R$ defined by $f(x) \coloneqq  1/x$ is continuous on $(0,2)$, but not uniformly continuous, because the continuity (or more precisely, the dependence of $\delta$ on $\eps$) becomes worse and worse as $x \to 0$.  (We will make this more precise in Example \ref{1x-ex}.)
+\end{example}
+
+Recall that the notions of adherent point and of continuous function had several equivalent formulations; both had ``epsilon-delta'' type formulations (involving the notion of $\eps$-closeness), and both had ``sequential'' formulations (involving the convergence of sequences); see Lemma \ref{7.5} and Proposition \ref{7.6}.  The concept of uniform continuity can similarly be phrased in a sequential formulation, this time using the concept of \emph{equivalent sequences} (cf. Definition \ref{equiv-seq}, but we now generalize to sequences of real numbers instead of rationals):
+
+\begin{definition}[Equivalent sequences]\label{def.equiv}\index{equivalence!of sequences}  Let $m$ be an integer, let $(a_n)_{n=m}^\infty$ and $(b_n)_{n=m}^\infty$ be two sequences of real numbers, and let $\eps > 0$ be given.  We say that $( a_n )_{n=m}^\infty$ is \emph{$\eps$-close} to $( b_n )_{n=m}^\infty$ iff $a_n$ is $\eps$-close to $b_n$ for each $n \geq m$.  We say that $( a_n )_{n=m}^\infty$ is \emph{eventually $\eps$-close} to $( b_n )_{n=m}^\infty$ iff there exists an $N \geq m$ such that the sequences $(a_n)_{n=N}^\infty$ and $(b_n)_{n=N}^\infty$ are $\eps$-close.  Two sequences $(a_n)_{n=m}^\infty$ and $(b_n)_{n=m}^\infty$ are \emph{equivalent} iff for each $\eps > 0$, the sequences $(a_n)_{n=m}^\infty$ and $(b_n)_{n=m}^\infty$ are eventually $\eps$-close.
+\end{definition}
+
+\begin{remark} One could debate whether $\eps$ should be assumed to be rational or real, but a minor modification of Proposition \ref{3.15} shows that this does not make any difference to the above definitions.
+\end{remark}
+
+The notion of equivalence can 	be phrased more succinctly using our language of limits:
+
+\begin{lemma}\label{8.4}  Let $(a_n)_{n=1}^\infty$ and $(b_n)_{n=1}^\infty$ be sequences of real numbers \textup{(}not necessarily bounded or convergent\textup{)}.  Then $(a_n)_{n=1}^\infty$ and $(b_n)_{n=1}^\infty$ are equivalent if and only if $\lim_{n \to \infty} (a_n - b_n) = 0$.
+\end{lemma}
+
+\begin{proof}  See Exercise \ref{ex8.4}.%{\pagebreak}
+\end{proof}
+
+Meanwhile, the notion of uniform continuity can be phrased using equivalent sequences:
+
+\begin{proposition}\label{8.5}  Let $X$ be a subset of $\R$, and let $f\colon X \to \R$ be a function.  Then the following two statements are logically equivalent:
+
+\begin{itemize}
+
+\item[\textup{(}a\textup{)}] $f$ is uniformly continuous on $X$.
+
+\item[\textup{(}b\textup{)}] Whenever $(x_n)_{n=0}^\infty$ and $(y_n)_{n=0}^\infty$ are two equivalent sequences consisting of elements of $X$, the sequences $(f(x_n))_{n=0}^\infty$ and $(f(y_n))_{n=0}^\infty$ are also equivalent.
+
+\end{itemize}
+
+\end{proposition}
+
+\begin{proof}  See Exercise \ref{ex8.5}.
+\end{proof}
+
+\begin{remark} The reader should compare this with Proposition \ref{7.6}.  Proposition \ref{7.6} asserted that if $f$ was continuous, then $f$ maps convergent sequences to convergent sequences.  In contrast, Proposition \ref{8.5} asserts that if $f$ is \emph{uniformly} continuous, then $f$ maps \emph{equivalent} pairs of sequences to equivalent pairs of sequences.  To see how the two Propositions are connected, observe from Lemma \ref{8.4} that $(x_n)_{n=0}^\infty$ will converge to $x_*$ if and only if the sequences $(x_n)_{n=0}^\infty$ and $(x_*)_{n=0}^\infty$ are equivalent.
+\end{remark}
+
+\begin{example}\label{1x-ex} Consider the function $f\colon (0,2) \to \R$ defined by $f(x) \coloneqq  1/x$ considered earlier.  From Lemma \ref{8.4} we see that the sequence $(1/n)_{n=1}^\infty$ and $(1/2n)_{n=1}^\infty$ are equivalent sequences in $(0,2)$.  However, the sequences $(f(1/n))_{n=1}^\infty$ and $(f(1/2n))_{n=1}^\infty$ are not equivalent (why?  Use Lemma \ref{8.4} again).  So by Proposition \ref{8.5}, $f$ is not uniformly continuous. (These sequences start at 1 instead of 0, but the reader can easily see that this makes no difference to the above discussion.)
+\end{example}
+
+\begin{example}  Consider the function $f\colon \R \to \R$ defined by $f(x) \coloneqq  x^2$.  This is a continuous function on $\R$, but it turns out not to be uniformly continuous; in some sense the continuity gets ``worse and worse'' as one approaches infinity.  One way to quantify this is via Proposition \ref{8.5}.  Consider the sequences $(n)_{n=1}^\infty$ and $(n + \frac{1}{n})_{n=1}^\infty$.  By Lemma \ref{8.4}, these sequences are equivalent.  But the sequences $(f(n))_{n=1}^\infty$ and $(f(n+\frac{1}{n}))_{n=1}^\infty$ are not equivalent, since $f(n+\frac{1}{n}) =\break n^2 + 2 + \frac{1}{n^2} = f(n) + 2 + \frac{1}{n^2}$ does not become eventually $2$-close to $f(n)$.  By Proposition \ref{8.5} we can thus conclude that $f$ is not uniformly continuous.
+\end{example}
+
+Another property of uniformly continuous functions is that they map Cauchy sequences to Cauchy sequences.
+
+\begin{proposition}\label{8.6}  Let $X$ be a subset of $\R$, and let $f\colon X \to \R$ be a uniformly continuous function.  Let $(x_n)_{n=0}^\infty$ be a Cauchy sequence consisting entirely of elements in $X$.  Then $(f(x_n))_{n=0}^\infty$ is also a Cauchy sequence.
+\end{proposition}
+
+\begin{proof}  See Exercise \ref{ex8.6}.
+\end{proof}
+
+\begin{example}   Once again, we demonstrate that the function $f\colon (0,2) \to \R$ defined by $f(x) \coloneqq  1/x$ is not uniformly continuous.  The sequence $(1/n)_{n=1}^\infty$ is a Cauchy sequence in $(0,2)$, but the sequence $(f(1/n))_{n=1}^\infty$ is not a Cauchy sequence (why?).  Thus by Proposition \ref{8.6}, $f$ is not uniformly continuous.
+\end{example}
+
+\begin{corollary}\label{8.7}  Let $X$ be a subset of $\R$, let $f\colon X \to \R$ be a uniformly continuous function, and let $x_0$ be an adherent point of $X$.  Then the limit $\lim_{x \to x_0; x \in X} f(x)$ exists \textup{(}in particular, it is a real number\textup{)}.
+\end{corollary}
+
+\begin{proof}  See Exercise \ref{ex8.7}.
+\end{proof}
+
+We now show that a uniformly continuous function will map bounded sets to bounded sets.
+
+\begin{proposition}\label{8.8}  Let $X$ be a subset of $\R$, and let $f\colon X \to \R$ be a uniformly continuous function.  Suppose that $E$ is a bounded subset of $X$.  Then $f(E)$ is also bounded.
+\end{proposition}
+
+\begin{proof}  See Exercise \ref{ex8.8}.
+\end{proof}
+
+As we have just seen repeatedly, not all continuous functions are uniformly continuous.  However, if the domain of the function is a closed interval, then continuous functions are in fact uniformly continuous:
+
+\begin{theorem}\label{8.9}  Let $a < b$ be real numbers, and let $f\colon [a,b] \to \R$ be a function which is continuous on $[a,b]$.  Then $f$ is also uniformly continuous.
+\end{theorem}
+
+\begin{proof}  Suppose for sake of contradiction that $f$ is not uniformly continuous.  By Proposition \ref{8.5}, there must therefore exist two equivalent sequences $(x_n)_{n=0}^\infty$ and $(y_n)_{n=0}^\infty$ in $[a,b]$ such that the sequences $(f(x_n))_{n=0}^\infty$ and $(f(y_n))_{n=0}^\infty$ are not equivalent.  In particular, we can find an $\eps > 0$ such that $(f(x_n))_{n=0}^\infty$ and $(f(y_n))_{n=0}^\infty$ are not eventually $\eps$-close.
+
+Fix this value of $\eps$, and let $E$ be the set
+$$ E \coloneqq  \{ n \in \N: f(x_n) \text{ and } f(y_n) \text{ are not } \eps\text{-close} \}.$$
+We must have $E$ infinite, since if $E$ were finite then $(f(x_n))_{n=0}^\infty$ and $(f(y_n))_{n=0}^\infty$ would be eventually $\eps$-close (why?).  By Proposition \ref{3.2}, $E$ is countable; in fact from the proof of that proposition we see that we can find an infinite sequence
+$$ n_0< n_1< n_2< \dots$$
+consisting entirely of elements in $E$.  In particular, we have
+\begin{equation}\label{f-far}
+ |f(x_{n_j}) - f(y_{n_j})| > \eps \text{ for all } j \in \N.
+\end{equation}
+On the other hand, the sequence $(x_{n_j})_{j=0}^\infty$ is a sequence in $[a,b]$, and so by the Heine--Borel theorem
+(Theorem \ref{heine-borel}) there must be a subsequence $(x_{n_{j_k}})_{k=0}^\infty$ which converges to some limit $L$ in $[a,b]$.  In particular, $f$ is continuous at $L$, and so by Proposition \ref{7.10},
+\begin{equation}\label{f-conv}
+\lim_{k \to \infty} f(x_{n_{j_k}}) = f(L).
+\end{equation}
+Note that $(x_{n_{j_k}})_{k=0}^\infty$ is a subsequence of $(x_n)_{n=0}^\infty$, and $(y_{n_{j_k}})_{k=0}^\infty$ is a subsequence of $(y_n)_{n=0}^\infty$, by Lemma \ref{6.1}.  On the other hand, from Lemma \ref{8.4} we have
+$$ \lim_{n \to \infty} (x_n - y_n) = 0.$$
+By Proposition \ref{6.2}, we thus have
+$$ \lim_{k \to \infty} (x_{n_{j_k}} - y_{n_{j_k}}) = 0.$$
+Since $x_{n_{j_k}}$ converges to $L$ as $k \to \infty$, we thus have by limit laws
+$$ \lim_{k \to \infty} y_{n_{j_k}} = L$$
+and hence by continuity of $f$ at $L$
+$$ \lim_{k \to \infty} f(y_{n_{j_k}}) = f(L).$$
+Subtracting this from \eqref{f-conv} using limit laws, we obtain
+$$ \lim_{k \to \infty} (f(x_{n_{j_k}}) - f(y_{n_{j_k}})) = 0.$$
+But this contradicts \eqref{f-far} (why?).  From this contradiction we conclude that $f$ is in fact uniformly continuous.
+\end{proof}
+
+\begin{remark} One should compare Lemma \ref{8.1}, Proposition \ref{8.8}, and Theorem \ref{8.9} with each other.  Note in particular that the lemma follows from combining the proposition with the theorem.
+\end{remark}
+
+\begin{exer}
+
+\begin{exercise}\label{ex8.4} Prove Lemma \ref{8.4}.
+\end{exercise}
+
+\begin{exercise}\label{ex8.5} Prove Proposition \ref{8.5}. (\emph{Hint:} you should avoid Lemma \ref{8.4}, and instead go back to the definition of equivalent sequences in Definition \ref{def.equiv}.)
+\end{exercise}
+
+\begin{exercise}\label{ex8.6} Prove Proposition \ref{8.6}. (\emph{Hint:} use Definition \ref{def-uc} directly.)
+\end{exercise}
+
+\begin{exercise}\label{ex8.7} Use Proposition \ref{8.6} to prove Corollary \ref{8.7}.  Use this corollary to give
+an alternate demonstration of the results in Example \ref{1x-ex}.
+\end{exercise}
+
+\begin{exercise}\label{ex8.8} Prove Proposition \ref{8.8}. (\emph{Hint:} mimic the proof of Lemma \ref{8.1}.  At some point you will need either Proposition \ref{8.6} or Corollary \ref{8.7}.)
+\end{exercise}
+
+\begin{exercise}
+Let $X, Y, Z$ be subsets of $\R$.  Let $f\colon X \to Y$ be a function which is uniformly continuous on $X$, and let $g\colon Y \to Z$ be a function which is uniformly continuous on $Y$.  Show that the function $g \circ f\colon X \to Z$ is uniformly continuous on $X$.
+\end{exercise}
+
+\end{exer}
+
+\section{Limits at infinity}
+
+Until now, we have discussed what it means for a function $f\colon X \to \R$ to have a limit as $x \to x_0$ as long as $x_0$ is a \emph{real} number.  We now briefly discuss what it would mean to take limits when $x_0$ is equal to $+\infty$ or $-\infty$.  (This is part of a more general theory of continuous functions on a topological space; see Section 2.5 of \emph{Analysis II}.)
+
+First, we need a notion of what it means for $+\infty$ or $-\infty$ to be adherent to a set.
+
+\begin{definition}[Infinite adherent points]\index{adherent point!infinite}  Let $X$ be a subset of $\R$.  We say that $+\infty$ is \emph{adherent} to $X$ iff for every $M \in \R$ there exists an $x \in X$ such that $x > M$; we say that $-\infty$ is \emph{adherent} to $X$ iff for every $M \in \R$ there exists an $x \in X$ such that $x < M$.
+\end{definition}
+
+In other words, $+\infty$ is adherent to $X$ iff $X$ has no upper bound, or equivalently iff $\sup(X) = +\infty$.  Similarly $-\infty$ is adherent to $X$ iff $X$ has no lower bound, or iff $\inf(X) = -\infty$.  Thus a set is bounded if and only if $+\infty$ and $-\infty$ are not adherent points.
+
+\begin{remark} This definition may seem rather different from Definition \ref{adherent-def}, but can be unified
+using the topological structure of the extended real line $\R^*$, which we will not discuss here.
+\end{remark}
+
+\begin{definition}[Limits at infinity]\label{limit-infinity}\index{limit!at infinity} Let $X$ be a subset of $\R$ with $+\infty$ as an adherent point, and let $f\colon X \to \R$ be a function.  We say that $f(x)$ \emph{converges to} $L$ as $x \to +\infty$ in $X$, and write $\lim_{x \to +\infty; x \in X} f(x) = L$, iff for every $\eps > 0$ there exists an $M$ such that $f$ is $\eps$-close to $L$ on $X \cap (M,+\infty)$ (i.e., $|f(x) - L| \leq \eps$ for all $x \in X$ such that $x > M$).  Similarly we say that $f(x)$ \emph{converges to} $L$ as $x \to -\infty$ iff for every $\eps > 0$ there exists an $M$ such that $f$ is $\eps$-close to $L$ on $X \cap (-\infty, M)$.
+\end{definition}
+
+\begin{example}  Let $f\colon (0, +\infty) \to \R$ be the function $f(x) \coloneqq  1/x$.  Then we have $\lim_{x \to +\infty; x \in (0, +\infty)} 1/x = 0$. (Can you see why, from the definition?)
+\end{example}
+
+One can do many of the same things with these limits at infinity as we have been doing with limits at other points $x_0$; for instance, it turns out that all of the limit laws continue to hold.  However, as we will not be using these limits much in this text, we will not devote much attention to these matters. We will note though that this definition
+is consistent with the notion of a limit $\lim_{n \to \infty} a_n$ of a sequence (Exercise \ref{limits-equivalent}).
+
+\begin{exer}
+
+\begin{exercise}\label{limits-equivalent}  Let $(a_n)_{n=0}^\infty$ be a sequence of real numbers, then $a_n$ can also be thought of as a function from $\N$ to $\R$, which takes each natural number $n$ to a real number $a_n$.  Show that
+$$\lim_{n \to +\infty; n \in \N} a_n = \lim_{n \to \infty} a_n$$
+where the left-hand limit is defined by Definition \ref{limit-infinity} and the right-hand limit is defined by Definition \ref{limit-def}.  More precisely, show that if one of the above two limits exists then so does the other, and then they both have the same value.  Thus the two notions of limit here are compatible.
+\end{exercise}
+
+\end{exer}

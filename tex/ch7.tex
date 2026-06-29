@@ -1,0 +1,687 @@
+\chapter{Series}\label{series-chapter}
+
+Now that we have developed a reasonable theory of limits of sequences, we will use that theory to develop a theory of infinite series
+$$ \sum_{n=m}^\infty a_n = a_m + a_{m+1} + a_{m+2} + \dots.$$
+But before we develop infinite series, we must first develop the theory of finite series.
+
+\section{Finite series}\index{series!finite}
+
+\begin{definition}[Finite series] Let $m,n$ be integers, and let $(a_i)_{i=m}^n$ be a finite sequence of real numbers, assigning a real number $a_i$ to each integer $i$ between $m$ and $n$ inclusive (i.e., $m \leq i \leq n$).  Then we define the finite sum (or finite series) $\sum_{i=m}^n a_i$ by the recursive formula
+\begin{align*}
+\sum_{i=m}^n a_i &\coloneqq  0 \text{ whenever } n < m; \\
+\sum_{i=m}^{n+1} a_i &\coloneqq  \left(\sum_{i=m}^n a_i\right) + a_{n+1} \text{ whenever } n \geq m-1.
+\end{align*}
+\end{definition}
+
+Thus for instance we have the identities
+$$ \sum_{i=m}^{m-2} a_i = 0; \quad \sum_{i=m}^{m-1} a_i = 0; \quad \sum_{i=m}^m a_i = a_m;$$
+$$\sum_{i=m}^{m+1} a_i = a_m + a_{m+1}; \quad \sum_{i=m}^{m+2} a_i = a_m + a_{m+1} + a_{m+2}$$
+(why?).  Because of this,
+we sometimes express $\sum_{i=m}^n a_i$ less formally as
+$$ \sum_{i=m}^n a_i = a_m + a_{m+1} + \dots + a_n.$$
+
+\begin{remark} The difference between ``sum''\index{series!vs. sum} and ``series'' is a subtle linguistic one.  Strictly speaking, a series is an \emph{expression} of the form $\sum_{i=m}^n a_i$; this series is mathematically (but not semantically) equal to a real number, which is then the \emph{sum} of that series.  For instance, $1+2+3+4+5$ is a series, whose sum is 15; if one were to be very picky about semantics, one would not consider 15 a series and one would not consider $1+2+3+4+5$ a sum, despite the two expressions having the same value.  However, we will not be very careful about this distinction as it is purely linguistic and has no bearing on the mathematics; the expressions $1+2+3+4+5$ and $15$ are the same number, and thus \emph{mathematically} interchangeable, in the sense of the axiom of substitution (see Section \ref{equality-sec}), even if they are not semantically interchangeable.
+\end{remark}
+
+\begin{remark} Note that the variable $i$ (sometimes called the \emph{index of summation})\index{index of summation:|see{dummy variable}} is a \emph{bound variable}\index{bound variable} (sometimes called a \emph{dummy variable});\index{dummy variable:|see{bound variable}} the expression $\sum_{i=m}^n a_i$ does not actually depend on any quantity named $i$.  In particular, one can replace the index of summation $i$ with any other symbol, and obtain the same sum:
+$$ \sum_{i=m}^n a_i = \sum_{j=m}^n a_j.$$
+\end{remark}
+
+We list some basic properties of summation below.
+
+\begin{lemma}\label{5.8}\
+
+\begin{itemize}
+\item[\textup{(}a\textup{)}] Let $m,n,p$ be integers with $m \leq n+1$ and $n \leq p$ be integers, and let $a_i$ be a real number assigned to each integer $m \leq i \leq p$.  Then we have
+$$ \sum_{i=m}^n a_i + \sum_{i=n+1}^p a_i = \sum_{i=m}^p a_i.$$
+
+\item[\textup{(}b\textup{)}] Let $m, n$ be integers, $k$ be another integer, and let $a_i$ be a real number assigned to each integer $m \leq i \leq n$.  Then we have
+$$ \sum_{i=m}^n a_i = \sum_{j=m+k}^{n+k} a_{j-k}.$$
+
+\item[\textup{(}c\textup{)}] Let $m, n$ be integers, and let $a_i, b_i$ be real numbers assigned to each integer $m \leq i \leq n$.  Then we have
+$$ \sum_{i=m}^n (a_i + b_i) = \left(\sum_{i=m}^{n} a_i\right) + \left(\sum_{i=m}^{n} b_i\right).$$
+
+\item[\textup{(}d\textup{)}] Let $m, n$ be integers, and let $a_i$ be a real number assigned to each integer $m \leq i \leq n$, and let $c$ be another real number.  Then we have
+$$ \sum_{i=m}^n (c a_i) = c\left(\sum_{i=m}^{n} a_i\right).$$
+
+\item[\textup{(}e\textup{)}] (Triangle inequality for finite series)\index{triangle inequality!for finite series} Let $m, n$ be integers, and let $a_i$ be a real number assigned to each integer $m \leq i \leq n$.  Then we have
+$$ \left|\sum_{i=m}^n a_i\right| \leq \sum_{i=m}^n |a_i|.$$
+
+\item[\textup{(}f\textup{)}] (Comparison test for finite series)\index{comparison principle (or test)!for finite series} Let $m, n$ be integers, and let $a_i, b_i$ be real numbers assigned to each integer $m \leq i \leq n$.  Suppose that $a_i \leq b_i$ for all $m \leq i \leq n$.  Then we have
+$$ \sum_{i=m}^n a_i \leq \sum_{i=m}^n b_i.$$
+\end{itemize}
+\end{lemma}
+
+\begin{proof} See Exercise \ref{ex5.8}.
+\end{proof}
+
+\begin{remark} In the future we may omit some of the parentheses in series expressions, for instance we may write $\sum_{i=m}^n (a_i+b_i)$ simply as $\sum_{i=m}^n a_i + b_i$.  This is reasonably safe from being mis-interpreted, because the alternative interpretation $(\sum_{i=m}^n a_i) + b_i$ does not make any sense (the index $i$ in $b_i$ is meaningless outside of the summation, since $i$ is only a dummy variable).
+\end{remark}
+
+One can use finite series to also define summations over finite sets:
+
+\begin{definition}[Summations over finite sets]\index{series!finite}  Let $X$ be a finite set with $n$ elements (where $n \in \N$), and let $f\colon X \to \R$ be a function from $X$ to the real numbers (i.e., $f$ assigns a real number $f(x)$ to each element $x$ of $X$).  Then we can define the finite sum $\sum_{x \in X} f(x)$ as follows.  We first select any bijection $g$ from $\{i \in \N: 1 \leq i \leq n\}$ to $X$; such a bijection exists since $X$ is assumed to have $n$ elements.  We then define
+$$ \sum_{x \in X} f(x) \coloneqq  \sum_{i=1}^n f(g(i)).$$
+The same definition also permits us to define $ \sum_{x \in X} f(x) $ when $f$ is defined on a larger set $Y$ than $X$.
+\end{definition}
+
+\begin{example}  Let $X$ be the three-element set $X \coloneqq  \{a,b,c\}$, where $a,b,c$ are distinct objects, and let $f\colon X \to \R$ be the function $f(a) \coloneqq  2$, $f(b) \coloneqq  5$, $f(c) \coloneqq  -1$.  In order to compute the sum $\sum_{x \in X} f(x)$, we select a bijection $g \colon \{1,2,3\} \to X$, e.g., $g(1) \coloneqq  a$, $g(2) \coloneqq  b$, $g(3) \coloneqq  c$.  We then have
+$$ \sum_{x \in X} f(x) = \sum_{i=1}^3 f(g(i)) = f(a) + f(b) + f(c) = 6.$$
+One could pick another bijection from $\{1,2,3\}$ to $X$, e.g., $h(1) \coloneqq  c$, $h(2) \coloneqq  b$, $h(3) = a$, but the end result is still the same:
+$$ \sum_{x \in X} f(x) = \sum_{i=1}^3 f(h(i)) = f(c) + f(b) + f(a) = 6.$$
+\end{example}
+
+To verify that this definition actually does give a single, well-defined value to $\sum_{x \in X} f(x)$, one has to check that different bijections $g$ from $\{ i \in \N: 1 \leq i \leq n\}$ to $X$ give the same sum.  In other words, we must prove
+
+\begin{proposition}[Finite summations are well-defined]\label{5.9}  Let $X$ be a finite set with $n$ elements \textup{(}where $n \in \N$\textup{)}, let $f\colon X \to \R$ be a function, and let $g \colon \{ i \in \N: 1 \leq i \leq n\} \to X$ and $h\colon \{ i \in \N: 1 \leq i \leq n\} \to X$ be bijections.  Then we have
+$$ \sum_{i = 1}^n f(g(i)) = \sum_{i=1}^n f(h(i)).$$
+\end{proposition}
+
+\begin{remark} The issue is somewhat more complicated when summing over infinite sets; see Section \ref{infinite-sums}.
+\end{remark}
+
+\begin{proof}
+  We use induction on $n$; more precisely, we let $P(n)$ be the assertion that ``For any set $X$ of $n$ elements, any function $f\colon X \to \R$, and any two bijections $g$, $h$ from $\{i \in \N: 1 \leq i \leq n \}$ to $X$, we have $\sum_{i=1}^n f(g(i)) = \sum_{i=1}^n f(h(i))$''.  (More informally, $P(n)$ is the assertion that Proposition \ref{5.9} is true for that value of $n$.)  We want to prove that $P(n)$ is true for all natural numbers $n$.
+
+We first check the base case $P(0)$.  In this case $\sum_{i=1}^0 f(g(i))$ and $\sum_{i=1}^0 f(h(i))$ both equal to 0, by definition of finite series, so we are done.
+
+Now suppose inductively that $P(n)$ is true; we now prove that $P(n+1)$ is true.  Thus, let $X$ be a set with $n+1$ elements, let $f\colon X \to \R$ be a function, and let $g$ and $h$ be bijections from $\{ i \in \N: 1 \leq i \leq n+1 \}$ to $X$.  We have to prove that
+\begin{equation}\label{eq5.1}
+\sum_{i = 1}^{n+1} f(g(i)) = \sum_{i=1}^{n+1} f(h(i)).
+\end{equation}
+Let $x \coloneqq  g(n+1)$; thus $x$ is an element of $X$.  By definition of finite series, we can expand the left-hand side of \eqref{eq5.1} as
+$$  \sum_{i = 1}^{n+1} f(g(i)) = \left(\sum_{i = 1}^{n} f(g(i))\right) + f(x).$$
+Now let us look at the right-hand side of \eqref{eq5.1}.  Ideally we would like to have $h(n+1)$ also equal to $x$ - this would allow us to use the inductive hypothesis $P(n)$ much more easily - but we cannot assume this.  However, since $h$ is a bijection, we do know that there is \emph{some} index $j$, with $1 \leq j \leq n+1$, for which $h(j) = x$.  We now use Lemma \ref{5.8} and the definition of finite series to write
+\begin{align*}
+ \sum_{i=1}^{n+1} f(h(i)) &= \left(\sum_{i=1}^j f(h(i))\right) + \left(\sum_{i=j+1}^{n+1} f(h(i))\right) \\
+ &= \left(\sum_{i=1}^{j-1} f(h(i))\right) + f(h(j)) + \left(\sum_{i=j+1}^{n+1} f(h(i))\right)\\
+ &= \left(\sum_{i=1}^{j-1} f(h(i))\right) + f(x) + \left(\sum_{i=j}^{n} f(h(i+1))\right).
+ \end{align*}
+We now define the function $\tilde h \colon \{ i \in \N: 1 \leq i \leq n \} \to X - \{x\}$ by setting $\tilde h(i) \coloneqq  h(i)$ when $i < j$ and $\tilde h(i) \coloneqq  h(i+1)$ when $i \geq j$.  We can thus write the right-hand side of \eqref{eq5.1} as
+\begin{align*}
+&= \left(\sum_{i=1}^{j-1} f(\tilde h(i))\right) + f(x) + \left(\sum_{i=j}^{n} f(\tilde h(i))\right)
+&= \left(\sum_{i=1}^n f(\tilde h(i))\right) + f(x)
+\end{align*}
+where we have used Lemma \ref{5.8} once again.  Thus to finish the proof of \eqref{eq5.1} we have to show that
+\begin{equation}\label{eq5.2} \sum_{i=1}^n f(g(i)) = \sum_{i=1}^n f(\tilde h(i)).
+\end{equation}
+But the function $g$ (when restricted to $\{i \in \N: 1 \leq i \leq n\}$) is a bijection from $\{ i \in \N: 1 \leq i \leq n \} \to X - \{x\}$ (why?).  The function $\tilde h$ is also a bijection from $\{ i \in \N: 1 \leq i \leq n \} \to X - \{x\}$ (why? cf. Lemma \ref{2.31}).  Since $X - \{x\}$ has $n$ elements (by Lemma \ref{2.31}), the claim \ref{eq5.2} then follows directly from the induction hypothesis $P(n)$.
+\end{proof}
+
+\begin{remark} Suppose that $X$ is a set, that $P(x)$ is a property pertaining to an element $x$ of $X$, and $f\colon \{ y \in X: P(y) \text{ is true}\} \to \R$ is a function.  Then we will often abbreviate $$\sum_{x \in \{ y \in X: P(y) \text{ is true}\}} f(x)$$ as $\sum_{x \in X: P(x) \text{ is true}} f(x)$
+or even as $\sum_{P(x) \text{ is true}} f(x)$ when there is no chance of confusion.  For instance, $\sum_{n \in \N: 2 \leq n \leq 4} f(n)$ or $\sum_{2 \leq n \leq 4} f(n)$ are both short-hand for $\sum_{n \in \{2,3,4\}} f(n) = f(2) + f(3) + f(4)$. (This convention is currently limited to cases in which $\{ y \in X: P(y) \text{ is true}\}$ is finite, but in later sections we will also define sums over infinite sets, in which case this convention will also extend to such settings.)
+\end{remark}
+
+The following properties of summation on finite sets are fairly obvious, but do require a rigorous proof:
+
+\begin{proposition}[Basic properties of summation over finite sets]\label{5.10}\index{rearrangement!of finite series}
+\
+\begin{itemize}
+\item[\textup{(}a\textup{)}] If $X$ is empty,\index{empty!series} and $f\colon X \to \R$ is a function (i.e., $f$ is the empty function), we have
+$$ \sum_{x \in X} f(x) = 0.$$
+
+\item[\textup{(}b\textup{)}] If $X$ consists of a single element, $X = \{x_0\}$, and $f\colon X \to \R$ is a function, we have
+$$ \sum_{x \in X} f(x) = f(x_0).$$
+
+\item[\textup{(}c\textup{)}] \textup{(}Substitution, part I\textup{)} If $X$ is a finite set, $f\colon X \to \R$ is a function, and $g\colon Y \to X$ is a bijection, then
+$$ \sum_{x \in X} f(x) = \sum_{y \in Y} f(g(y)).$$
+
+\item[\textup{(}d\textup{)}] \textup{(}Substitution, part II\textup{)} Let $n \leq m$ be integers, and let $X$ be the set $X \coloneqq  \{ i \in \Z: n \leq i \leq m \}$.  If $a_i$ is a real number assigned to each integer $i \in X$, then we have
+$$ \sum_{i=n}^m a_i = \sum_{i \in X} a_i.$$
+
+\item[\textup{(}e\textup{)}] Let $X$, $Y$ be disjoint finite sets \textup{(}so $X \cap Y = \emptyset$\textup{)}, and $f\colon X \cup Y \to \R$ be a function. Then we have
+$$ \sum_{z \in X \cup Y} f(z) = \left(\sum_{x \in X} f(x)\right) + \left(\sum_{y \in Y} f(y)\right).$$
+
+\item[\textup{(}f\textup{)}] \textup{(}Linearity, part I\textup{)}\index{linearity!of finite series} Let $X$ be a finite set, and let $f\colon X \to \R$ and $g\colon X \to \R$ be functions.  Then
+$$ \sum_{x \in X} \left(f(x)+g(x)\right) = \sum_{x \in X} f(x) + \sum_{x \in X} g(x).$$
+
+\item[\textup{(}g\textup{)}] \textup{(}Linearity, part II\textup{)} Let $X$ be a finite set, let $f\colon X \to \R$ be a function, and let $c$ be a real number.  Then
+$$ \sum_{x \in X} cf(x) = c \sum_{x \in X} f(x).$$
+
+\item[\textup{(}h\textup{)}] \textup{(}Monotonicity\textup{)} Let $X$ be a finite set, and let $f\colon X \to \R$ and $g\colon X \to \R$
+be functions such that $f(x) \leq g(x)$ for all $x \in X$.  Then we have
+$$ \sum_{x \in X} f(x) \leq \sum_{x \in X} g(x).$$
+
+\item[\textup{(}i\textup{)}] \textup{(}Triangle inequality\textup{)}\index{triangle inequality!for finite series} Let $X$ be a finite set, and let $f\colon X \to \R$ be a function, then
+$$ |\sum_{x \in X} f(x)| \leq \sum_{x \in X} |f(x)|.$$
+
+\end{itemize}
+\end{proposition}
+
+\begin{proof}  See Exercise \ref{ex5.10}.
+\end{proof}
+
+\begin{remark}\label{after5.10}
+The substitution rule in Proposition \ref{5.10}(c) can be thought of as making the substitution $x \coloneqq  g(y)$ (hence the name).  Note that the assumption that $g$ is a bijection is essential; can you see why the rule may fail when $g$ is not one-to-one or not onto?  From Proposition \ref{5.10}(c) and (d) we see that
+$$ \sum_{i=n}^m a_i = \sum_{i=n}^m a_{f(i)}$$
+for any bijection $f$ from the set $\{ i \in \Z: n \leq i \leq m \}$ to itself.  Informally, this means that we can rearrange the elements of a finite sequence at will and still obtain the same value.
+\end{remark}
+
+Now we look at double finite series - finite series\index{interchanging!finite sums with finite sums} of finite series - and how they connect with Cartesian products.
+
+\begin{lemma}\label{5.11}  Let $X$, $Y$ be finite sets, and let $f\colon X \times Y \to \R$ be a function.  Then
+$$ \sum_{x \in X} \left(\sum_{y \in Y} f(x,y)\right) = \sum_{(x,y) \in X \times Y} f(x,y).
+$$
+\end{lemma}
+
+\begin{proof}  Let $n$ be the number of elements in $X$.  We will use induction on $n$ (cf. Proposition \ref{5.9}); i.e., we let $P(n)$ be the assertion that Lemma \ref{5.11} is true for any set $X$ with $n$ elements, and any finite set $Y$ and any function $f\colon X \times Y \to \R$.  We wish to prove $P(n)$ for all natural numbers $n$.
+
+The base case $P(0)$ is easy, following from Proposition \ref{5.10}(a) (why?).  Now suppose that $P(n)$ is true; we now show that $P(n+1)$ is true.   Let $X$ be a set with $n+1$ elements.  In particular, by Lemma \ref{2.31}, we can write $X = X' \cup \{x_0\}$, where $x_0$ is an element of $X$ and $X' \coloneqq  X - \{x_0\}$ has $n$ elements.  Then by Proposition \ref{5.10}(e) we have
+$$ \sum_{x \in X} \left(\sum_{y \in Y} f(x,y)\right)
+= \left(\sum_{x \in X'} \left(\sum_{y \in Y} f(x,y)\right)\right) + \left(\sum_{y \in Y} f(x_0,y)\right);$$
+by the induction hypothesis this is equal to
+$$\sum_{(x,y) \in X' \times Y} f(x,y) +  \left(\sum_{y \in Y} f(x_0,y)\right).$$
+By Proposition \ref{5.10}(c) this is equal to
+$$\sum_{(x,y) \in X' \times Y} f(x,y) +  \left(\sum_{(x,y) \in \{x_0\} \times Y} f(x,y)\right).$$
+By Proposition \ref{5.10}(e) this is equal to
+$$\sum_{(x,y) \in X \times Y} f(x,y)$$
+(why?) as desired.
+\end{proof}
+
+\begin{corollary}[Fubini's theorem for finite series]\label{5.12}\index{Fubini's theorem!for finite series}
+Let $X$, $Y$ be finite sets, and let $f\colon X \times Y \to \R$ be a function.  Then
+\begin{align*}
+\sum_{x \in X} \left(\sum_{y \in Y} f(x,y)\right) &= \sum_{(x,y) \in X \times Y} f(x,y) \\
+&= \sum_{(y,x) \in Y \times X} f(x,y) \\
+&= \sum_{y \in Y} \left(\sum_{x \in X} f(x,y)\right).
+\end{align*}
+\end{corollary}
+
+\begin{proof}  In light of Lemma \ref{5.11}, it suffices to show that
+$$ \sum_{(x,y) \in X \times Y} f(x,y) = \sum_{(y,x) \in Y \times X} f(x,y).$$
+But this follows from Proposition \ref{5.10}(c) by applying the bijection $h\colon Y \times X \to X \times Y$ defined by $h(y,x) \coloneqq  (x,y)$.  (Why is this a bijection, and why does Proposition \ref{5.10}(c) give us what we want?)
+\end{proof}
+
+\begin{remark} This should be contrasted with Example \ref{ex-interchange}; thus we anticipate something interesting to happen when we move from finite sums to infinite sums.\index{interchanging!finite sums with finite sums}  However, see Theorem \ref{5.25}.
+\end{remark}
+
+\begin{exer}
+
+\begin{exercise}\label{ex5.8} Prove Lemma \ref{5.8}.  (\emph{Hint:} you will need to use induction, but the base case
+might not necessarily be at 0.)
+\end{exercise}
+
+\begin{exercise}\label{ex5.10} Prove Proposition \ref{5.10}.  (\emph{Hint:} this is not as lengthy as it may first appear.
+It is largely a matter of choosing the right bijections to turn these sums over sets into finite series, and then applying Lemma \ref{5.8}.)
+\end{exercise}
+
+\begin{exercise} Form a definition for the finite products $\prod_{i=1}^n a_i$ and $\prod_{x \in X} f(x)$.  Which of the
+above%{\pagebreak}
+results for finite series have analogues for finite products?  (Note that it is dangerous to apply logarithms
+because some of the $a_i$ or $f(x)$ could be zero or negative.  Besides, we haven't defined logarithms yet.)
+\end{exercise}
+
+\begin{exercise}\label{binomial-formula}\index{binomial formula}  Define the \emph{factorial function}\index{factorial} $n!$ for natural numbers $n$ by the recursive definition
+$0! \coloneqq  1$ and $(n+1)! \coloneqq  n! \times (n+1)$.  If $x$ and $y$ are real numbers, prove the \emph{binomial formula}
+$$ (x+y)^n = \sum_{j=0}^n \frac{n!}{j!(n-j)!} x^j y^{n-j}$$
+for all natural numbers $n$, where the factorial function $n!$ was defined in Exercise \ref{factorial-ex}.  (\emph{Hint:} induct on $n$.)
+\end{exercise}
+
+\begin{exercise}\label{finite-limit}  Let $X$ be a finite set, let $m$ be an integer, and for each $x \in X$ let $(a_n(x))_{n=m}^\infty$ be a convergent sequence of real numbers.  Show that the sequence $(\sum_{x \in X} a_n(x))_{n=m}^\infty$ is convergent, and
+$$ \lim_{n \to \infty} \sum_{x \in X} a_n(x) = \sum_{x \in X} \lim_{n \to \infty} a_n(x).$$
+(\emph{Hint:} induct on the cardinality of $X$, and use Theorem \ref{3.21}(a).)
+Thus we may always interchange finite sums with convergent limits.  Things however get trickier with infinite sums; see Corollary \ref{19.5} of \emph{Analysis II}.
+\end{exercise}
+
+\begin{exercise}  Let $I$ be a finite set, and for each $i \in I$, let $E_i$ be a finite set.  Suppose that the $E_i$ are pairwise disjoint, which means that $E_i \cap E_j = \emptyset$ whenever $i,j \in I$ are distinct.  For each $x \in \bigcup_{i \in I} E_i$, let $f(x)$ be a real number.  Show that $\sum_{x \in \bigcup_{i \in I} E_i} f(x) = \sum_{i \in I} \sum_{x \in E_i} f(x)$.
+\end{exercise}
+
+\begin{exercise}  Let $n,m$ be natural numbers, and for each $1 \leq i \leq n$ let $a_i$ be a natural number with $a_i \leq m$.  Establish the identity
+$$ \sum_{i=1}^n a_i = \sum_{j=1}^m \#(\{ 1 \leq i \leq n: a_i \geq j \}).$$
+(\emph{Hint:} apply Corollary \ref{5.12} to compute a sum $\sum_{i=1}^n \sum_{j=1}^m c_{i,j}$ in two different ways, for a well chosen choice of summands $c_{i,j}$.)  Use of identities such as this is known as the \emph{double counting method}, and is often useful in combinatorics.
+\end{exercise}
+
+\end{exer}
+
+\section{Infinite series}
+
+We are now ready to sum infinite series.
+
+\begin{definition}[Formal infinite series]\index{series!formal infinite}  A (formal) infinite series is any expression of the form
+$$ \sum_{n=m}^\infty a_n,$$
+where $m$ is an integer, and $a_n$ is a real number for any integer $n \geq m$.  We sometimes write this series as
+$$ a_m + a_{m+1} + a_{m+2} + \dots.$$
+\end{definition}
+
+At present, this series is only defined \emph{formally}; we have not set this sum equal to any real number; the notation $a_m + a_{m+1} + a_{m+2} + \dots$ is of course designed to look very suggestively like a sum, but is not actually a finite sum because of the ``$\dots$'' symbol.  To rigorously define what the series actually sums to, we need another definition.%{\pagebreak}
+
+\begin{definition}[Convergence of series]\index{convergence!of series}  Let $\sum_{n=m}^\infty a_n$ be a formal infinite series.  For any integer $N \geq m$, we define the \emph{$N^{th}$ partial sum} $S_N$ of this series to be $S_N \coloneqq  \sum_{n=m}^N a_n$; of course, $S_N$ is a real number.  If the sequence $(S_N)_{N=m}^\infty$ converges to some limit $L$ as $N \to \infty$, then we say that the infinite series $\sum_{n=m}^\infty a_n$ is \emph{convergent}, and \emph{converges to $L$}; we also write $L = \sum_{n=m}^\infty a_n$, and say that $L$ is the \emph{sum} of the infinite series $\sum_{n=m}^\infty a_n$.
+If the partial sums $S_N$ diverge, then we say that the infinite series $\sum_{n=m}^\infty a_n$ is \emph{divergent},\index{divergence!of series} and we do not assign any real number value to that series.
+\end{definition}
+
+\begin{remark} Note that Proposition \ref{3.16} shows that if a series converges, then it has a unique sum, so it is safe to talk about \emph{the} sum
+$L = \sum_{n=m}^\infty a_n$ of a convergent series.
+\end{remark}
+
+\begin{examples}  Consider the formal infinite series
+$$ \sum_{n=1}^\infty 2^{-n} = 2^{-1} + 2^{-2} + 2^{-3} + \dots.$$
+The partial sums can be verified to equal\index{geometric series}\index{partial sum}
+$$ S_N = \sum_{n=1}^N 2^{-n} = 1 - 2^{-N}$$
+by an easy induction argument (or by Lemma \ref{5.geom} below); the sequence $1 - 2^{-N}$ converges to $1$ as $N \to \infty$, and hence we have
+$$ \sum_{n=1}^\infty 2^{-n} = 1.$$
+In particular, this series is convergent.  On the other hand, if we consider the series
+$$ \sum_{n=1}^\infty 2^n = 2^1 + 2^2 + 2^3 + \dots$$
+then the partial sums are
+$$ S_N = \sum_{n=1}^N 2^n = 2^{N+1} - 2$$
+and this is easily shown to be an unbounded sequence, and hence divergent.  Thus the series $\sum_{n=1}^\infty 2^n$ is divergent.
+\end{examples}
+
+Now we address the question of when a series converges.  The following proposition shows that a series converges iff the ``tail'' of the sequence is eventually less than $\eps$ for any $\eps > 0$:
+
+\begin{proposition}\label{5.13}  Let $\sum_{n=m}^\infty a_n$ be a formal series of real numbers.  Then $\sum_{n=m}^\infty a_n$ converges if and only if, for every real number $\eps > 0$, there exists an integer $N \geq m$ such that
+$$ \left|\sum_{n=p}^q a_n\right| \leq \eps \text{ for all } p,q \geq N.$$
+\end{proposition}
+
+\begin{proof} See Exercise \ref{ex5.13}.
+\end{proof}
+
+This Proposition, by itself, is not very handy, because it is not so easy to compute the partial sums $\sum_{n=p}^q a_n$ in practice.  However, it has a number of useful corollaries.  For instance:
+
+\begin{corollary}[Zero test]\label{5.14}  Let $\sum_{n=m}^\infty a_n$ be a convergent series\index{zero test!for series} of real numbers.  Then we must have $\lim_{n \to \infty} a_n = 0$.  To put this another way, if $\lim_{n \to \infty} a_n$ is non-zero or divergent, then the series $\sum_{n=m}^\infty a_n$ is divergent.
+\end{corollary}
+
+\begin{proof} See Exercise \ref{ex5.14}.
+\end{proof}
+
+\begin{example}\label{grandi-ex}  The sequence $a_n \coloneqq  1$ does not converge to $0$ as $n \to \infty$, so we know that $\sum_{n=1}^\infty 1$ is a divergent series.  (Note however that $1,1,1,1,\dots$ is a convergent \emph{sequence}; convergence of series is a different notion from convergence of sequences.)  Similarly, the sequence $a_n \coloneqq  (-1)^n$ diverges, and in particular does not converge to zero; thus the series $\sum_{n=1}^\infty (-1)^n$ is also divergent.
+\end{example}
+
+If a sequence $(a_n)_{n=m}^\infty$ \emph{does} converge to zero, then the series $\sum_{n=m}^\infty a_n$ may or may not be convergent; it depends on the series.  For instance, we will soon see that the series $\sum_{n=1}^\infty 1/n$ is divergent despite the fact that $1/n$ converges to $0$ as $n \to \infty$.
+
+\begin{definition}[Absolute convergence]  Let $\sum_{n=m}^\infty a_n$ be a formal series of real numbers.  We say that this series is \emph{absolutely convergent}\index{absolute convergence!for series} iff the series $\sum_{n = m}^\infty |a_n|$ is convergent. \index{convergence!absolute:|see{absolute convergence}}
+\end{definition}
+
+\begin{proposition}[Absolute convergence test]\label{5.15} Let\index{absolute convergence!test} $\sum_{n = m}^\infty a_n$ be a formal series of real numbers.  If this series is absolutely convergent, then it is also convergent.  Furthermore, in this case we have the triangle inequality
+$$ \left|\sum_{n=m}^\infty a_n\right| \leq \sum_{n=m}^\infty |a_n|.$$
+\end{proposition}
+
+\begin{proof} See Exercise \ref{ex5.15}.
+\end{proof}
+
+\begin{remark} The converse to this proposition is not true; there exist series which are convergent but not absolutely convergent.  See Example \ref{alternating-ex}.  Series that are convergent but not absolutely convergent are also known as \emph{conditionally convergent} series.\index{convergence!conditional}
+\end{remark}
+
+\begin{proposition}[Alternating series test]\label{5.16}\index{alternating series test} Let $(a_n)_{n=m}^\infty$ be a sequence of real numbers which are non-negative and decreasing, thus $a_n \geq 0$ and $a_n \geq a_{n+1}$ for every $n \geq m$.  Then the series $\sum_{n=m}^\infty (-1)^n a_n$ is convergent if and only if the sequence $a_n$ converges to $0$ as $n \to \infty$.
+\end{proposition}
+
+\begin{proof}  From the zero test, we know that if $\sum_{n=m}^\infty (-1)^n a_n$ is a convergent series, then the sequence $((-1)^n a_n)_{n=m}^\infty$ converges to $0$, which implies that $(a_n)_{n=m}^\infty$ also converges to $0$, since $(-1)^n a_n$ and $a_n$ have the same distance from $0$.
+
+Now suppose conversely that $(a_n)_{n=m}^\infty$ converges to $0$.   For each $N \geq m$, let $S_N$ be the partial sum $S_N \coloneqq  \sum_{n=m}^N (-1)^n a_n$; our job is to show that $(S_N)_{N=m}^\infty$ converges.  Observe that
+\begin{align*}
+ S_{N+2} &= S_N + (-1)^{N+1} a_{N+1} + (-1)^{N+2} a_{N+2} \\
+ &= S_N + (-1)^{N+1} (a_{N+1} - a_{N+2}).
+\end{align*}
+But by hypothesis, $(a_{N+1} - a_{N+2})$ is non-negative.  Thus we have $S_{N+2} \geq S_N$ when $N$ is odd and $S_{N+2} \leq S_N$ if $N$ is even.
+
+Now suppose that $N$ is even.  From the above discussion and induction we see that $S_{N+2k} \leq S_N$ for all natural numbers $k$ (why?).  Also we have $S_{N+2k+1} \geq S_{N+1} = S_N - a_{N+1}$ (why?).  Finally, we have $S_{N+2k+1} = S_{N+2k} - a_{N+2k+1} \leq S_{N+2k}$ (why?).  Thus we have
+$$ S_N - a_{N+1} \leq S_{N+2k+1} \leq S_{N+2k} \leq S_N$$
+for all $k$.  In particular, we have
+$$ S_N - a_{N+1} \leq S_n \leq S_N \text{ for all } n \geq N$$
+(why?).  In particular, the sequence $S_n$ is eventually $a_{N+1}$-steady.  But the sequence $(a_N)_{N=m}^\infty$ converges to $0$ as $N \to \infty$, thus this implies that $S_n$ is eventually $\eps$-steady for every $\eps > 0$ (why?).  Thus $(S_n)_{n=m}^\infty$ converges, and so the series $\sum_{n=m}^\infty (-1)^n a_n$ is convergent.
+\end{proof}
+
+\begin{example}\label{alternating-ex} The sequence $(1/n)_{n=1}^\infty$ is non-negative, decreasing, and converges to zero.  Thus $\sum_{n=1}^\infty (-1)^n/n$ is convergent (but it is not absolutely convergent, because $\sum_{n=1}^\infty 1/n$ diverges, see Corollary \ref{5.21}).  Thus lack of absolute convergence does not imply lack of convergence, even though absolute convergence implies convergence.
+\end{example}
+
+Some basic identities concerning convergent series are collected below.
+
+\begin{proposition}[Series laws]\label{5.17}\index{linearity!of infinite series}\index{series!laws}\
+
+\begin{itemize}
+
+\item[\textup{(}a\textup{)}] If $\sum_{n = m}^\infty a_n$ is a series of real numbers converging to $x$, and $\sum_{n = m}^\infty b_n$ is a series of real numbers converging to $y$, then $\sum_{n=m}^\infty (a_n + b_n)$ is also a convergent series, and converges to $x+y$.  In particular, we have
+$$ \sum_{n=m}^\infty (a_n + b_n) = \sum_{n=m}^\infty a_n + \sum_{n=m}^\infty b_n.$$
+
+\item[\textup{(}b\textup{)}] If $\sum_{n = m}^\infty a_n$ is a series of real numbers converging to $x$, and $c$ is a real number, then $\sum_{n=m}^\infty (ca_n)$ is also a convergent series, and converges to $cx$.  In particular, we have
+$$ \sum_{n=m}^\infty (c a_n) = c \sum_{n=m}^\infty a_n.$$
+
+\item[\textup{(}c\textup{)}] Let $\sum_{n = m}^\infty a_n$ be a series of real numbers, and let $k \geq 0$ be an integer.  If one of the two series $\sum_{n=m}^\infty a_n$ and $\sum_{n=m+k}^\infty a_n$ is convergent, then the other one is also, and we have the identity
+$$ \sum_{n=m}^\infty a_n = \sum_{n=m}^{m+k-1} a_n + \sum_{n=m+k}^\infty a_n.$$
+
+\item[\textup{(}d\textup{)}] Let $\sum_{n = m}^\infty a_n$ be a series of real numbers converging to $x$, and let $k$ be an integer.  Then $\sum_{n=m+k}^\infty a_{n-k}$ also converges to $x$.
+
+\end{itemize}
+
+\end{proposition}
+
+\begin{proof} See Exercise \ref{ex5.17}.
+\end{proof}
+
+From Proposition \ref{5.17}(c) we see that the convergence of a series does not depend on the first few elements of the series (though of course those elements do influence which value the series converges to).  Because of this, we will usually not pay much attention as to what the initial index $m$ of the series is.
+
+There is one type of series, called \emph{telescoping series}, which are easy to sum:
+
+\begin{lemma}[Telescoping series]\label{lemma-telescope}\index{telescoping series}
+Let $(a_n)_{n=0}^\infty$ be a sequence of real numbers which converge to 0, i.e., $\lim_{n \to \infty} a_n = 0$.
+Then the series $\sum_{n=0}^\infty (a_n - a_{n+1})$ converges to $a_0$.
+\end{lemma}
+
+\begin{proof} See Exercise \ref{ex.telescope}.
+\end{proof}
+
+\begin{exer}
+
+\begin{exercise}\label{conv-div}
+ In view of Example \ref{grandi-ex}, can you
+now resolve the difficulty in Example \ref{ex-diverge}?
+\end{exercise}
+
+\begin{exercise}\label{ex5.13}  Prove Proposition \ref{5.13}.  (\emph{Hint:} use Proposition \ref{3.18} and Theorem \ref{3.30}.)
+\end{exercise}
+
+\begin{exercise}\label{ex5.14}  Use Proposition \ref{5.13} to prove Corollary \ref{5.14}.
+\end{exercise}
+
+\begin{exercise}\label{ex5.15}  Prove Proposition \ref{5.15}.  (\emph{Hint:} use Proposition \ref{5.13} and Proposition \ref{5.8}(e).)
+\end{exercise}
+
+\begin{exercise}\label{ex5.17}  Prove Proposition \ref{5.17}.  (\emph{Hint:} use Theorem \ref{3.21}.)%{\pagebreak}
+\end{exercise}
+
+\begin{exercise}\label{ex.telescope} Prove Lemma \ref{lemma-telescope}. (\emph{Hint:}  First work out what the partial sums $\sum_{n=0}^N (a_n - a_{n+1})$ should be, and prove your assertion using induction.)  How does the proposition change if we assume that $a_n$ does not converge to zero, but instead converges to some other real number $L$?
+\end{exercise}
+
+\begin{exercise}
+Let $\sum_{n=0}^\infty a_n$ be an absolutely convergent series of real numbers such that $\sum_{n=0}^\infty |a_n| = 0$.  Show that $a_n = 0$ for every natural number $n$.
+\end{exercise}
+
+\end{exer}
+
+\section{Sums of non-negative numbers}
+
+Now we specialize the preceding discussion in order to consider sums $\sum_{n=m}^\infty a_n$ where all the terms $a_n$ are non-negative.  This situation comes up, for instance, from the absolute convergence test, since the absolute value $|a_n|$ of a real number $a_n$ is always non-negative.  Note that when all the terms in a series are non-negative, there is no distinction between convergence and absolute convergence.
+
+Suppose $\sum_{n=m}^\infty a_n$ is a series of non-negative numbers.  Then the partial sums $S_N \coloneqq  \sum_{n=m}^N a_n$ are increasing, i.e., $S_{N+1} \geq S_N$ for all $N \geq m$ (why?).  From Proposition \ref{3.25} and Corollary \ref{3.20}, we thus see that the sequence $(S_N)_{N=m}^\infty$ is convergent if and only if it has an upper bound $M$.  In other words, we have just shown
+
+\begin{proposition}\label{5.18}  Let $\sum_{n=m}^\infty a_n$ be a formal series of non-negative real numbers.  Then this series is convergent if and only if there is a real number $M$ such that
+$$ \sum_{n=m}^N a_n \leq M \text{ for all integers } N \geq m.$$
+\end{proposition}
+
+A simple corollary of this is
+
+\begin{corollary}[Comparison test]\label{5.19}\index{comparison principle (or test)!for infinite series}  Let $\sum_{n=m}^\infty a_n$ and $\sum_{n=m}^\infty b_n$ be two formal series of real numbers, and suppose that $|a_n| \leq b_n$ for all $n \geq m$.  Then if $\sum_{n=m}^\infty b_n$ is convergent, then $\sum_{n=m}^\infty a_n$ is absolutely convergent, and in fact
+$$ \left|\sum_{n=m}^\infty a_n\right| \leq \sum_{n=m}^\infty |a_n| \leq \sum_{n=m}^\infty b_n.$$
+\end{corollary}
+
+\begin{proof}  See Exercise \ref{ex5.19}.
+\end{proof}
+
+We can also run the comparison test in the contrapositive: if we have $|a_n| \leq b_n$ for all $n \geq m$, and $\sum_{n=m}^\infty a_n$ is not absolutely convergent, then $\sum_{n=m}^\infty b_n$ is not convergent.  (Why does this follow immediately from Corollary \ref{5.19}?)%{\pagebreak}
+
+A useful series to use in the comparison test is the \emph{geometric series}\index{geometric series}\index{geometric series}\index{geometric series}
+$$ \sum_{n=0}^\infty x^n,$$
+where $x$ is some real number:
+
+\begin{lemma}[Geometric series]\label{5.geom}\index{geometric series!formula}  Let $x$ be a real number.  If $|x| \geq 1$, then the series
+$\sum_{n=0}^\infty x^n$ is divergent.  If however $|x| < 1$, then the series is absolutely convergent and
+$$ \sum_{n=0}^\infty x^n = 1/(1-x).$$
+\end{lemma}
+
+\begin{proof}  See Exercise \ref{ex5.geom}.
+\end{proof}
+
+We now give a useful criterion, known as the \emph{Cauchy criterion}, to test whether a series of non-negative but decreasing terms is convergent.
+
+\begin{proposition}[Cauchy criterion]\label{5.20}\index{Cauchy criterion} Let $(a_n)_{n=1}^\infty$ be a decreasing sequence of non-negative real numbers \textup{(}so $a_n \geq 0$ and $a_{n+1} \leq a_n$ for all $n \geq 1$\textup{)}.  Then the series $\sum_{n=1}^\infty a_n$ is convergent if and only if the series
+$$\sum_{k=0}^\infty 2^k a_{2^k} = a_1 + 2a_2 + 4a_4 + 8a_8 + \dots$$
+is convergent.
+\end{proposition}
+
+\begin{remark} An interesting feature of this criterion is that it only uses a small number of elements of the sequence $a_n$ (namely, those elements whose index $n$ is a power of 2, $n =2^k$) in order to determine whether the whole series is convergent or not.
+\end{remark}
+
+\begin{proof}  Let $S_N \coloneqq  \sum_{n=1}^N a_n$ be the partial sums of $\sum_{n=1}^\infty a_n$, and let $T_K \coloneqq  \sum_{k=0}^K 2^k a_{2^k}$ be the partial sums of $\sum_{k=0}^\infty 2^k a_{2^k}$.  In light of Proposition \ref{5.18}, our task is to show that the sequence $(S_N)_{N=1}^\infty$ is bounded if and only if the sequence $(T_K)_{K=0}^\infty$ is bounded.  To do this we need the following claim:
+
+\begin{lemma}  For any natural number $K$, we have $S_{2^{K+1}-1} \leq T_K \leq 2 S_{2^K}.$
+\end{lemma}
+
+\begin{proof} We use induction on $K$.  First we prove the claim when $K = 0$, i.e.
+$$ S_1 \leq T_0 \leq 2 S_1.$$
+This becomes
+$$ a_1 \leq a_1 \leq 2a_1$$
+which is clearly true, since $a_1$ is non-negative.
+
+Now suppose the claim has been proven for $K$, and now we try to prove it for $K+1$:
+$$ S_{2^{K+2}-1} \leq T_{K+1} \leq 2 S_{2^{K+1}}.$$
+Clearly we have
+$$ T_{K+1} = T_K + 2^{K+1} a_{2^{K+1}}.$$
+Also, we have (using Lemma \ref{5.8}(a) and (f), and the hypothesis that the $a_n$ are decreasing)
+$$ S_{2^{K+1}} = S_{2^K} + \sum_{n=2^K+1}^{2^{K+1}} a_n
+\geq S_{2^K} + \sum_{n=2^K+1}^{2^{K+1}} a_{2^{K+1}}
+= S_{2^K} + 2^K a_{2^{K+1}}$$
+and hence
+$$ 2 S_{2^{K+1}} \geq 2 S_{2^K} + 2^{K+1} a_{2^{K+1}}.$$
+Similarly we have
+\begin{align*}
+ S_{2^{K+2}-1} &= S_{2^{K+1}-1}
++ \sum_{n=2^{K+1}}^{2^{K+2}-1} a_n\\
+&\leq S_{2^{K+1}-1} + \sum_{n=2^{K+1}}^{2^{K+2}-1} a_{2^{K+1}}\\
+&= S_{2^{K+1}-1} + 2^{K+1} a_{2^{K+1}}.
+\end{align*}
+Combining these inequalities with the induction hypothesis
+$$ S_{2^{K+1}-1} \leq T_K \leq 2 S_{2^K}$$
+we obtain
+$$ S_{2^{K+2}-1} \leq T_{K+1} \leq 2 S_{2^{K+1}}$$
+as desired.  This proves the claim.
+\end{proof}
+
+From this claim we see that if $(S_N)_{N=1}^\infty$ is bounded, then $(S_{2^K})_{K=0}^\infty$ is bounded, and hence $(T_K)_{K=0}^\infty$ is bounded.  Conversely, if $(T_K)_{K=0}^\infty$ is bounded, then the claim implies that $S_{2^{K+1}-1}$ is bounded, i.e., there is an $M$ such that $S_{2^{K+1}-1} \leq M$ for all natural numbers $K$.  But one can easily show (using induction) that $2^{K+1}-1 \geq K+1$, and hence that $S_{K+1} \leq M$ for all natural numbers $K$, hence $(S_N)_{N=1}^\infty$ is bounded.
+\end{proof}
+
+\begin{corollary}\label{5.21}  Let $q > 0$ be a real number.  Then the series $\sum_{n=1}^\infty 1/n^q$ is convergent when $q > 1$ and divergent when $q \leq 1$.
+\end{corollary}
+
+\begin{proof}  The sequence $(1/n^q)_{n=1}^\infty$ is non-negative and decreasing (by Lemma \ref{5.4}(d) and Lemma \ref{5.31}), and so the Cauchy criterion applies.  Thus this series is convergent if and only if
+$$ \sum_{k=0}^\infty 2^k \frac{1}{(2^k)^q}$$
+is convergent.  But by the laws of exponentiation (Lemma \ref{5.4} and Proposition \ref{5.31}) we can rewrite this as the geometric series
+$$ \sum_{k=0}^\infty (2^{1-q})^k.$$
+As mentioned earlier, the geometric series $\sum_{k=0}^\infty x^k$ converges if and only if $|x| < 1$.  Thus the series $\sum_{n=1}^\infty 1/n^q$ will converge if and only if $|2^{1-q}| < 1$, which happens if and only if $q > 1$ (why?  Try proving it just using Lemma \ref{5.4} and Lemma \ref{5.31}, and without using logarithms).
+\end{proof}
+
+In particular, the series $\sum_{n=1}^\infty 1/n$ (also known as the \emph{harmonic series})\index{harmonic series} is divergent, as claimed earlier.  However, the series $\sum_{n=1}^\infty 1/n^2$ is convergent.
+
+\begin{remark} The quantity $\sum_{n=1}^\infty 1/n^q$, when it converges, is called $\zeta(q)$, the \emph{Riemann-zeta function of $q$}.\index{Riemann zeta function}  This function is very important in number theory, and in particular in the distribution of the primes; there is a very famous unsolved problem regarding this function, called the \emph{Riemann hypothesis},\index{Riemann hypothesis} but to discuss it further is far beyond the scope of this text.  I will mention however that there is a US\$ 1 million prize~- and instant fame among all mathematicians - attached to the solution to this problem.{\pagebreak}
+\end{remark}
+
+\begin{exer}
+
+\begin{exercise}\label{ex5.19}  Use Proposition \ref{5.18} to prove Corollary \ref{5.19}.
+\end{exercise}
+
+\begin{exercise}\label{ex5.geom} Prove Lemma \ref{5.geom}.  (\emph{Hint:} for the first part, use the zero test.  For the
+second part, first use induction to establish the \emph{geometric series formula}\index{geometric series!formula}
+$$ \sum_{n=0}^N x^n = (1 - x^{N+1})/(1-x)$$
+when $x \neq 1$,
+and then apply Lemma \ref{lexp}.)
+\end{exercise}
+
+\end{exer}
+
+\section{Rearrangement of series}\index{substitution:|see{rearrangement}}
+
+One feature of finite sums is that no matter how one rearranges the terms in a sequence, the total sum is the same.  For instance,
+$$ a_1 + a_2 + a_3 + a_4 + a_5 = a_4 + a_3 + a_5 + a_1 + a_2.$$
+A more rigorous statement of this, involving bijections, has already appeared earlier, see Remark \ref{after5.10}.
+
+One can ask whether the same thing is true for infinite series.  If all the terms are non-negative,\index{rearrangement!of non-negative series} the answer is yes:
+
+\begin{proposition}\label{5.22}  Let $\sum_{n=0}^\infty a_n$ be a convergent series of non-negative real numbers, and let $f\colon \N \to \N$ be a bijection.  Then $\sum_{m=0}^\infty a_{f(m)}$ is also convergent, and has the same sum:
+$$ \sum_{n=0}^\infty a_n = \sum_{m=0}^\infty a_{f(m)}.$$
+\end{proposition}
+
+\begin{proof}  We introduce the partial sums $S_N \coloneqq  \sum_{n=0}^N a_n$ and $T_M \coloneqq  \sum_{m=0}^M a_{f(m)}$.  We know that the sequences $(S_N)_{N=0}^\infty$ and $(T_M)_{M=0}^\infty$ are increasing.  Write $L \coloneqq  \sup (S_N)_{N=0}^\infty$ and $L' \coloneqq  \sup (T_M)_{M=0}^\infty$.  By Proposition \ref{3.25} we know that $L$ is finite, and in fact $L = \sum_{n=0}^\infty a_n$; by Proposition \ref{3.25} again we see that we will thus be done as soon as we can show that $L' = L$.
+
+Fix $M$, and let $Y$ be the set $Y \coloneqq  \{ m \in \N: m \leq M\}$.  Note that $f$ is a bijection between $Y$ and $f(Y)$.
+By Proposition \ref{5.10}, we have
+$$T_M = \sum_{m=0}^M a_{f(m)} = \sum_{m \in Y} a_{f(m)} = \sum_{n \in f(Y)} a_n.$$
+The sequence $(f(m))_{m=0}^M$ is finite, hence bounded, i.e., there exists an $N$ such that $f(m) \leq N$ for all $m \leq M$.  In particular $f(Y)$ is a subset of $\{ n \in \N: n \leq N\}$, and so by Proposition \ref{5.10} again (and the assumption that all the $a_n$ are non-negative)
+$$ T_M = \sum_{n \in f(Y)} a_n \leq \sum_{n \in \{n \in \N: n \leq N\}} a_n
+= \sum_{n=0}^N a_n = S_N.$$
+But since $(S_N)_{N=0}^\infty$ has a supremum of $L$, we thus see that $S_N \leq L$, and hence that $T_M \leq L$ for all $M$.  Since $L'$ is the least upper bound of $(T_M)_{M=0}^\infty$, this implies that $L' \leq L$.
+
+A very similar argument (using the inverse $f^{-1}$ instead of $f$) shows that every $S_N$ is bounded above by $L'$, and hence $L \leq L'$.  Combining these two inequalities we obtain $L=L'$, as desired.
+\end{proof}
+
+\begin{example}  From Corollary \ref{5.21} we know that the series
+$$ \sum_{n=1}^\infty 1/n^2 = 1 + 1/4 + 1/9 + 1/16 + 1/25 + 1/36 + \dots$$
+is convergent.  Thus, if we interchange every pair of terms, to obtain
+$$ 1/4 + 1 + 1/16 + 1/9 + 1/36 + 1/25 + \dots$$
+we know that this series is also convergent, and has the same sum.  (It turns out that the value of this sum is
+$\zeta(2) = \pi^2 / 6$, a fact which we shall prove in Exercise 5.5.2 of \emph{Analysis II}.)
+\end{example}
+
+ Now we ask what happens when the series is not non-negative.  Then as long as the series is \emph{absolutely} convergent, we can still do rearrangements:
+
+\begin{proposition}[Rearrangement of series]\label{5.23}  Let $\sum_{n=0}^\infty a_n$ be an absolutely convergent series\index{rearrangement!of absolutely convergent series} of real numbers, and let $f\colon \N \to \N$ be a bijection.  Then $\sum_{m=0}^\infty a_{f(m)}$ is also absolutely convergent, and has the same sum:
+$$ \sum_{n=0}^\infty a_n = \sum_{m=0}^\infty a_{f(m)}.$$
+\end{proposition}
+
+\begin{proof} (Optional) We apply Proposition \ref{5.22} to the infinite series $\sum_{n=0}^\infty |a_n|$, which by hypothesis is a convergent series of non-negative numbers.  If we write $L \coloneqq  \sum_{n=0}^\infty |a_n|$, then by Proposition \ref{5.22} we know that $\sum_{m=0}^\infty |a_{f(m)}|$ also converges to $L$.
+
+Now write $L' \coloneqq  \sum_{n=0}^\infty a_n$.  We have to show that $\sum_{m=0}^\infty a_{f(m)}$ also converges to $L'$.  In other words, given any $\eps > 0$, we have to find an $M$ such that $\sum_{m=0}^{M'} a_{f(m)}$ is $\eps$-close to $L'$ for every $M' \geq M$.
+
+Since  $\sum_{n = 0}^\infty |a_n|$ is convergent, we can use Proposition \ref{5.13} and find an $N_1$ such that $\sum_{n=p}^q |a_n| \leq \eps/2$ for all $p,q \geq N_1$.  Since $\sum_{n=0}^\infty a_n$ converges to $L'$, the partial sums $\sum_{n=0}^N a_n$ also converge to $L'$, and so there exists $N \geq N_1$ such that $\sum_{n=0}^N a_n$ is $\eps/2$-close to $L'$.
+
+Now the sequence $(f^{-1}(n))_{n=0}^N$ is finite, hence bounded, so there exists an $M$ such that $f^{-1}(n) \leq M$ for all $0 \leq n \leq N$.  In particular, for any $M' \geq M$, the set $\{f(m): m \in \N; m \leq M'\}$ contains $\{ n \in \N: n \leq N\}$ (why?).  So by Proposition \ref{5.10}, for any $M' \geq M$
+$$ \sum_{m=0}^{M'} a_{f(m)} = \sum_{n \in \{f(m): m \in \N; m \leq M'\}}
+a_n
+= \sum_{n=0}^N a_n + \sum_{n \in X} a_n$$
+where $X$ is the set
+$$ X = \{f(m): m \in \N; m \leq M'\} \backslash \{ n \in \N: n \leq N \}.$$
+The set $X$ is finite, and is therefore bounded by some natural number $q$; we must therefore have
+$$ X \subseteq \{ n \in \N: N+1 \leq n \leq q \}$$
+(why?).  Thus
+$$ \left|\sum_{n \in X} a_n\right|
+\leq \sum_{n \in X} |a_n| \leq \sum_{n=N+1}^q |a_n| \leq \eps/2$$
+by our choice of $N$.  Thus $\sum_{m=0}^{M'} a_{f(m)}$ is $\eps/2$-close to $\sum_{n=0}^N a_n$, which as mentioned before is $\eps/2$-close to $L'$.  Thus $\sum_{m=0}^{M'} a_{f(m)}$ is $\eps$-close to $L'$ for all $M' \geq M$, as desired.
+\end{proof}
+
+Surprisingly, when the series is not absolutely convergent, then the rearrangements are very badly behaved.
+
+\begin{example}\label{rearrangement-bad} Consider the series\index{rearrangement!of divergent series}
+$$ 1/3 - 1/4 + 1/5 - 1/6 + 1/7 - 1/8 + \dots.$$
+This series is not absolutely convergent (why?), but is convergent by the alternating series test, and in fact the sum can be seen to converge to a positive number (in fact, it converges to $\ln(2) - 1/2 = 0.193147\dots$, see Example 5.5.2 of \emph{Analysis II}).  Basically, the reason why the sum is positive is because the quantities $(1/3-1/4)$, $(1/5-1/6)$, $(1/7-1/8)$ are all positive, which can then be used to show that every partial sum is positive. (Why?  you have to break into two cases, depending on whether there are an even or odd number of terms in the partial sum.)
+
+If, however, we rearrange the series to have two negative terms to each positive term, thus
+$$ 1/3 - 1/4 - 1/6 + 1/5 - 1/8 - 1/10 + 1/7 - 1/12 - 1/14 + \dots$$
+then the partial sums quickly become negative (this is because $(1/3 - 1/4 - 1/6)$, $(1/5 - 1/8 - 1/9)$, and more generally $(1/(2n+1) - 1/4n - 1/(4n+2))$ are all negative), and so this series converges to a negative quantity; in fact, it converges to
+$$(\ln(2)-1)/2 = -.153426\dots.$$
+There is in fact a surprising result of Riemann, which shows that a series which is conditionally convergent (that is, convergent but not absolutely convergent) can in fact be rearranged to converge to \emph{any} value (or rearranged to diverge, in fact - see Exercise \ref{ex-diverge5}); see Theorem \ref{5.24}.
+\end{example}
+
+To summarize, rearranging series is safe when the series is absolutely convergent, but is somewhat dangerous otherwise.  (This is not to say that rearranging a series that is not absolutely convergent necessarily gives you the wrong answer - for instance, in theoretical physics one often performs similar manouevres, and one still (usually) obtains a correct answer at the end - but doing so is risky, unless it is backed by a rigorous result such as Proposition \ref{5.23}.)
+
+\begin{exer}
+
+\begin{exercise}
+Let $\sum_{n=0}^\infty a_n$ be an absolutely convergent series of real numbers.  Let $f \colon \N \to \N$ be an increasing function (i.e., $f(n+1) > f(n)$ for all $n \in \N$).  Show that $\sum_{n=0}^\infty a_{f(n)}$ is also an absolutely convergent series.  (\emph{Hint:} try to compare each partial sum of $\sum_{n=0}^\infty a_{f(n)}$ with a (slightly different) partial sum of $\sum_{n=0}^\infty a_n$.)  What happens if we assume $f$ is merely one-to-one, rather than increasing?
+\end{exercise}
+
+\begin{exercise}
+Obtain an alternate proof of Proposition \ref{5.23} using Proposition \ref{5.22}, Proposition \ref{5.17}, and expressing $a_n$ as the difference of $a_n+|a_n|$ and $|a_n|$. (This argument is due to Will Ballard.)
+\end{exercise}
+
+\end{exer}
+
+\section{The root and ratio tests}\index{root!test}
+
+Now we can state and prove the famous root and ratio tests for convergence.
+
+\begin{theorem}[Root test]\label{5.26}  Let $\sum_{n=m}^\infty a_n$ be a series of real numbers, and let $\alpha \coloneqq  \limsup_{n \to \infty} |a_n|^{1/n}$.
+
+\begin{itemize}
+
+\item[\textup{(}a\textup{)}] If $\alpha < 1$, then the series $\sum_{n=m}^\infty a_n$ is absolutely convergent \textup{(}and hence convergent\textup{)}.
+
+\item[\textup{(}b\textup{)}] If $\alpha > 1$, then the series $\sum_{n=m}^\infty a_n$ is not convergent (and hence cannot be absolutely convergent either).
+
+\item[\textup{(}c\textup{)}] If $\alpha = 1$, we cannot assert any conclusion.
+
+\end{itemize}
+\end{theorem}
+
+\begin{proof}
+By Proposition \ref{5.17}(c), we may assume without loss of generality that $m \geq 1$; in particular $|a_n|^{1/n}$ is well-defined for any $n \geq m$.
+
+First suppose that $\alpha < 1$.  Note that we must have $\alpha \geq 0$, since $|a_n|^{1/n} \geq 0$ for every $n$.  Then we can find an $\eps > 0$ such that $0 < \alpha + \eps < 1$ (for instance, we can set $\eps \coloneqq  (1 - \alpha)/2$).  By Proposition \ref{3.27}(a), there exists an $N \geq m$ such that $|a_n|^{1/n} \leq \alpha + \eps$ for all $n \geq N$.  In other words, we have $|a_n| \leq (\alpha + \eps)^n$ for all $n \geq N$.  But from the geometric series we have that $\sum_{n=N}^\infty (\alpha + \eps)^n$ is absolutely convergent, since $0 < \alpha + \eps < 1$ (note that the fact that we start from $N$ is irrelevant by Proposition \ref{5.17}(c)).  Thus by the comparison test, we see that $\sum_{n=N}^\infty a_n$ is absolutely convergent, and thus $\sum_{n=m}^\infty a_n$ is absolutely convergent, by Proposition \ref{5.17}(c) again.
+
+Now suppose that $\alpha > 1$.  Then by Proposition \ref{3.27}(b), we see that for every $N \geq m$ there exists an $n \geq N$ such that $|a_n|^{1/n} > 1$, and hence that $|a_n| > 1$.  In particular, $(a_n)_{n=N}^\infty$ is not $1$-close to $0$ for any $N$, and hence $(a_n)_{n=m}^\infty$ is not eventually $1$-close to 0.  In particular, $(a_n)_{n=m}^\infty$ does not converge to zero.  Thus by the zero test, $\sum_{n=m}^\infty a_n$ is not convergent.
+
+For $\alpha = 1$, see Exercise \ref{ratio-inconclusive}.
+\end{proof}
+
+The root test is phrased using the limit superior, but of course if $\lim_{n \to \infty} |a_n|^{1/n}$ converges then the limit is the same as the limit superior.  Thus one can phrase the root test using the limit instead of the limit superior, but \emph{only when the limit exists}.
+
+The root test is sometimes difficult to use; however we can replace roots by ratios using the following lemma.
+
+\begin{lemma}\label{5.27}  Let $(c_n)_{n=m}^\infty$ be a sequence of positive numbers.  Then we have
+$$ \liminf_{n \to \infty} \frac{c_{n+1}}{c_n} \leq \liminf_{n \to \infty} c_n^{1/n} \leq \limsup_{n \to \infty} c_n^{1/n} \leq
+\limsup_{n \to \infty} \frac{c_{n+1}}{c_n}.$$
+\end{lemma}
+
+\begin{proof}  There are three inequalities to prove here.  The middle inequality follows from Proposition \ref{3.27}(c).  We shall prove the last inequality, and leave the first one to Exercise \ref{ex5.27}.
+
+Write $L \coloneqq  \limsup_{n \to \infty} \frac{c_{n+1}}{c_n}$.  If $L = +\infty$ then there is nothing to prove (since $x \leq +\infty$ for every extended real number $x$), so we may assume that $L$ is a finite real number.  (Note that $L$ cannot equal $-\infty$; why?).  Since $\frac{c_{n+1}}{c_n}$ is always positive, we know that $L \geq 0$.
+
+Let $\eps > 0$.  By Proposition \ref{3.27}(a), we know that there exists an $N \geq m$ such that $\frac{c_{n+1}}{c_n} \leq L+\eps$ for all $n \geq N$.  Without loss of generality we may assume that $N \geq 1$.
+This implies that $c_{n+1} \leq c_n(L+\eps)$ for all $n \geq N$.  By induction this implies that
+$$ c_n \leq c_N (L + \eps)^{n-N} \text{ for all } n \geq N$$
+(why?).  If we write $A \coloneqq  c_N (L+\eps)^{-N}$, then we have
+$$ c_n \leq A (L + \eps)^n$$
+and thus
+$$ c_n^{1/n} \leq A^{1/n} (L+\eps)$$
+for all $n \geq N$.  But we have
+$$ \lim_{n \to \infty} A^{1/n} (L+\eps) = L + \eps$$
+by the limit laws (Theorem \ref{3.21}) and Lemma \ref{lroot}.  Thus by the comparison principle (Lemma \ref{3.28}) we have
+$$ \limsup_{n \to \infty} c_n^{1/n} \leq L + \eps.$$
+But this is true for all $\eps > 0$, so this must imply that
+$$ \limsup_{n \to \infty} c_n^{1/n} \leq L$$
+by Exercise \ref{ex.compar}, as desired.%{\pagebreak}
+\end{proof}
+
+From Theorem \ref{5.26} and Lemma \ref{5.27} (and Exercise \ref{ratio-inconclusive}) we have
+
+\begin{corollary}[Ratio test]\label{5.28}\index{ratio test}  Let $\sum_{n=m}^\infty a_n$ be a series of \emph{non-zero} numbers.  \textup{(}The non-zero hypothesis is required so that the ratios $|a_{n+1}|/|a_n|$ appearing below are well-defined.\textup{)}
+\begin{itemize}
+\item If $\limsup_{n \to \infty} \frac{|a_{n+1}|}{|a_n|} < 1$, then the series $\sum_{n=m}^\infty a_n$ is absolutely convergent \textup{(}hence convergent\textup{)}.
+
+\item If $\liminf_{n \to \infty} \frac{|a_{n+1}|}{|a_n|} > 1$, then the series $\sum_{n=m}^\infty a_n$ is not convergent \textup{(}and thus cannot be absolutely convergent\textup{)}.
+
+\item In the remaining cases, we cannot assert any conclusion.
+
+\end{itemize}
+\end{corollary}
+
+Another consequence of Lemma \ref{5.27} is the following limit:
+
+\begin{proposition}\label{5.29}  We have $\lim_{n \to \infty} n^{1/n} = 1$.
+\end{proposition}
+
+\begin{proof} By Lemma \ref{5.27} we have
+$$ \limsup_{n \to \infty} n^{1/n} \leq \limsup_{n \to \infty} (n+1)/n
+= \limsup_{n \to \infty} 1 + 1/n = 1$$
+by Proposition \ref{3.17} and limit laws (Theorem \ref{3.21}).  Similarly we have
+$$ \liminf_{n \to \infty} n^{1/n} \geq \liminf_{n \to \infty} (n+1)/n
+= \liminf_{n \to \infty} 1 + 1/n = 1.$$
+The claim then follows from Proposition \ref{3.27}(c) and (f).
+\end{proof}
+
+\begin{remark} In addition to the ratio and root tests, another very useful convergence test is the \emph{integral test},
+which we will cover in Proposition \ref{integraltest}.
+\end{remark}
+
+\begin{exer}
+
+\begin{exercise}\label{ex5.27}
+Prove the first inequality in Lemma \ref{5.27}.
+\end{exercise}
+
+\begin{exercise}
+Let $x$ be a real number with $|x| < 1$, and $q$ be a real number.  Show that the series $\sum_{n=1}^\infty n^q x^n$ is absolutely convergent, and that $\lim_{n \to \infty} n^q x^n = 0$.
+\end{exercise}
+
+\begin{exercise}\label{ratio-inconclusive} Give an example of a divergent series $\sum_{n=1}^\infty a_n$ of positive numbers $a_n$ such that $\lim_{n \to \infty} a_{n+1}/a_n = \lim_{n \to \infty} a_n^{1/n} = 1$, and give an example of a convergent series $\sum_{n=1}^\infty b_n$ of positive numbers $b_n$ such that $\lim_{n \to \infty} b_{n+1}/b_n = \lim_{n \to \infty} b_n^{1/n} = 1$.  (\emph{Hint:} use Corollary \ref{5.21}.)
+This shows that the ratio and root tests can be inconclusive even when the summands are positive and all the limits converge.
+\end{exercise}
+
+\end{exer}
