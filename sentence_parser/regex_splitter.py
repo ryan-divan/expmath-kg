@@ -13,6 +13,7 @@ Usage:
     python sentence_parser/regex_splitter.py tex/ch2.tex --raw-tex
 """
 
+from __future__ import annotations
 import argparse
 import json
 import re

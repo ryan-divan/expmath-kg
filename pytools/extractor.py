@@ -23,12 +23,15 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from sentence_parser.regex_splitter import clean_latex
+from sentence_parser.regex_splitter import clean_latex, split_sentences
 
 
 STRUCTURE_KINDS = {"document", "section"}
 
 ENVIRONMENT_KINDS = {"environment", "math_environment"}
+
+SENTENCE_KIND = "sentence"
+SENTENCE_RELATION_KIND = "has_sentence"
 
 
 def load_json(path: str) -> dict[str, Any]:
@@ -110,6 +113,29 @@ def document_entity(provenance: dict[str, Any]) -> dict[str, Any]:
         "depth": 0,
         "source_span": None,
         "provenance": deepcopy(provenance),
+    }
+
+
+def sentence_entity(
+    parent_node: dict[str, Any],
+    sentence: str,
+    sentence_index: int,
+) -> dict[str, Any]:
+    sentence_number = sentence_index + 1
+    return {
+        "id": f"{parent_node['id']}:S{sentence_number:05d}",
+        "kind": SENTENCE_KIND,
+        "subkind": SENTENCE_KIND,
+        "name": f"sentence {sentence_number}",
+        "title": None,
+        "labels": [],
+        "parent_id": parent_node["id"],
+        "depth": parent_node["depth"] + 1 if parent_node.get("depth") is not None else None,
+        "source_span": deepcopy(parent_node.get("source_span")),
+        "provenance": deepcopy(parent_node.get("provenance")),
+        "content": sentence,
+        "embedding": None,
+        "sentence_index": sentence_index,
     }
 
 
@@ -231,6 +257,7 @@ def extract(input_json: str) -> dict[str, list[dict[str, Any]]]:
 
     entities: list[dict[str, Any]] = []
     entity_by_id: dict[str, dict[str, Any]] = {}
+    sentence_relations: list[tuple[str, str]] = []
 
     for item in merged_inputs(provenance):
         node = document_entity(item)
@@ -265,6 +292,17 @@ def extract(input_json: str) -> dict[str, list[dict[str, Any]]]:
         entities.append(node)
         entity_by_id[node["id"]] = node
 
+        if kind in ENVIRONMENT_KINDS:
+            for sentence_index, sentence in enumerate(
+                sentence.strip()
+                for sentence in split_sentences(node["content"], clean=False)
+                if sentence.strip()
+            ):
+                sentence_node = sentence_entity(node, sentence, sentence_index)
+                entities.append(sentence_node)
+                entity_by_id[sentence_node["id"]] = sentence_node
+                sentence_relations.append((node["id"], sentence_node["id"]))
+
     for raw in raw_entities:
         if raw.get("kind") == "label_def":
             owner_id = kept_ancestor(raw.get("parent"))
@@ -285,6 +323,9 @@ def extract(input_json: str) -> dict[str, list[dict[str, Any]]]:
     for entity_id, parent_id in kept_parent.items():
         if parent_id is not None:
             add_relation("contains", parent_id, entity_id)
+
+    for parent_id, sentence_id in sentence_relations:
+        add_relation(SENTENCE_RELATION_KIND, parent_id, sentence_id)
 
     siblings = defaultdict(list)
     for entity_id, parent_id in kept_parent.items():

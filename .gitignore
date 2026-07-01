@@ -24,5 +24,11 @@ target
 kg.json
 raw.json
 old_output/*
+test_json/*
+test_tex/*
+bertozzi/*
+tex/demo/*
+.env
+.codexignore
 
 .DS_Store

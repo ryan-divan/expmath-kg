@@ -42,6 +42,21 @@ NODE_SOURCE_COLUMNS = {
 }
 REL_SOURCE_COLUMNS = {"from", "to", "kind", "source", "target", "type"}
 
+UMLAUTS = {
+    "a": "ä",
+    "e": "ë",
+    "i": "ï",
+    "o": "ö",
+    "u": "ü",
+    "y": "ÿ",
+    "A": "Ä",
+    "E": "Ë",
+    "I": "Ï",
+    "O": "Ö",
+    "U": "Ü",
+    "Y": "Ÿ",
+}
+
 def load_json(input_file: str) -> dict[str, Any]:
     raw = Path(input_file).read_bytes()
     if not raw.strip():
@@ -72,6 +87,10 @@ def csv_value(value: Any) -> Any:
         return ""
     if isinstance(value, (list, dict)):
         return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
+    if isinstance(value, str):
+        value = re.sub(r'\\"\{?([A-Za-z])\}?', lambda match: UMLAUTS.get(match.group(1), match.group(1)), value)
+        value = value.replace("\r\n", " ").replace("\n", " ").replace("\r", " ").replace("\0", "")
+        return f"{value} " if value.endswith("\\") else value
     return value
 
 
@@ -123,8 +142,13 @@ def relation_row(relation: dict[str, Any], extra_cols: list[str]) -> dict[str, A
 
 
 def write_csv(path: Path, fields: list[str], rows: list[dict[str, Any]]) -> None:
-    with open(path, "w", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=fields)
+    with open(path, "w", encoding="utf-8", newline="") as f:
+        writer = csv.DictWriter(
+            f,
+            fieldnames=fields,
+            quoting=csv.QUOTE_ALL,
+            lineterminator="\n",
+        )
         writer.writeheader()
         writer.writerows(rows)
 
