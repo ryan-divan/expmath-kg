@@ -69,6 +69,174 @@ CALL (doc, keepKinds, tex) {
   RETURN count(n) AS final_nodes
 }
 
+// Finds Lean references in the LaTeX source and stores them in the `lean_refs` property of the corresponding Entity nodes
+CALL (doc, keepKinds) {
+  MATCH (srcRaw:RawEntity)
+  WHERE srcRaw.subkind = "lean"
+  WITH srcRaw, keepKinds, coalesce(srcRaw.content, "") AS content
+  
+  // Find closest kept ancestor of the source raw entity
+  CALL (srcRaw, keepKinds) {
+    MATCH p = (srcKept:RawEntity)-[:RAW_CONTAINS*0..]->(srcRaw)
+    WHERE srcKept.kind IN keepKinds
+    WITH srcKept, length(p) AS dist
+    ORDER BY dist ASC
+    RETURN srcKept
+    LIMIT 1
+  }
+
+  WITH srcRaw,
+       srcKept,
+       content,
+       srcKept.id <> srcRaw.id AS source_lifted
+
+  MATCH (src:Entity {id: srcKept.id})
+
+  // handles input of the form lean{MeasureTheory.Integrable}, lean{foo, bar}, etc.
+  WITH src,
+       content,
+       [x IN apoc.text.regexGroups(
+         content,
+         "\\\\lean\\s*\\{([^}]*)\\}"
+       ) | x[1]] AS groups
+
+  WITH src,
+       CASE
+         WHEN size(groups) > 0 THEN groups
+         ELSE [content]
+       END AS groups
+
+  WITH src,
+       reduce(acc = [], group IN groups |
+         acc + [u IN split(group, ",") | trim(u)]
+       ) AS rawLeanRefs
+
+  WITH src,
+       coll.distinct(
+         [u IN rawLeanRefs
+          WHERE u IS NOT NULL
+            AND u <> ""
+            AND u <> "lean"
+          | u]
+       ) AS leanRefs
+
+  SET src.lean_refs = coll.distinct(coalesce(src.lean_refs, []) + leanRefs)
+
+  RETURN count(src) AS lean_refs_extracted
+}
+
+// Finds uses references in the LaTeX source and stores them in the `uses` property of the corresponding Entity nodes
+CALL (doc, keepKinds) {
+  MATCH (srcRaw:RawEntity)
+  WHERE srcRaw.subkind = "uses"
+  WITH srcRaw, keepKinds, coalesce(srcRaw.content, "") AS content
+  
+  // Find closest kept ancestor of the source raw entity
+  CALL (srcRaw, keepKinds) {
+    MATCH p = (srcKept:RawEntity)-[:RAW_CONTAINS*0..]->(srcRaw)
+    WHERE srcKept.kind IN keepKinds
+    WITH srcKept, length(p) AS dist
+    ORDER BY dist ASC
+    RETURN srcKept
+    LIMIT 1
+  }
+
+  WITH srcRaw,
+       srcKept,
+       content,
+       srcKept.id <> srcRaw.id AS source_lifted
+
+  MATCH (src:Entity {id: srcKept.id})
+
+  // handles input of the form uses{Hardy-Littlewood}, uses{foo, bar}, etc.
+  WITH src,
+       content,
+       [x IN apoc.text.regexGroups(
+         content,
+         "\\\\uses\\s*\\{([^}]*)\\}"
+       ) | x[1]] AS groups
+
+  WITH src,
+       CASE
+         WHEN size(groups) > 0 THEN groups
+         ELSE [content]
+       END AS groups
+
+  WITH src,
+       reduce(acc = [], group IN groups |
+         acc + [u IN split(group, ",") | trim(u)]
+       ) AS rawUses
+
+  WITH src,
+       coll.distinct(
+         [u IN rawUses
+          WHERE u IS NOT NULL
+            AND u <> ""
+            AND u <> "uses"
+          | u]
+       ) AS uses
+
+  SET src.uses = coll.distinct(coalesce(src.uses, []) + uses)
+
+  RETURN count(src) AS uses_extracted
+}
+
+// Finds proves references in the LaTeX source and stores them in the `proves` property of the corresponding Entity nodes
+CALL (doc, keepKinds) {
+  MATCH (srcRaw:RawEntity)
+  WHERE srcRaw.subkind = "proves"
+  WITH srcRaw, keepKinds, coalesce(srcRaw.content, "") AS content
+  
+  // Find closest kept ancestor of the source raw entity
+  CALL (srcRaw, keepKinds) {
+    MATCH p = (srcKept:RawEntity)-[:RAW_CONTAINS*0..]->(srcRaw)
+    WHERE srcKept.kind IN keepKinds
+    WITH srcKept, length(p) AS dist
+    ORDER BY dist ASC
+    RETURN srcKept
+    LIMIT 1
+  }
+
+  WITH srcRaw,
+       srcKept,
+       content,
+       srcKept.id <> srcRaw.id AS source_lifted
+
+  MATCH (src:Entity {id: srcKept.id})
+
+  // handles input of the form proves{Hardy-Littlewood}, proves{foo, bar}, etc.
+  WITH src,
+       content,
+       [x IN apoc.text.regexGroups(
+         content,
+         "\\\\proves\\s*\\{([^}]*)\\}"
+       ) | x[1]] AS groups
+
+  WITH src,
+       CASE
+         WHEN size(groups) > 0 THEN groups
+         ELSE [content]
+       END AS groups
+
+  WITH src,
+       reduce(acc = [], group IN groups |
+         acc + [p IN split(group, ",") | trim(p)]
+       ) AS rawProves
+
+  WITH src,
+       coll.distinct(
+         [p IN rawProves
+          WHERE p IS NOT NULL
+            AND p <> ""
+            AND p <> "proves"
+          | p]
+       ) AS proves
+
+  SET src.proves = coll.distinct(coalesce(src.proves, []) + proves)
+
+  RETURN count(src) AS proves_extracted
+}
+
 // Creates CONTAINS edges between the filtered nodes
 CALL (keepKinds) {
   // Find all paths of RAW_CONTAINS edges between kept nodes
@@ -315,6 +483,9 @@ RETURN
   follows_edges,
   lifted_refers_to_edges,
   lifted_cites_edges,
+  lean_refs_extracted,
+  uses_extracted,
+  proves_extracted,
   unresolved_refs_imported,
   unresolved_refs_resolved,
   unresolved_label_nodes_deleted;

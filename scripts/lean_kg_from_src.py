@@ -12,7 +12,7 @@ AUTH = (dotenv.get_key(dotenv.find_dotenv(), "NEO4J_USER"), dotenv.get_key(doten
 URI = dotenv.get_key(dotenv.find_dotenv(), "NEO4J_URI")
 DATABASE = dotenv.get_key(dotenv.find_dotenv(), "NEO4J_DATABASE")
 
-lean_kg_dir = Path("tools/lean-kg").resolve()
+lean_kg_dir = Path("math-kg-tools/lean-kg").resolve()
 lean_kg_executable = lean_kg_dir / "batch_runner.sh"
 
 def main():
@@ -53,7 +53,7 @@ def main():
         target_dir = Path(temp_dir)
 
         print("Generating KG in Neo4j from LeanKG JSON files.")
-        for kg_json_path in target_dir.glob("*.json"):
+        for kg_json_path in target_dir.rglob("*.json"):
             lean_kg.export(URI, AUTH, DATABASE, kg_json_path)
 
     lean_kg.postprocess(URI, AUTH, DATABASE)

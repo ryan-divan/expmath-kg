@@ -1,6 +1,9 @@
 import json
 from neo4j import GraphDatabase
 
+NEO4J_MIN_INT = -(2**63)
+NEO4J_MAX_INT = 2**63 - 1
+
 CONSTRAINTS = [
     """
     CREATE CONSTRAINT lean_module_name IF NOT EXISTS
@@ -59,11 +62,30 @@ for file in POSTPROCESS_CYPHER_FILES:
     with open(f"cypher/lean/postprocess/{file}", "r", encoding="utf-8") as f:
         postprocess_queries.append(f.read())
 
-
 def export(URI, AUTH, DATABASE, kg_json_path):
+    def make_neo4j_safe(obj):
+        """
+        Recursively convert values that Neo4j/Bolt cannot serialize.
+        """
+        if isinstance(obj, bool):
+            return obj
+
+        if isinstance(obj, int):
+            if obj < NEO4J_MIN_INT or obj > NEO4J_MAX_INT:
+                return str(obj)
+            return obj
+
+        if isinstance(obj, list):
+            return [make_neo4j_safe(x) for x in obj]
+
+        if isinstance(obj, dict):
+            return {k: make_neo4j_safe(v) for k, v in obj.items()}
+
+        return obj
+    
     with open(kg_json_path, "r", encoding="utf-8") as f:
         json_input = json.load(f)
-        parsed_data = json.loads(json.dumps(json_input))
+        parsed_data = make_neo4j_safe(json.loads(json.dumps(json_input)))
 
     with GraphDatabase.driver(URI, auth=AUTH) as driver:
         with driver.session(database=DATABASE) as session:

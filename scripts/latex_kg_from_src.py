@@ -12,9 +12,9 @@ AUTH = (dotenv.get_key(dotenv.find_dotenv(), "NEO4J_USER"), dotenv.get_key(doten
 URI = dotenv.get_key(dotenv.find_dotenv(), "NEO4J_URI")
 DATABASE = dotenv.get_key(dotenv.find_dotenv(), "NEO4J_DATABASE")
 
-latex_tree_dump_executable = "./tools/latex-tree-dump/target/release/latex-tree-dump"
-tree_dump_merge_executable = "./tools/latex-tree-dump/target/release/tree-dump-merge"
-latex_kg_executable = "./tools/latex-tree-dump/target/release/latex-kg"
+latex_tree_dump_executable = "./math-kg-tools/latex-tree-dump/target/release/latex-tree-dump"
+tree_dump_merge_executable = "./math-kg-tools/latex-tree-dump/target/release/tree-dump-merge"
+latex_kg_executable = "./math-kg-tools/latex-tree-dump/target/release/latex-kg"
 
 def main():
     if len(sys.argv) < 2:
