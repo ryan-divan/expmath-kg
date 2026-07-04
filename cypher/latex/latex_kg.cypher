@@ -1,0 +1,320 @@
+// Query parameters:
+//  
+// :param doc => parsed JSON object from latex-kg
+// :param keepKinds => list of entity kinds to be preserved by the KG 
+
+WITH $doc AS doc, $keepKinds AS keepKinds,  coalesce($tex, []) as tex
+
+// Unwind all raw entities from the document
+CALL (doc) {
+  UNWIND doc.entities AS entity
+  MERGE (e:RawEntity {id: entity.id})
+  SET e += entity
+}
+
+// Extract all containment relations 
+CALL (doc) {
+  UNWIND [r IN doc.relations WHERE r.kind = "contains"] AS r
+  MATCH (parent:RawEntity {id: r.`from`})
+  MATCH (child:RawEntity {id: r.`to`})
+  MERGE (parent)-[:RAW_CONTAINS]->(child)
+  RETURN count(*) AS raw_contains_edges
+}
+
+// Filter nodes to keep only those specified in keepKinds
+CALL (doc, keepKinds, tex) {
+  UNWIND doc.entities AS e
+  WITH e, keepKinds, tex
+  WHERE e.kind IN keepKinds
+
+  // Extract the source_tex for each kept entity
+  WITH e,
+       tex,
+       CASE WHEN e.start IS NULL THEN null ELSE e.start[0] END AS sl,
+       CASE WHEN e.start IS NULL THEN null ELSE e.start[1] END AS sc,
+       CASE WHEN e.end IS NULL THEN null ELSE e.end[0] END AS el,
+       CASE WHEN e.end IS NULL THEN null ELSE e.end[1] END AS ec
+
+  WITH e,
+       sl, sc, el, ec,
+       CASE
+         WHEN sl IS NULL
+           OR sc IS NULL
+           OR el IS NULL
+           OR ec IS NULL
+           OR sl < 0
+           OR el < sl
+           OR el >= size(tex)
+         THEN null
+
+         WHEN sl = el
+         THEN substring(tex[sl], sc, ec - sc)
+
+         WHEN el = sl + 1
+         THEN substring(tex[sl], sc)
+              + "\n"
+              + substring(tex[el], 0, ec)
+
+         ELSE substring(tex[sl], sc)
+              + "\n"
+              + string.join(tex[(sl + 1)..el], "\n")
+              + "\n"
+              + substring(tex[el], 0, ec)
+       END AS source_tex
+
+  MERGE (n:Entity {id: e.id})
+  SET n += e
+  // Content field to be set downstream
+  SET n.content = source_tex
+  RETURN count(n) AS final_nodes
+}
+
+// Creates CONTAINS edges between the filtered nodes
+CALL (keepKinds) {
+  // Find all paths of RAW_CONTAINS edges between kept nodes
+  MATCH p = (parentRaw:RawEntity)-[:RAW_CONTAINS*1..]->(childRaw:RawEntity)
+  WHERE parentRaw.kind IN keepKinds
+    AND childRaw.kind IN keepKinds
+    AND NONE(x IN nodes(p)[1..-1] WHERE x.kind IN keepKinds)
+
+  // Create CONTAINS edges between the kept nodes
+  MATCH (parent:Entity {id: parentRaw.id})
+  MATCH (child:Entity {id: childRaw.id})
+  MERGE (parent)-[:CONTAINS]->(child)
+  RETURN count(*) AS final_contains_edges
+}
+
+// Creates FOLLOWS edges between the filtered nodes
+CALL (doc) {
+  UNWIND [r IN doc.relations WHERE r.kind = "follows"] AS r
+
+  MATCH (src:Entity {id: r.`from`})
+  MATCH (dst:Entity {id: r.`to`})
+
+  MERGE (src)-[rel:FOLLOWS]->(dst)
+  SET rel.source_kind = src.kind,
+      rel.target_kind = dst.kind,
+      rel.source_subkind = src.subkind,
+      rel.target_subkind = dst.subkind
+
+  RETURN count(rel) AS follows_edges
+}
+
+// Lift REFERS_TO edges from raw entities to filtered entities
+CALL (doc, keepKinds) {  
+  UNWIND [r IN doc.relations WHERE r.kind = "refers_to"] AS r
+
+  MATCH (srcRaw:RawEntity {id: r.`from`})
+  MATCH (dstRaw:RawEntity {id: r.`to`})
+
+  // Finds the closest kept ancestor of the source and target raw entities
+  CALL (srcRaw, keepKinds) {
+    MATCH p = (srcKept:RawEntity)-[:RAW_CONTAINS*0..]->(srcRaw)
+    WHERE srcKept.kind IN keepKinds
+    WITH srcKept, length(p) AS dist
+    ORDER BY dist ASC
+    RETURN srcKept
+    LIMIT 1
+  }
+
+  CALL (dstRaw, keepKinds) {
+    MATCH p = (dstKept:RawEntity)-[:RAW_CONTAINS*0..]->(dstRaw)
+    WHERE dstKept.kind IN keepKinds
+    WITH dstKept, length(p) AS dist
+    ORDER BY dist ASC
+    RETURN dstKept
+    LIMIT 1
+  }
+
+  WITH r, srcRaw, dstRaw, srcKept, dstKept,
+    srcKept.id <> srcRaw.id AS source_lifted,
+    dstKept.id <> dstRaw.id AS target_lifted
+  WITH r, srcRaw, dstRaw, srcKept, dstKept,
+    source_lifted,
+    target_lifted,
+    source_lifted OR target_lifted AS was_lifted
+
+  MATCH (src:Entity {id: srcKept.id})
+  MATCH (dst:Entity {id: dstKept.id})
+
+  CALL apoc.merge.relationship(
+    src,
+    "REFERS_TO",
+    {
+      original_from: r.`from`,
+      original_to: r.`to`
+    },
+    {
+      was_lifted: was_lifted,
+      source_lifted: source_lifted,
+      target_lifted: target_lifted,
+      original_source_kind: srcRaw.kind,
+      original_target_kind: dstRaw.kind,
+      original_source_content: srcRaw.content,
+      original_target_content: dstRaw.content
+    },
+    dst,
+    {}
+  ) YIELD rel
+
+  RETURN count(rel) AS lifted_refers_to_edges
+}
+
+// Lift CITES edges from raw entities to filtered entities
+CALL (doc, keepKinds) {
+  UNWIND [r IN doc.relations WHERE r.kind = "cites"] AS r
+
+  MATCH (srcRaw:RawEntity {id: r.`from`})
+
+  // Finds the closest kept ancestor of the source raw entity
+  CALL (srcRaw, keepKinds) {
+    MATCH p = (srcKept:RawEntity)-[:RAW_CONTAINS*0..]->(srcRaw)
+    WHERE srcKept.kind IN keepKinds
+    WITH srcKept, length(p) AS dist
+    ORDER BY dist ASC
+    RETURN srcKept
+    LIMIT 1
+  }
+
+  WITH r, srcRaw, srcKept,
+    srcKept.id <> srcRaw.id AS source_lifted
+  WITH r, srcRaw, srcKept,
+    source_lifted,
+    source_lifted AS was_lifted
+
+  MATCH (src:Entity {id: srcKept.id})
+  
+  // Create a Citation node for the cited entity
+  MERGE (cite:Citation {id: r.`to`})
+  SET cite.key = replace(r.`to`, "cite:", "")
+
+  CALL apoc.merge.relationship(
+    src,
+    "CITES",
+    {
+      original_from: r.`from`,
+      cite_id: r.`to`
+    },
+    {
+      was_lifted: was_lifted,
+      source_lifted: source_lifted,
+      original_source_kind: srcRaw.kind,
+      original_source_content: srcRaw.content
+    },
+    cite,
+    {}
+  ) YIELD rel
+
+  RETURN count(rel) AS lifted_cites_edges
+}
+
+// Preserves dangling references 
+CALL (doc, keepKinds) {
+  UNWIND coalesce(doc.dangling_refs, []) AS d
+
+  MATCH (srcRaw:RawEntity {id: d.`from`})
+
+  CALL (srcRaw, keepKinds) {
+    MATCH p = (srcKept:RawEntity)-[:RAW_CONTAINS*0..]->(srcRaw)
+    WHERE srcKept.kind IN keepKinds
+    WITH srcKept, length(p) AS dist
+    ORDER BY dist ASC
+    RETURN srcKept
+    LIMIT 1
+  }
+
+  MATCH (src:Entity {id: srcKept.id})
+
+  // Create a node for the unresolved label
+  MERGE (u:UnresolvedLabel {label: d.label})
+
+  WITH d, src, u, srcRaw, srcKept,
+       srcKept.id <> srcRaw.id AS source_lifted
+
+  MERGE (src)-[rel:UNRESOLVED_REFERS_TO {
+    original_from: d.`from`,
+    label: d.label
+  }]->(u)
+
+  SET rel.source_lifted = source_lifted,
+      rel.was_lifted = source_lifted,
+      rel.original_source_kind = srcRaw.kind,
+      rel.original_source_content = srcRaw.content
+
+  RETURN count(rel) AS unresolved_refs_imported
+}
+
+// Resolves dangling references to existing nodes if possible
+CALL (doc) {
+  MATCH (src:Entity)-[ur:UNRESOLVED_REFERS_TO]->(u:UnresolvedLabel)
+
+  MATCH (dst:Entity)
+  WHERE u.label IN coalesce(dst.labels, [])
+
+  WITH src,
+       ur,
+       u,
+       collect(DISTINCT dst) AS candidates
+
+  // Only resolve labels with exactly one target.
+  // If multiple entities have the same label, leave it unresolved.
+  WHERE size(candidates) = 1
+
+  WITH src,
+       ur,
+       u,
+       candidates[0] AS dst,
+       properties(ur) AS oldProps
+
+  MERGE (src)-[rr:REFERS_TO {
+    original_from: oldProps.original_from,
+    original_to: dst.id,
+    unresolved_label: u.label,
+    recovered_from_unresolved: true
+  }]->(dst)
+
+  SET rr.was_lifted = coalesce(oldProps.was_lifted, false),
+      rr.source_lifted = coalesce(oldProps.source_lifted, false),
+      rr.target_lifted = false,
+      rr.recovered_from_unresolved = true,
+      rr.resolved_by = "Entity.labels",
+      rr.resolved_label = u.label,
+      rr.resolved_to = dst.id,
+      rr.original_source_kind = oldProps.original_source_kind,
+      rr.original_source_content = oldProps.original_source_content,
+      rr.resolution_status = "resolved"
+
+  DELETE ur
+
+  RETURN count(rr) AS unresolved_refs_resolved
+}
+
+// Remove UnresolvedLabel nodes that no longer have pending unresolved refs
+CALL (doc) {
+  MATCH (u:UnresolvedLabel)
+  WHERE NOT EXISTS {
+    MATCH (:Entity)-[:UNRESOLVED_REFERS_TO]->(u)
+  }
+  WITH collect(u) AS unused
+  FOREACH (u IN unused | DETACH DELETE u)
+  RETURN size(unused) AS unresolved_label_nodes_deleted
+}
+
+// Remove unfiltered nodes and their edges
+CALL (doc) {
+  UNWIND doc.entities AS e
+  MATCH (raw:RawEntity {id: e.id})
+  DETACH DELETE raw
+  RETURN count(raw) AS raw_entities_deleted
+}
+
+// Return summary of the operations
+RETURN
+  final_nodes,
+  final_contains_edges,
+  follows_edges,
+  lifted_refers_to_edges,
+  lifted_cites_edges,
+  unresolved_refs_imported,
+  unresolved_refs_resolved,
+  unresolved_label_nodes_deleted;

@@ -1,0 +1,81 @@
+import sys
+import subprocess
+import dotenv
+import tempfile
+import json
+
+import expmath_kg.latex_kg as latex_kg
+
+dotenv.load_dotenv()
+
+AUTH = (dotenv.get_key(dotenv.find_dotenv(), "NEO4J_USER"), dotenv.get_key(dotenv.find_dotenv(), "NEO4J_PASSWORD"))
+URI = dotenv.get_key(dotenv.find_dotenv(), "NEO4J_URI")
+
+latex_tree_dump_executable = "./tools/latex-tree-dump/target/release/latex-tree-dump"
+tree_dump_merge_executable = "./tools/latex-tree-dump/target/release/tree-dump-merge"
+latex_kg_executable = "./tools/latex-tree-dump/target/release/latex-kg"
+
+def main():
+    if len(sys.argv) < 2:
+        print("Usage: python latex-kg-runner.py <tex_paths>")
+        sys.exit(1)
+
+    tex_paths = sys.argv[1:]
+
+    dump_json_paths = []
+    kg_json_paths = []
+    # TODO: Store provenance data from dump_json files, to be passed to latex_kg.export()
+
+    for tex_path in tex_paths:
+        dump = subprocess.run(
+            [latex_tree_dump_executable, "-i", tex_path],
+            capture_output=True,
+            text=True
+        )
+
+        if dump.returncode != 0:
+            print("latex-tree-dump failed")
+            print("Command:", [str(latex_tree_dump_executable), "-i", str(tex_path)])
+            print("Return code:", dump.returncode)
+            print("STDOUT:")
+            print(dump.stdout)
+            print("STDERR:")
+            print(dump.stderr)
+
+        dump_json = json.loads(dump.stdout)
+
+        with tempfile.NamedTemporaryFile(mode="w+", suffix=".json", delete=False) as temp_file:
+            json.dump(dump_json, temp_file)
+            temp_file.flush()
+            dump_json_paths.append(temp_file.name)
+
+    for dump_json_path in dump_json_paths:
+        kg = subprocess.run(
+            [latex_kg_executable,  "--inline-commands", dump_json_path],
+            capture_output=True,
+            text=True,
+            check=True
+        )
+
+        if kg.returncode != 0:
+            print("latex-kg failed")
+            print("Command:", [str(latex_kg_executable), "--inline-commands", str(dump_json_path)])
+            print("Return code:", kg.returncode)
+            print("STDOUT:")
+            print(kg.stdout)
+            print("STDERR:")
+            print(kg.stderr)
+            raise SystemExit(kg.returncode)
+
+        kg_json = json.loads(kg.stdout)
+
+        with tempfile.NamedTemporaryFile(mode="w+", suffix=".json", delete=False) as temp_file:
+            json.dump(kg_json, temp_file)
+            temp_file.flush()
+            kg_json_paths.append(temp_file.name)
+
+    for kg_json_path, tex_path in zip(kg_json_paths, tex_paths):
+        latex_kg.export(URI, AUTH, kg_json_path, tex_path)
+
+if __name__ == "__main__":
+    main()
