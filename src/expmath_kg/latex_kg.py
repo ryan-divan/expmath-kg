@@ -40,8 +40,8 @@ CONSTRAINTS = [
 #       "version": "0.1.0" 
 #     }
 # }
-def export(URI, AUTH, kg_json_path, tex_path):
-    with open("cypher/latex/latex_kg.cypher", "r", encoding="utf-8") as f:
+def export(URI, AUTH, DATABASE, kg_json_path, tex_path):
+    with open("cypher/latex/import/latex_import.cypher", "r", encoding="utf-8") as f:
         cypher_query = f.read()
 
     with open(kg_json_path, "r", encoding="utf-8") as f:
@@ -52,7 +52,7 @@ def export(URI, AUTH, kg_json_path, tex_path):
         tex = f.read().splitlines()
 
     with GraphDatabase.driver(URI, auth=AUTH) as driver:
-        with driver.session() as session:
+        with driver.session(database=DATABASE) as session:
             for constraint in CONSTRAINTS:
                 session.run(constraint).consume()
 

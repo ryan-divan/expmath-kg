@@ -2,7 +2,6 @@ import sys
 import subprocess
 import dotenv
 import tempfile
-import json
 from pathlib import Path
 
 import expmath_kg.lean_kg as lean_kg
@@ -11,13 +10,14 @@ dotenv.load_dotenv()
 
 AUTH = (dotenv.get_key(dotenv.find_dotenv(), "NEO4J_USER"), dotenv.get_key(dotenv.find_dotenv(), "NEO4J_PASSWORD"))
 URI = dotenv.get_key(dotenv.find_dotenv(), "NEO4J_URI")
+DATABASE = dotenv.get_key(dotenv.find_dotenv(), "NEO4J_DATABASE")
 
 lean_kg_dir = Path("tools/lean-kg").resolve()
 lean_kg_executable = lean_kg_dir / "batch_runner.sh"
 
 def main():
     if len(sys.argv) < 3:
-        print("Usage: python lean-kg-runner.py <lean_project_dir> <lean_root_dir> <optional:delete_dir>")
+        print("Usage: python lean_kg_from_src.py <lean_project_dir> <lean_root_dir> <optional:delete_dir>")
         sys.exit(1)
 
     project_dir = Path(sys.argv[1]).resolve()
@@ -31,6 +31,9 @@ def main():
     # TODO: Store provenance data and attach to each node in the KG (may  be passed to lean_kg.export())
 
     with tempfile.TemporaryDirectory(delete=delete_dir) as temp_dir:
+        print("Generating LeanKG JSON files from Lean project.")
+        if not delete_dir:
+            print("Output directory:", temp_dir)
         output = subprocess.run(
             [lean_kg_executable, "--project", project_dir, "--root", root_dir, "--outdir", temp_dir],
             text=True,
@@ -49,10 +52,11 @@ def main():
 
         target_dir = Path(temp_dir)
 
+        print("Generating KG in Neo4j from LeanKG JSON files.")
         for kg_json_path in target_dir.glob("*.json"):
-            lean_kg.export(URI, AUTH, kg_json_path)
+            lean_kg.export(URI, AUTH, DATABASE, kg_json_path)
 
-    lean_kg.postprocess(URI, AUTH)
+    lean_kg.postprocess(URI, AUTH, DATABASE)
 
 if __name__ == "__main__":
     main()

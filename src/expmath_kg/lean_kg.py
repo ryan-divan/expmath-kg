@@ -32,32 +32,52 @@ CONSTRAINTS = [
     """
 ]
 
-def export(URI, AUTH, kg_json_path):
-    with open("cypher/lean/lean_kg.cypher", "r", encoding="utf-8") as f:
-        cypher_query = f.read()
+IMPORT_CYPHER_FILES = [
+    "01_module_command.cypher",
+    "02_lean_declaration.cypher",
+    "03_lean_message.cypher",
+    "04_declaration_dependency.cypher",
+    "05_external_declaration.cypher",
+]
 
-    with open("cypher/lean/lean_postprocess.cypher", "r", encoding="utf-8") as f:
-        postprocess_query = f.read()
+POSTPROCESS_CYPHER_FILES = [
+    "01_resolve_external.cypher",
+    "02_clean_external.cypher",
+    "03_clean_imports.cypher",
+    "04_rebuild_imports.cypher",
+    "05_resolve_imports.cypher"
+]
 
+import_queries = []
+postprocess_queries = []
+
+for file in IMPORT_CYPHER_FILES:
+    with open(f"cypher/lean/import/{file}", "r", encoding="utf-8") as f:
+        import_queries.append(f.read())
+
+for file in POSTPROCESS_CYPHER_FILES:
+    with open(f"cypher/lean/postprocess/{file}", "r", encoding="utf-8") as f:
+        postprocess_queries.append(f.read())
+
+
+def export(URI, AUTH, DATABASE, kg_json_path):
     with open(kg_json_path, "r", encoding="utf-8") as f:
         json_input = json.load(f)
         parsed_data = json.loads(json.dumps(json_input))
 
     with GraphDatabase.driver(URI, auth=AUTH) as driver:
-        with driver.session() as session:
+        with driver.session(database=DATABASE) as session:
             for constraint in CONSTRAINTS:
                 session.run(constraint).consume()
-                
-            result = session.run(cypher_query, doc=parsed_data)
-            print(result.single())
+            for query in import_queries:
+                result = session.run(query, doc=parsed_data)
+                print(result.single())
             print("Data inserted into Neo4j successfully.")
 
-def postprocess(URI, AUTH):
-    with open("cypher/lean/lean_postprocess.cypher", "r", encoding="utf-8") as f:
-        postprocess_query = f.read()
-
+def postprocess(URI, AUTH, DATABASE):
     with GraphDatabase.driver(URI, auth=AUTH) as driver:
-        with driver.session() as session:
-            result = session.run(postprocess_query)
-            print(result.single())
+        with driver.session(database=DATABASE) as session:
+            for query in postprocess_queries:
+                result = session.run(query)
+                print(result.single())
             print("Postprocessing completed successfully.")

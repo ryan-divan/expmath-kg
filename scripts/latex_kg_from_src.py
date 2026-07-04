@@ -10,6 +10,7 @@ dotenv.load_dotenv()
 
 AUTH = (dotenv.get_key(dotenv.find_dotenv(), "NEO4J_USER"), dotenv.get_key(dotenv.find_dotenv(), "NEO4J_PASSWORD"))
 URI = dotenv.get_key(dotenv.find_dotenv(), "NEO4J_URI")
+DATABASE = dotenv.get_key(dotenv.find_dotenv(), "NEO4J_DATABASE")
 
 latex_tree_dump_executable = "./tools/latex-tree-dump/target/release/latex-tree-dump"
 tree_dump_merge_executable = "./tools/latex-tree-dump/target/release/tree-dump-merge"
@@ -17,7 +18,7 @@ latex_kg_executable = "./tools/latex-tree-dump/target/release/latex-kg"
 
 def main():
     if len(sys.argv) < 2:
-        print("Usage: python latex-kg-runner.py <tex_paths>")
+        print("Usage: python latex_kg_from_src.py <tex_paths>")
         sys.exit(1)
 
     tex_paths = sys.argv[1:]
@@ -26,6 +27,7 @@ def main():
     kg_json_paths = []
     # TODO: Store provenance data from dump_json files, to be passed to latex_kg.export()
 
+    print("Generating LaTeX dump files from LaTeX source files.")
     for tex_path in tex_paths:
         dump = subprocess.run(
             [latex_tree_dump_executable, "-i", tex_path],
@@ -49,6 +51,7 @@ def main():
             temp_file.flush()
             dump_json_paths.append(temp_file.name)
 
+    print("Generating LaTeXKG JSON files from LaTeX dump files.")
     for dump_json_path in dump_json_paths:
         kg = subprocess.run(
             [latex_kg_executable,  "--inline-commands", dump_json_path],
@@ -74,8 +77,9 @@ def main():
             temp_file.flush()
             kg_json_paths.append(temp_file.name)
 
+    print("Generating KG in Neo4j from LaTeXKG JSON files.")
     for kg_json_path, tex_path in zip(kg_json_paths, tex_paths):
-        latex_kg.export(URI, AUTH, kg_json_path, tex_path)
+        latex_kg.export(URI, AUTH, DATABASE, kg_json_path, tex_path)
 
 if __name__ == "__main__":
     main()
