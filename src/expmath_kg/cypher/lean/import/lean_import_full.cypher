@@ -14,6 +14,7 @@ WITH doc,
 
 // Create current module node from metadata
 MERGE (m:LeanModule {name: moduleName})
+SET m:FormalLanguageEntity
 SET
   m.is_external = false,
   m.source_file = doc.metadata.source_file,
@@ -36,6 +37,7 @@ CALL (doc, m, moduleName) {
        moduleName + "::" + c.id AS commandId
 
   MERGE (cmd:LeanCommand {id: commandId})
+  SET cmd:FormalLanguageEntity
   SET
     cmd.local_id = c.id,
     cmd.module = moduleName,
@@ -118,6 +120,7 @@ CALL (doc, m, moduleName) {
        moduleName + "::" + d.id AS declarationId
 
   MERGE (decl:LeanDeclaration {id: declarationId})
+  SET decl:FormalLanguageEntity
   SET
     decl.local_id = d.id,
     decl.name = d.name,
@@ -223,6 +226,7 @@ CALL (doc, moduleName) {
   WITH moduleName, c, cmd, i, msgs[i] AS msg
 
   MERGE (lm:LeanMessage {id: moduleName + "::" + c.id + ":msg:" + toString(i)})
+  SET lm:FormalLanguageEntity
   SET
     lm.module = moduleName,
     lm.command_id = cmd.id,
@@ -341,6 +345,7 @@ CALL (doc, moduleName) {
   MERGE (ext:ExternalDeclaration {
     key: placeholderModule + "::" + refName
   })
+  SET ext:FormalLanguageEntity
   SET
     ext.name = refName,
     ext.module = placeholderModule,

@@ -31,6 +31,7 @@ CALL (doc, moduleName) {
   WITH moduleName, c, cmd, i, msgs[i] AS msg
 
   MERGE (lm:LeanMessage {id: moduleName + "::" + c.id + ":msg:" + toString(i)})
+  SET lm:FormalLanguageEntity
   SET
     lm.module = moduleName,
     lm.command_id = cmd.id,

@@ -65,6 +65,7 @@ CALL (sourceDeclarationId, refName, lookupModule, placeholderModule) {
   MERGE (ext:ExternalDeclaration {
     key: placeholderModule + "::" + refName
   })
+  SET ext:FormalLanguageEntity
   SET
     ext.name = refName,
     ext.module = placeholderModule,

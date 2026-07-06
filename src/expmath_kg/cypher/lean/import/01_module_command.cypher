@@ -13,6 +13,7 @@ WITH doc,
 
 // Create current module node from metadata
 MERGE (m:LeanModule {name: moduleName})
+SET m:FormalLanguageEntity
 SET
   m.is_external = false,
   m.source_file = doc.metadata.source_file,
@@ -35,6 +36,7 @@ CALL (doc, m, moduleName) {
        moduleName + "::" + c.id AS commandId
 
   MERGE (cmd:LeanCommand {id: commandId})
+  SET cmd:FormalLanguageEntity
   SET
     cmd.local_id = c.id,
     cmd.module = moduleName,
@@ -51,6 +53,8 @@ CALL (doc, m, moduleName) {
 
     cmd.declaration_count = size(coalesce(c.declarations, [])),
     cmd.message_count = size(coalesce(c.messages, [])),
+
+    // TODO: store the number of times each type of tactic is used, for downstream analysis / conceptual tactic nodes
 
     // Note: tactics are not stored as nodes, merely summary statistics
     // Overall tactic count

@@ -3,7 +3,7 @@
 // :param doc => parsed JSON object from latex-kg
 // :param keepKinds => list of entity kinds to be preserved by the KG 
 
-WITH $doc AS doc, $keepKinds AS keepKinds,  coalesce($tex, []) as tex
+WITH $doc AS doc, $keepKinds AS keepKinds,  coalesce($tex, []) as tex, $provenance as provenance
 
 // Unwind all raw entities from the document
 CALL (doc) {
@@ -63,10 +63,24 @@ CALL (doc, keepKinds, tex) {
        END AS source_tex
 
   MERGE (n:Entity {id: e.id})
+  SET n:NaturalLanguageEntity
   SET n += e
   // Content field to be set downstream
   SET n.content = source_tex
   RETURN count(n) AS final_nodes
+}
+
+// Imbue document node with provenance information
+CALL (provenance) {
+  MATCH (docNode:Entity) WHERE docNode.kind = "document"
+  SET docNode.input        = provenance.input,
+      docNode.filename     = provenance.filename,
+      docNode.hash         = provenance.hash,
+      docNode.hash_algo    = provenance.hash_algo,
+      docNode.read_at      = provenance.read_at,
+      docNode.tool_name    = provenance.tool.name,
+      docNode.tool_version = provenance.tool.version
+  RETURN count(docNode) AS updated
 }
 
 // Finds Lean references in the LaTeX source and stores them in the `lean_refs` property of the corresponding Entity nodes
@@ -354,6 +368,7 @@ CALL (doc, keepKinds) {
   
   // Create a Citation node for the cited entity
   MERGE (cite:Citation {id: r.`to`})
+  SET cite:NaturalLanguageEntity
   SET cite.key = replace(r.`to`, "cite:", "")
 
   CALL apoc.merge.relationship(
@@ -395,6 +410,7 @@ CALL (doc, keepKinds) {
 
   // Create a node for the unresolved label
   MERGE (u:UnresolvedLabel {label: d.label})
+  SET u:NaturalLanguageEntity
 
   WITH d, src, u, srcRaw, srcKept,
        srcKept.id <> srcRaw.id AS source_lifted

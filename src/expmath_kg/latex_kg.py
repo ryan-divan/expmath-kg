@@ -31,6 +31,10 @@ IMPORT_CYPHER_FILES = [
     "latex_import.cypher"
 ]
 
+POSTPROCESS_CYPHER_FILES = [
+    "latex_relabel.cypher"
+]
+
 MODULE_DIR = Path(__file__).resolve().parent
 CYPHER_DIR = MODULE_DIR / "cypher"
 
@@ -48,7 +52,7 @@ CYPHER_DIR = MODULE_DIR / "cypher"
 #       "version": "0.1.0" 
 #     }
 # }
-def export(URI, AUTH, DATABASE, kg_json_path, tex_path):
+def export(URI, AUTH, DATABASE, kg_json_path, tex_path, provenance_json_path):
     import_queries = []
 
     for file in IMPORT_CYPHER_FILES:
@@ -61,12 +65,29 @@ def export(URI, AUTH, DATABASE, kg_json_path, tex_path):
     with open(tex_path, "r", encoding="utf-8") as f:
         tex = f.read().splitlines()
 
+    with open(provenance_json_path, "r", encoding="utf-8") as f:
+        provenance_data = json.load(f)
+
     with GraphDatabase.driver(URI, auth=AUTH) as driver:
         with driver.session(database=DATABASE) as session:
             for constraint in CONSTRAINTS:
                 session.run(constraint).consume()
 
             for query in import_queries:
-                result = session.run(query, doc=parsed_data, keepKinds=KEEP_KINDS, tex=tex)
+                result = session.run(query, doc=parsed_data, keepKinds=KEEP_KINDS, tex=tex, provenance=provenance_data)
                 print(result.single())
             print("Data inserted into Neo4j successfully.")
+
+def postprocess(URI, AUTH, DATABASE):
+    postprocess_queries = []
+
+    for file in POSTPROCESS_CYPHER_FILES:
+        with open(CYPHER_DIR / "latex" / "postprocess" / file, "r", encoding="utf-8") as f:
+            postprocess_queries.append(f.read())    
+
+    with GraphDatabase.driver(URI, auth=AUTH) as driver:
+        with driver.session(database=DATABASE) as session:
+            for query in postprocess_queries:
+                result = session.run(query)
+                print(result.single())
+            print("Post-processing completed successfully.")

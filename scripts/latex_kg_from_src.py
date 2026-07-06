@@ -25,6 +25,7 @@ def main():
 
     dump_json_paths = []
     kg_json_paths = []
+    provenance_json_paths = []
     # TODO: Store provenance data from dump_json files, to be passed to latex_kg.export() to make a FILE node
     # We can track provenance by another type of edge
 
@@ -47,10 +48,17 @@ def main():
 
         dump_json = json.loads(dump.stdout)
 
+        provenance_json = dump_json.get("provenance")
+
         with tempfile.NamedTemporaryFile(mode="w+", suffix=".json", delete=False) as temp_file:
             json.dump(dump_json, temp_file)
             temp_file.flush()
             dump_json_paths.append(temp_file.name)
+
+        with tempfile.NamedTemporaryFile(mode="w+", suffix=".json", delete=False) as temp_file:
+            json.dump(provenance_json, temp_file)
+            temp_file.flush()
+            provenance_json_paths.append(temp_file.name)
 
     print("Generating LaTeXKG JSON files from LaTeX dump files.")
     for dump_json_path in dump_json_paths:
@@ -79,8 +87,11 @@ def main():
             kg_json_paths.append(temp_file.name)
 
     print("Generating KG in Neo4j from LaTeXKG JSON files.")
-    for kg_json_path, tex_path in zip(kg_json_paths, tex_paths):
-        latex_kg.export(URI, AUTH, DATABASE, kg_json_path, tex_path)
+    for kg_json_path, tex_path, provenance_json_path in zip(kg_json_paths, tex_paths, provenance_json_paths):
+        latex_kg.export(URI, AUTH, DATABASE, kg_json_path, tex_path, provenance_json_path)
+
+    print("Post-processing KG in Neo4j.")
+    latex_kg.postprocess(URI, AUTH, DATABASE)
 
 if __name__ == "__main__":
     main()

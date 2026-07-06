@@ -28,6 +28,7 @@ CALL (moduleName, c, d, commandId, declarationId) {
   MATCH (cmd:LeanCommand {id: commandId})
 
   MERGE (decl:LeanDeclaration {id: declarationId})
+  SET decl:FormalLanguageEntity
   SET
     decl.local_id = d.id,
     decl.name = d.name,
@@ -65,6 +66,8 @@ CALL (moduleName, c, d, commandId, declarationId) {
     decl.stop_line = c.range.stop.line,
     decl.stop_column = c.range.stop.column,
     decl.stop_byte_offset = c.range.stop.byte_offset,
+
+    // TODO: store the number of times each type of tactic is used, for downstream analysis / conceptual tactic nodes
 
     // Tactic sets for this declaration, still without creating tactic nodes.
     decl.tactic_count =

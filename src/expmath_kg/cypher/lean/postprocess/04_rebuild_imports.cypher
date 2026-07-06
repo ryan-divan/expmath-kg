@@ -29,6 +29,7 @@ CALL (moduleName) {
     count(rel) AS dependencyRelationshipCount
 
   MERGE (targetModule:LeanModule {name: targetModuleName})
+  SET targetModule:FormalLanguageEntity
   ON CREATE SET
     targetModule.is_external = true
 
