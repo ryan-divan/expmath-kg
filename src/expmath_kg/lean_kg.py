@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 from neo4j import GraphDatabase
 
 NEO4J_MIN_INT = -(2**63)
@@ -51,16 +52,8 @@ POSTPROCESS_CYPHER_FILES = [
     "05_resolve_imports.cypher"
 ]
 
-import_queries = []
-postprocess_queries = []
-
-for file in IMPORT_CYPHER_FILES:
-    with open(f"cypher/lean/import/{file}", "r", encoding="utf-8") as f:
-        import_queries.append(f.read())
-
-for file in POSTPROCESS_CYPHER_FILES:
-    with open(f"cypher/lean/postprocess/{file}", "r", encoding="utf-8") as f:
-        postprocess_queries.append(f.read())
+MODULE_DIR = Path(__file__).resolve().parent
+CYPHER_DIR = MODULE_DIR / "cypher"
 
 def export(URI, AUTH, DATABASE, kg_json_path):
     def make_neo4j_safe(obj):
@@ -83,9 +76,14 @@ def export(URI, AUTH, DATABASE, kg_json_path):
 
         return obj
     
+    import_queries = []
+
+    for file in IMPORT_CYPHER_FILES:
+        with open(CYPHER_DIR / "lean" / "import" / file, "r", encoding="utf-8") as f:
+            import_queries.append(f.read())
+    
     with open(kg_json_path, "r", encoding="utf-8") as f:
-        json_input = json.load(f)
-        parsed_data = make_neo4j_safe(json.loads(json.dumps(json_input)))
+        parsed_data = make_neo4j_safe(json.load(f))
 
     with GraphDatabase.driver(URI, auth=AUTH) as driver:
         with driver.session(database=DATABASE) as session:
@@ -97,6 +95,12 @@ def export(URI, AUTH, DATABASE, kg_json_path):
             print("Data inserted into Neo4j successfully.")
 
 def postprocess(URI, AUTH, DATABASE):
+    postprocess_queries = []
+
+    for file in POSTPROCESS_CYPHER_FILES:
+        with open(CYPHER_DIR / "lean" / "postprocess" / file, "r", encoding="utf-8") as f:
+            postprocess_queries.append(f.read())
+
     with GraphDatabase.driver(URI, auth=AUTH) as driver:
         with driver.session(database=DATABASE) as session:
             for query in postprocess_queries:

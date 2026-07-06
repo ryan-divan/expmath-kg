@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 from neo4j import GraphDatabase
 
 KEEP_KINDS = ["environment", "math_environment", "section", "document"]
@@ -26,6 +27,13 @@ CONSTRAINTS = [
     """
 ]
 
+IMPORT_CYPHER_FILES = [
+    "latex_import.cypher"
+]
+
+MODULE_DIR = Path(__file__).resolve().parent
+CYPHER_DIR = MODULE_DIR / "cypher"
+
 # TODO: Add provenance tracking, expecting an input provenance of the form:
 # "provenance": 
 # {
@@ -41,12 +49,14 @@ CONSTRAINTS = [
 #     }
 # }
 def export(URI, AUTH, DATABASE, kg_json_path, tex_path):
-    with open("cypher/latex/import/latex_import.cypher", "r", encoding="utf-8") as f:
-        cypher_query = f.read()
+    import_queries = []
+
+    for file in IMPORT_CYPHER_FILES:
+        with open(CYPHER_DIR / "latex" / "import" / file, "r", encoding="utf-8") as f:
+            import_queries.append(f.read())
 
     with open(kg_json_path, "r", encoding="utf-8") as f:
-        json_input = json.load(f)
-        parsed_data = json.loads(json.dumps(json_input))
+        parsed_data = json.load(f)
 
     with open(tex_path, "r", encoding="utf-8") as f:
         tex = f.read().splitlines()
@@ -56,6 +66,7 @@ def export(URI, AUTH, DATABASE, kg_json_path, tex_path):
             for constraint in CONSTRAINTS:
                 session.run(constraint).consume()
 
-            result = session.run(cypher_query, doc=parsed_data, keepKinds=KEEP_KINDS, tex=tex)
-            print(result.single())
+            for query in import_queries:
+                result = session.run(query, doc=parsed_data, keepKinds=KEEP_KINDS, tex=tex)
+                print(result.single())
             print("Data inserted into Neo4j successfully.")

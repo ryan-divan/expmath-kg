@@ -25,7 +25,8 @@ def main():
 
     dump_json_paths = []
     kg_json_paths = []
-    # TODO: Store provenance data from dump_json files, to be passed to latex_kg.export()
+    # TODO: Store provenance data from dump_json files, to be passed to latex_kg.export() to make a FILE node
+    # We can track provenance by another type of edge
 
     print("Generating LaTeX dump files from LaTeX source files.")
     for tex_path in tex_paths:

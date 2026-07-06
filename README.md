@@ -6,10 +6,6 @@ This repo contains a Python module and accompanying scripts for bipartite knowle
 
 ```
 .
-├── cypher
-│   ├── bipartite/
-│   ├── latex/
-│   └── lean/
 ├── math-kg-tools
 │   ├── latex-tree-dump/
 │   ├── lean-kg/
@@ -20,6 +16,10 @@ This repo contains a Python module and accompanying scripts for bipartite knowle
 │   ├── lean_kg_from_src.py
 │   └── resolve_blueprint.py
 ├── src/expmath_kg
+│   ├── cypher/
+│   │   ├── bipartite/
+│   │   ├── latex/
+│   │   └── lean/
 │   ├── __init__.py
 │   ├── bipartite.py
 │   ├── latex_kg.py
@@ -30,9 +30,9 @@ This repo contains a Python module and accompanying scripts for bipartite knowle
 └── requirements.txt
 ```
 
-| No |     Folder Name    | Details                                                                  
-|----|--------------------|-----------------|
-| 1  | cypher/            | Cypher queries for bipartite KGs, latex KGs, and lean KGs         
-| 2  | math-kg-tools/     | LaTeX and Lean file parsers / KG JSON generators
-| 3  | scripts            | Python scripts to run full construction pipelines
-| 4  | src/expmath__kg    | Source code for expmath_kg module
+| No |        Folder Name       |     Details                                                                  
+|----|--------------------------|-----------------|        
+| 1  | math-kg-tools/           | LaTeX and Lean file parsers / KG JSON generators
+| 2  | scripts                  | Python scripts to run full construction pipelines
+| 3  | src/expmath__kg          | Source code for expmath_kg module
+| 4  | src/expmath_kg/cypher/   | Cypher queries for bipartite KGs, latex KGs, and lean KGs 

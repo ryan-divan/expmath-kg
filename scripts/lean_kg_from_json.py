@@ -17,8 +17,6 @@ def main():
 
     kg_json_dir = Path(sys.argv[1]).resolve()
 
-    # TODO: Store provenance data and attach to each node in the KG (may  be passed to lean_kg.export())
-
     print("Generating KG in Neo4j from LeanKG JSON files.")
     for kg_json_path in kg_json_dir.rglob("*.json"):
         lean_kg.export(URI, AUTH, DATABASE, kg_json_path)

@@ -1,3 +1,4 @@
+from pathlib import Path
 from neo4j import GraphDatabase
 
 CONSTRAINTS = [
@@ -13,8 +14,11 @@ CONSTRAINTS = [
     """
 ]
 
+MODULE_DIR = Path(__file__).resolve().parent
+CYPHER_DIR = MODULE_DIR / "cypher"
+
 def resolve_blueprint(URI, AUTH, DATABASE):
-    with open("cypher/bipartite/resolve_blueprint.cypher") as f:
+    with open(CYPHER_DIR / "bipartite" / "resolve_blueprint.cypher", "r", encoding="utf-8") as f:
         cypher_query = f.read()
 
     with GraphDatabase.driver(URI, auth=AUTH) as driver:
@@ -24,4 +28,3 @@ def resolve_blueprint(URI, AUTH, DATABASE):
             result = session.run(cypher_query)
             print(result.single())
             print("Blueprint resolution completed successfully.")
-            

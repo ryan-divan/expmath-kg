@@ -28,7 +28,8 @@ def main():
         delete_dir = False
     kg_json_paths = []
 
-    # TODO: Store provenance data and attach to each node in the KG (may  be passed to lean_kg.export())
+    # TODO: Enrich the provenance data stored in the modules, add a provenance-type edge instead of just contains
+    # for LeanModule -> LeanDeclaration or LeanModule -> LeanCommand
 
     with tempfile.TemporaryDirectory(delete=delete_dir) as temp_dir:
         print("Generating LeanKG JSON files from Lean project.")

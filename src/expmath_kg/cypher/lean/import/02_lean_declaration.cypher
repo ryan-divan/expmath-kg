@@ -33,6 +33,7 @@ CALL (moduleName, c, d, commandId, declarationId) {
     decl.name = d.name,
     decl.kind = d.kind,
     decl.module = moduleName,
+    decl.doc_string = d.doc_string,
 
     // fully qualified name, including module prefix if not already present
     decl.fqname =
