@@ -3,20 +3,12 @@
 // :param doc => parsed JSON object from lean-kg
 // :param keepKinds => list of entity kinds to be preserved by the KG
 
-WITH $doc AS doc
-WITH doc,
-     coalesce(
-       doc.metadata.module_name,
-       doc.metadata.module,
-       doc.module_name,
-       "__unknown_module__"
-     ) AS moduleName
+WITH $declarations AS declarations, $moduleName AS moduleName
 
 // Create ExternalDeclaration nodes for dangling references
-UNWIND coalesce(doc.commands, []) AS c
-UNWIND coalesce(c.declarations, []) AS d
+UNWIND coalesce(declarations, []) AS d
 
-WITH doc, moduleName, c, d,
+WITH moduleName, d,
      moduleName + "::" + d.id AS sourceDeclarationId
 
 UNWIND coalesce(d.dependency_refs, []) AS ref

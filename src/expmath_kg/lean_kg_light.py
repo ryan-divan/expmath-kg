@@ -35,6 +35,14 @@ POSTPROCESS_CYPHER_FILES = [
     "02_clean_external.cypher"
 ]
 
+DELETION_ATTRIBUTES = [
+    "attributes",
+    "level_params",
+    "reducibility",
+    "safety",
+    "type_syntax"
+]
+
 MODULE_DIR = Path(__file__).resolve().parent
 CYPHER_DIR = MODULE_DIR / "cypher"
 
@@ -65,15 +73,28 @@ def export(URI, AUTH, DATABASE, kg_json_path):
         with open(CYPHER_DIR / "lean" / "import" / "light" /cypher_file, "r", encoding="utf-8") as f:
             import_queries.append(f.read())
 
+    declarations = []
+
     with open(kg_json_path, "r", encoding="utf-8") as f:
         parsed_data = make_neo4j_safe(json.load(f))
+        commands = parsed_data.get("commands", [])
+        metadata = parsed_data.get("metadata", {})
+    
+    for command in commands:
+        declarations.extend(command.get("declarations", []))
+    for declaration in declarations:
+        for attr in DELETION_ATTRIBUTES:
+            if attr in declaration:
+                del declaration[attr]
+
+    moduleName = metadata.get("module_name", "__unknown_module__")
 
     with GraphDatabase.driver(URI, auth=AUTH) as driver:
         with driver.session(database=DATABASE) as session:
             for constraint in CONSTRAINTS:
                 session.run(constraint).consume()
             for query in import_queries:
-                result = session.run(query, doc=parsed_data)
+                result = session.run(query, declarations=declarations, moduleName=moduleName)
                 print(result.single())
             print("Data inserted into Neo4j successfully.")
 
