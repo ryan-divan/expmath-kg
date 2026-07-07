@@ -36,3 +36,37 @@ This repo contains a Python module and accompanying scripts for bipartite knowle
 | 2  | scripts                  | Python scripts to run full construction pipelines
 | 3  | src/expmath__kg          | Source code for expmath_kg module
 | 4  | src/expmath_kg/cypher/   | Cypher queries for bipartite KGs, latex KGs, and lean KGs 
+
+### Getting Started
+
+1. [Create a copy of this repository](https://github.com/ryan-divan/expmath-kg).
+
+2. Create a Python 3.13 or newer virtual environment.
+
+    *If you're not sure how to create a suitable Python environment, the easiest way is using [Miniconda](https://docs.conda.io/en/latest/miniconda.html). On a Mac, for example, you can install Miniconda using [Homebrew](https://brew.sh/):*
+
+    ```
+    brew install miniconda
+    ```
+
+    *Then you can create and activate a new Python environment by running:*
+
+    ```
+    conda create -n my-package python=3.9
+    conda activate my-package
+    ```
+
+3. Ensure that you have installed Rust and Lean. (DETAILS TBD) Then, follow the README.md files in `math-kg-tools/latex-tree-dump` and `math-kg-tools/lean-kg` to build the projects using `cargo build --release` and `lake build` respectively.
+
+4. Now that you have a suitable Python environment, you're ready to build the module. Just run:
+
+    ```
+    pip install -r requirements.txt
+    pip install -e .
+    ```
+
+5. Create a Neo4J instance on the site or locally. Please make sure to allocate enough memory to Neo4J using the `neo4j.conf` file; we assume a dedicated device with at least 16GB of RAM.
+
+6. Populate a .env file in the root folder with the fields `NEO4J_URI`, `NEO4J_USER`, `NEO4J_PASSWORD`, `NEO4J_DATABASE` populated.
+
+7. Get started with pre-built code in `scripts` or create your own using the `expmath_kg` module.

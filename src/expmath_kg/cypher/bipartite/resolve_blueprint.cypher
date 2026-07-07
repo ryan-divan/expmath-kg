@@ -17,7 +17,7 @@
 //   Only resolves if exactly one Entity has that label.
 
 CALL () {
-  MATCH (latexNode:Entity)
+  MATCH (latexNode:NaturalLanguageEntity)
   UNWIND coalesce(latexNode.lean_refs, []) AS rawLeanName
 
   WITH latexNode,
@@ -26,7 +26,7 @@ CALL () {
   WHERE leanName IS NOT NULL
     AND leanName <> ""
 
-  MATCH (candidate)
+  MATCH (candidate:FormalLanguageEntity)
   WHERE (candidate:LeanDeclaration OR candidate:ExternalDeclaration)
     AND (
       candidate.name = leanName
@@ -53,7 +53,7 @@ CALL () {
 WITH formalizes_edges
 
 CALL () {
-  MATCH (src:Entity)
+  MATCH (src:NaturalLanguageEntity)
   UNWIND coalesce(src.uses, []) AS rawUsedLabel
 
   WITH src,
@@ -62,7 +62,7 @@ CALL () {
   WHERE usedLabel IS NOT NULL
     AND usedLabel <> ""
 
-  MATCH (candidate:Entity)
+  MATCH (candidate:NaturalLanguageEntity)
   WHERE usedLabel IN coalesce(candidate.labels, [])
     AND src.id <> candidate.id
 
@@ -85,7 +85,7 @@ WITH formalizes_edges,
      uses_edges
 
 CALL () {
-  MATCH (src:Entity)
+  MATCH (src:NaturalLanguageEntity)
   UNWIND coalesce(src.proves, []) AS rawProvedLabel
 
   WITH src,
@@ -94,7 +94,7 @@ CALL () {
   WHERE provedLabel IS NOT NULL
     AND provedLabel <> ""
 
-  MATCH (candidate:Entity)
+  MATCH (candidate:NaturalLanguageEntity)
   WHERE provedLabel IN coalesce(candidate.labels, [])
     AND src.id <> candidate.id
 

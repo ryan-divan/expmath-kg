@@ -1,3 +1,11 @@
+"""
+Builds FORMALIZES edges from Lean statements to their corresponding LaTeX statements in the KG, 
+given the original Lean and LaTeX data were constructed with a blueprint.
+
+Usage: 
+    python resolve_blueprint.py
+"""
+
 import sys
 import dotenv
 

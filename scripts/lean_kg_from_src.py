@@ -1,3 +1,10 @@
+"""
+Creates Neo4J Lean knowledge graph from a raw Lean source directory, with a compiled project.
+
+Usage: 
+    python lean_kg_from_src.py <lean_project_dir> <lean_root_dir>
+"""
+
 import sys
 import subprocess
 import dotenv
@@ -39,7 +46,8 @@ def main():
             [lean_kg_executable, "--project", project_dir, "--root", root_dir, "--outdir", temp_dir],
             text=True,
             capture_output=True,
-            cwd=lean_kg_dir
+            cwd=lean_kg_dir,
+            encoding="utf-8"
         )
 
         if output.returncode != 0:

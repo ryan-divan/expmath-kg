@@ -1,3 +1,10 @@
+"""
+Creates Neo4J LaTeX knowledge graph from source LaTeX files.
+
+Usage: 
+    python latex_kg_from_src.py <tex_paths>
+"""
+
 import sys
 import subprocess
 import dotenv
@@ -34,7 +41,8 @@ def main():
         dump = subprocess.run(
             [latex_tree_dump_executable, "-i", tex_path],
             capture_output=True,
-            text=True
+            text=True,
+            encoding="utf-8"
         )
 
         if dump.returncode != 0:
@@ -66,7 +74,8 @@ def main():
             [latex_kg_executable,  "--inline-commands", dump_json_path],
             capture_output=True,
             text=True,
-            check=True
+            check=True,
+            encoding="utf-8"
         )
 
         if kg.returncode != 0:
