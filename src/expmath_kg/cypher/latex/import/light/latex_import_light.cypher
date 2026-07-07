@@ -156,6 +156,62 @@ CALL (doc, keepKinds) {
   RETURN count(src) AS lean_refs_extracted
 }
 
+// Finds uses references in the LaTeX source and stores them in the `uses` property of the corresponding Entity nodes
+CALL (doc, keepKinds) {
+  MATCH (srcRaw:RawEntity)
+  WHERE srcRaw.subkind = "uses"
+  WITH srcRaw, keepKinds, coalesce(srcRaw.content, "") AS content
+  
+  // Find closest kept ancestor of the source raw entity
+  CALL (srcRaw, keepKinds) {
+    MATCH p = (srcKept:RawEntity)-[:RAW_CONTAINS*0..]->(srcRaw)
+    WHERE srcKept.kind IN keepKinds
+    WITH srcKept, length(p) AS dist
+    ORDER BY dist ASC
+    RETURN srcKept
+    LIMIT 1
+  }
+
+  WITH srcRaw,
+       srcKept,
+       content,
+       srcKept.id <> srcRaw.id AS source_lifted
+
+  MATCH (src:Entity {id: srcKept.id})
+
+  // handles input of the form uses{Hardy-Littlewood}, uses{foo, bar}, etc.
+  WITH src,
+       content,
+       [x IN apoc.text.regexGroups(
+         content,
+         "\\\\uses\\s*\\{([^}]*)\\}"
+       ) | x[1]] AS groups
+
+  WITH src,
+       CASE
+         WHEN size(groups) > 0 THEN groups
+         ELSE [content]
+       END AS groups
+
+  WITH src,
+       reduce(acc = [], group IN groups |
+         acc + [u IN split(group, ",") | trim(u)]
+       ) AS rawUses
+
+  WITH src,
+       coll.distinct(
+         [u IN rawUses
+          WHERE u IS NOT NULL
+            AND u <> ""
+            AND u <> "uses"
+          | u]
+       ) AS uses
+
+  SET src.uses = coll.distinct(coalesce(src.uses, []) + uses)
+
+  RETURN count(src) AS uses_extracted
+}
+
 // Creates CONTAINS edges between the filtered nodes
 CALL (keepKinds) {
   // Find all paths of RAW_CONTAINS edges between kept nodes

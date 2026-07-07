@@ -165,9 +165,9 @@ CALL apoc.periodic.iterate(
     count(rel) AS dependencyRelationshipCount
 
   MERGE (targetModule:LeanModule {name: targetModuleName})
-  SET targetModule:FormalLanguageEntity
   ON CREATE SET
     targetModule.is_external = true
+  SET targetModule:FormalLanguageEntity
 
   MERGE (m)-[importRelationship:IMPORTS_FROM]->(targetModule)
   SET

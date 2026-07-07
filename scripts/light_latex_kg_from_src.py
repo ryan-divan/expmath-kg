@@ -2,7 +2,7 @@
 Creates Neo4J LaTeX knowledge graph from source LaTeX files.
 
 Usage: 
-    python latex_kg_from_src.py <tex_paths>
+    python light_latex_kg_from_src.py <tex_paths>
 """
 
 import sys
@@ -74,7 +74,6 @@ def main():
             [latex_kg_executable,  "--inline-commands", dump_json_path],
             capture_output=True,
             text=True,
-            check=True,
             encoding="utf-8"
         )
 
@@ -93,7 +92,7 @@ def main():
         new_entities = []
         
         for entity in kg_json.get("entities", []):
-            if entity.get("kind") == "document" or entity.get("kind") == "section" or entity.get("kind") == "chapter" or entity.get("subkind") == "theorem" or entity.get("subkind") == "lemma" or entity.get("subkind") == "proposition" or entity.get("subkind") == "corollary" or entity.get("subkind") == "definition" or entity.get("subkind") == "axiom" or entity.get("subkind") == "lean":
+            if entity.get("kind") == "document" or entity.get("kind") == "section" or entity.get("kind") == "chapter" or entity.get("subkind") == "theorem" or entity.get("subkind") == "lemma" or entity.get("subkind") == "proposition" or entity.get("subkind") == "corollary" or entity.get("subkind") == "definition" or entity.get("subkind") == "axiom" or entity.get("subkind") == "lean" or entity.get("subkind") == "uses":
                 new_entities.append(entity)
 
         kg_json["entities"] = new_entities

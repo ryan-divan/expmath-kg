@@ -74,7 +74,6 @@ def main():
             [latex_kg_executable,  "--inline-commands", dump_json_path],
             capture_output=True,
             text=True,
-            check=True,
             encoding="utf-8"
         )
 
