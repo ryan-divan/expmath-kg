@@ -65,8 +65,12 @@ This repo contains a Python module and accompanying scripts for bipartite knowle
     pip install -e .
     ```
 
-5. Create a Neo4J instance on the site or locally. Please make sure to allocate enough memory to Neo4J using the `neo4j.conf` file; we assume a dedicated device with at least 16GB of RAM.
+5. Create a Neo4J instance on the site or locally. Ensure that APOC is installed on your instance. Please make sure to allocate enough memory to Neo4J using the `neo4j.conf` file; we assume a dedicated device with at least 16GB of RAM.
 
 6. Populate a .env file in the root folder with the fields `NEO4J_URI`, `NEO4J_USER`, `NEO4J_PASSWORD`, `NEO4J_DATABASE` populated.
 
 7. Get started with pre-built code in `scripts` or create your own using the `expmath_kg` module.
+
+### Acknowledgments
+
+We acknowledge the use of Claude Sonnet 4.5 for minor bugfixes and gpt-5.5-high for Cypher query development.

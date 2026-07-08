@@ -5,6 +5,12 @@ from neo4j import GraphDatabase
 NEO4J_MIN_INT = -(2**63)
 NEO4J_MAX_INT = 2**63 - 1
 
+# Neo4j's range index rejects property values above a few KB. A handful of
+# auto-generated declarations (e.g. equational_theories' Generated/All4x4Tables
+# refutations) embed entire data tables in their Lean name, well past that
+# limit, so anything over this length gets truncated.
+MAX_INDEXED_NAME_LEN = 2000
+
 CONSTRAINTS = [
     """
     CREATE CONSTRAINT lean_declaration_id IF NOT EXISTS
@@ -86,6 +92,10 @@ def export(URI, AUTH, DATABASE, kg_json_path):
         for attr in DELETION_ATTRIBUTES:
             if attr in declaration:
                 del declaration[attr]
+
+        name = declaration.get("name")
+        if isinstance(name, str) and len(name) > MAX_INDEXED_NAME_LEN:
+            declaration["name"] = name[:MAX_INDEXED_NAME_LEN]
 
     moduleName = metadata.get("module_name", "__unknown_module__")
 

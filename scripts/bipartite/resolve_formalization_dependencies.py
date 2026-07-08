@@ -3,10 +3,8 @@ Builds FORMALIZES edges from Lean statements to their corresponding LaTeX statem
 given the original Lean and LaTeX data were constructed with a blueprint.
 
 Usage: 
-    python resolve_blueprint.py
+    python resolve_formalization_dependencies.py
 """
-
-import sys
 import dotenv
 
 import expmath_kg.bipartite as bipartite
@@ -19,7 +17,7 @@ AUTH = (dotenv.get_key(dotenv.find_dotenv(), "NEO4J_USER"),
 DATABASE = dotenv.get_key(dotenv.find_dotenv(), "NEO4J_DATABASE")
 
 def main():
-    bipartite.resolve_blueprint(URI, AUTH, DATABASE)
+    bipartite.resolve_formalization_dependencies(URI, AUTH, DATABASE)
 
 if __name__ == "__main__":
     main()

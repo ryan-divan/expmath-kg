@@ -45,7 +45,7 @@ CALL () {
        leanName,
        candidates[0] AS formalNode
 
-  MERGE (formalNode)-[rel:BLUEPRINTS]->(latexNode)
+  MERGE (formalNode)-[rel:FORMALIZES]->(latexNode)
   
   RETURN count(rel) AS formalizes_edges
 }

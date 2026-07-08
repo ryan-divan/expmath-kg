@@ -28,3 +28,15 @@ def resolve_blueprint(URI, AUTH, DATABASE):
             result = session.run(cypher_query)
             print(result.single())
             print("Blueprint resolution completed successfully.")
+
+def resolve_formalization_dependencies(URI, AUTH, DATABASE):
+    with open(CYPHER_DIR / "bipartite" / "resolve_formalization_dependencies.cypher", "r", encoding="utf-8") as f:
+        cypher_query = f.read()
+
+    with GraphDatabase.driver(URI, auth=AUTH) as driver:
+        with driver.session(database=DATABASE) as session:
+            for constraint in CONSTRAINTS:
+                session.run(constraint).consume()
+            result = session.run(cypher_query)
+            print(result.single())
+            print("Formalization dependencies resolution completed successfully.")

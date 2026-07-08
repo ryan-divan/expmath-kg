@@ -26,12 +26,14 @@
 // Run this first and eyeball the results before running the mutation below.
 // Comment this block out (or just don't run it) once you're confident.
 // -----------------------------------------------------------------------------
+CALL () {
 MATCH (ld:LeanDeclaration)-[f:FORMALIZES]->(nle:NaturalLanguageEntity)
 MATCH (other:LeanDeclaration)-[:FORMALIZES]->(nle)
 WHERE other <> ld
   AND (other)-[:DEPENDS_ON]->(ld)   // some other group member depends on ld
 RETURN DISTINCT ld.name AS declarationToDemote, nle.name AS entity
-ORDER BY entity, declarationToDemote;
+ORDER BY entity, declarationToDemote
+}
 
 // -----------------------------------------------------------------------------
 // STEP 2: MUTATE. For every (ld, nle) pair where some other LeanDeclaration
@@ -41,10 +43,14 @@ ORDER BY entity, declarationToDemote;
 // ld is left with a plain :FORMALIZES edge only if no other group member
 // depends on it -- i.e., it's the "final" declaration in its dependency chain.
 // -----------------------------------------------------------------------------
+CALL () {
 MATCH (ld:LeanDeclaration)-[f:FORMALIZES]->(nle:NaturalLanguageEntity)
 MATCH (other:LeanDeclaration)-[:FORMALIZES]->(nle)
 WHERE other <> ld
   AND (other)-[:DEPENDS_ON]->(ld)
 WITH DISTINCT ld, nle, f
 MERGE (ld)-[:FORMALIZES_DEPENDENTLY]->(nle)
-DELETE f;
+DELETE f
+}
+
+RETURN count(declarationToDemote) AS demotedEdges;
