@@ -45,6 +45,11 @@ FIXTURES = [
         "file": "tests/fixtures/bad_import.lean",
         "allow_errors": True,
     },
+    {
+        "name": "proof_dependency_example",
+        "file": "tests/fixtures/proof_dependency_example.lean",
+        "allow_errors": False,
+    },
 ]
 
 VOLATILE_METADATA_KEYS = {

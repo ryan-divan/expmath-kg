@@ -24,6 +24,25 @@
           "kind": "def",
           "level_params": [],
           "name": "test_and",
+          "proof_dependencies": [
+            "trivial",
+            "And.intro",
+            "True"
+          ],
+          "proof_dependency_refs": [
+            {
+              "module": "Init.Core",
+              "name": "trivial"
+            },
+            {
+              "module": "Init.Prelude",
+              "name": "And.intro"
+            },
+            {
+              "module": "Init.Prelude",
+              "name": "True"
+            }
+          ],
           "reducibility": "regular(1)",
           "safety": "safe",
           "type_pretty": "(True \u2227 True)",
@@ -92,6 +111,30 @@
           "kind": "def",
           "level_params": [],
           "name": "test_or",
+          "proof_dependencies": [
+            "False",
+            "trivial",
+            "True",
+            "Or.inl"
+          ],
+          "proof_dependency_refs": [
+            {
+              "module": "Init.Prelude",
+              "name": "False"
+            },
+            {
+              "module": "Init.Core",
+              "name": "trivial"
+            },
+            {
+              "module": "Init.Prelude",
+              "name": "True"
+            },
+            {
+              "module": "Init.Prelude",
+              "name": "Or.inl"
+            }
+          ],
           "reducibility": "regular(1)",
           "safety": "safe",
           "type_pretty": "(True \u2228 False)",
@@ -165,6 +208,30 @@
           "kind": "theorem",
           "level_params": [],
           "name": "test_eq",
+          "proof_dependencies": [
+            "instOfNatNat",
+            "Nat",
+            "OfNat.ofNat",
+            "rfl"
+          ],
+          "proof_dependency_refs": [
+            {
+              "module": "Init.Prelude",
+              "name": "instOfNatNat"
+            },
+            {
+              "module": "Init.Prelude",
+              "name": "Nat"
+            },
+            {
+              "module": "Init.Prelude",
+              "name": "OfNat.ofNat"
+            },
+            {
+              "module": "Init.Prelude",
+              "name": "rfl"
+            }
+          ],
           "type_pretty": "((OfNat.ofNat Nat 1 (instOfNatNat 1)) = (OfNat.ofNat Nat 1 (instOfNatNat 1)))",
           "type_syntax": {
             "args": [
@@ -259,204 +326,6 @@
       "tactics": []
     }
   ],
-  "declarations": [
-    {
-      "attributes": [],
-      "command_id": "cmd-000000",
-      "dependencies": [
-        "And",
-        "True"
-      ],
-      "dependency_refs": [
-        {
-          "module": "Init.Prelude",
-          "name": "And"
-        },
-        {
-          "module": "Init.Prelude",
-          "name": "True"
-        }
-      ],
-      "id": "decl-000000",
-      "is_generated": false,
-      "kind": "def",
-      "level_params": [],
-      "name": "test_and",
-      "reducibility": "regular(1)",
-      "safety": "safe",
-      "type_pretty": "(True \u2227 True)",
-      "type_syntax": {
-        "args": [
-          {
-            "module": "Init.Prelude",
-            "name": "True",
-            "type": "global"
-          },
-          {
-            "module": "Init.Prelude",
-            "name": "True",
-            "type": "global"
-          }
-        ],
-        "op": "\u2227",
-        "type": "op"
-      }
-    },
-    {
-      "attributes": [],
-      "command_id": "cmd-000001",
-      "dependencies": [
-        "False",
-        "True",
-        "Or"
-      ],
-      "dependency_refs": [
-        {
-          "module": "Init.Prelude",
-          "name": "False"
-        },
-        {
-          "module": "Init.Prelude",
-          "name": "True"
-        },
-        {
-          "module": "Init.Prelude",
-          "name": "Or"
-        }
-      ],
-      "id": "decl-000001",
-      "is_generated": false,
-      "kind": "def",
-      "level_params": [],
-      "name": "test_or",
-      "reducibility": "regular(1)",
-      "safety": "safe",
-      "type_pretty": "(True \u2228 False)",
-      "type_syntax": {
-        "args": [
-          {
-            "module": "Init.Prelude",
-            "name": "True",
-            "type": "global"
-          },
-          {
-            "module": "Init.Prelude",
-            "name": "False",
-            "type": "global"
-          }
-        ],
-        "op": "\u2228",
-        "type": "op"
-      }
-    },
-    {
-      "attributes": [],
-      "command_id": "cmd-000002",
-      "dependencies": [
-        "instOfNatNat",
-        "Nat",
-        "OfNat.ofNat",
-        "Eq"
-      ],
-      "dependency_refs": [
-        {
-          "module": "Init.Prelude",
-          "name": "instOfNatNat"
-        },
-        {
-          "module": "Init.Prelude",
-          "name": "Nat"
-        },
-        {
-          "module": "Init.Prelude",
-          "name": "OfNat.ofNat"
-        },
-        {
-          "module": "Init.Prelude",
-          "name": "Eq"
-        }
-      ],
-      "id": "decl-000002",
-      "is_generated": false,
-      "kind": "theorem",
-      "level_params": [],
-      "name": "test_eq",
-      "type_pretty": "((OfNat.ofNat Nat 1 (instOfNatNat 1)) = (OfNat.ofNat Nat 1 (instOfNatNat 1)))",
-      "type_syntax": {
-        "args": [
-          {
-            "args": [
-              {
-                "module": "Init.Prelude",
-                "name": "Nat",
-                "type": "global"
-              },
-              {
-                "type": "lit_nat",
-                "value": 1
-              },
-              {
-                "args": [
-                  {
-                    "type": "lit_nat",
-                    "value": 1
-                  }
-                ],
-                "fn": {
-                  "module": "Init.Prelude",
-                  "name": "instOfNatNat",
-                  "type": "global"
-                },
-                "type": "app"
-              }
-            ],
-            "fn": {
-              "module": "Init.Prelude",
-              "name": "OfNat.ofNat",
-              "type": "global"
-            },
-            "type": "app"
-          },
-          {
-            "args": [
-              {
-                "module": "Init.Prelude",
-                "name": "Nat",
-                "type": "global"
-              },
-              {
-                "type": "lit_nat",
-                "value": 1
-              },
-              {
-                "args": [
-                  {
-                    "type": "lit_nat",
-                    "value": 1
-                  }
-                ],
-                "fn": {
-                  "module": "Init.Prelude",
-                  "name": "instOfNatNat",
-                  "type": "global"
-                },
-                "type": "app"
-              }
-            ],
-            "fn": {
-              "module": "Init.Prelude",
-              "name": "OfNat.ofNat",
-              "type": "global"
-            },
-            "type": "app"
-          }
-        ],
-        "op": "=",
-        "type": "op"
-      }
-    }
-  ],
-  "messages": [],
   "metadata": {
     "module_name": "tests.fixtures.prop_syntax",
     "packages": [],

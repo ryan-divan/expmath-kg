@@ -19,6 +19,30 @@
           "kind": "theorem",
           "level_params": [],
           "name": "ctor_test",
+          "proof_dependencies": [
+            "And",
+            "And.right",
+            "And.left",
+            "And.intro"
+          ],
+          "proof_dependency_refs": [
+            {
+              "module": "Init.Prelude",
+              "name": "And"
+            },
+            {
+              "module": "Init.Prelude",
+              "name": "And.right"
+            },
+            {
+              "module": "Init.Prelude",
+              "name": "And.left"
+            },
+            {
+              "module": "Init.Prelude",
+              "name": "And.intro"
+            }
+          ],
           "type_pretty": "(forall P : Prop, (forall Q : Prop, ((#1 \u2227 #0) \u2192 (#1 \u2227 #2))))",
           "type_syntax": {
             "binder_info": "default",
@@ -1923,82 +1947,6 @@
       ]
     }
   ],
-  "declarations": [
-    {
-      "attributes": [],
-      "command_id": "cmd-000000",
-      "dependencies": [
-        "And"
-      ],
-      "dependency_refs": [
-        {
-          "module": "Init.Prelude",
-          "name": "And"
-        }
-      ],
-      "id": "decl-000000",
-      "is_generated": false,
-      "kind": "theorem",
-      "level_params": [],
-      "name": "ctor_test",
-      "type_pretty": "(forall P : Prop, (forall Q : Prop, ((#1 \u2227 #0) \u2192 (#1 \u2227 #2))))",
-      "type_syntax": {
-        "binder_info": "default",
-        "body": {
-          "binder_info": "default",
-          "body": {
-            "args": [
-              {
-                "args": [
-                  {
-                    "idx": 1,
-                    "type": "bvar"
-                  },
-                  {
-                    "idx": 0,
-                    "type": "bvar"
-                  }
-                ],
-                "op": "\u2227",
-                "type": "op"
-              },
-              {
-                "args": [
-                  {
-                    "idx": 1,
-                    "type": "bvar"
-                  },
-                  {
-                    "idx": 2,
-                    "type": "bvar"
-                  }
-                ],
-                "op": "\u2227",
-                "type": "op"
-              }
-            ],
-            "op": "\u2192",
-            "type": "op"
-          },
-          "domain": {
-            "name": "Prop",
-            "type": "sort"
-          },
-          "kind": "forall",
-          "name": "Q",
-          "type": "binder"
-        },
-        "domain": {
-          "name": "Prop",
-          "type": "sort"
-        },
-        "kind": "forall",
-        "name": "P",
-        "type": "binder"
-      }
-    }
-  ],
-  "messages": [],
   "metadata": {
     "module_name": "tests.fixtures.constructor_example",
     "packages": [],

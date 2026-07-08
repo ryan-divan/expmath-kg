@@ -185,6 +185,8 @@ structure DeclarationRecord where
   levelParams  : Array String
   dependencies : Array String
   dependencyRefs : Array ReferenceRecord := #[]
+  proofDependencies : Array String := #[]
+  proofDependencyRefs : Array ReferenceRecord := #[]
   reducibility? : Option String
   safety?      : Option String
   deriving Repr

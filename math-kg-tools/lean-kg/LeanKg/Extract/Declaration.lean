@@ -38,8 +38,7 @@ def envDiff (envBefore envAfter : Environment) : Array Name :=
 --       strings to find.  TODO: is there a better way?
 -- ---------------------------------------------------------------------------
 
-def isGenerated (n : Name) : Bool :=
-  let s := n.toString
+def isGeneratedStr (s : String) : Bool :=
   s.contains "_match_" ||
   s.endsWith "_rec" ||
   s.endsWith ".rec" ||
@@ -63,8 +62,10 @@ def isGenerated (n : Name) : Bool :=
   s.contains "._eq_" ||
   s.contains ".match_" ||
   s.contains ".brecOn." ||
-  s.contains ".below." ||
-  n.isInternal
+  s.contains ".below."
+
+def isGenerated (n : Name) : Bool :=
+  isGeneratedStr n.toString || n.isInternal
 
 -- ---------------------------------------------------------------------------
 -- Safety string
@@ -108,6 +109,37 @@ def extractDependencyRefs (env : Environment) (type : Expr) : Array ReferenceRec
     name    := name.toString
     module? := moduleOfConst? env name
   }) |>.toArray
+
+-- ---------------------------------------------------------------------------
+-- Proof-term dependencies - the elaborated value of a def/theorem/opaque is
+-- the compiled output of every tactic in the proof, already resolved to
+-- fully-qualified `.const` nodes. Walking it (instead of tactic Syntax) gives
+-- exact/apply/simp/etc. dependencies for free, fully resolved, with no need
+-- to parse tactic syntax or search Mathlib source.
+--
+-- Filtering (self-reference + isGenerated) happens on the real `Lean.Name`,
+-- before stringification - `isGenerated`'s `n.isInternal` check (which is
+-- what catches compiler-synthesized names like `_private...._simp_2`) only
+-- works on a genuine hierarchical `Name`, not a flattened `String`.
+-- ---------------------------------------------------------------------------
+
+def valueOf? : ConstantInfo → Option Expr
+  | .thmInfo t    => some t.value
+  | .defnInfo d   => some d.value
+  | .opaqueInfo o => some o.value
+  | _             => none
+
+def extractProofDependencies (selfName : Name) (value : Expr) : Array String :=
+  (collectDeps value {}).toList.filter (fun n => n ≠ selfName && !isGenerated n)
+    |>.map (·.toString) |>.toArray
+
+def extractProofDependencyRefs (env : Environment) (selfName : Name) (value : Expr) :
+    Array ReferenceRecord :=
+  (collectDeps value {}).toList.filter (fun n => n ≠ selfName && !isGenerated n)
+    |>.map (fun name => {
+      name    := name.toString
+      module? := moduleOfConst? env name
+    }) |>.toArray
 
 -- ---------------------------------------------------------------------------
 -- ConstantInfo → kind string
@@ -156,6 +188,8 @@ def extractDeclaration
       none
   let deps := extractDependencies ci.type
   let depRefs := extractDependencyRefs env ci.type
+  let proofDeps := (valueOf? ci).map (extractProofDependencies name) |>.getD #[]
+  let proofDepRefs := (valueOf? ci).map (extractProofDependencyRefs env name) |>.getD #[]
   let levelParams := ci.levelParams.map (·.toString) |>.toArray
   let safety? : Option String := match ci with
     | .defnInfo d => some (safetyStr d.safety)
@@ -185,6 +219,8 @@ def extractDeclaration
     levelParams   := levelParams
     dependencies  := deps
     dependencyRefs := depRefs
+    proofDependencies := proofDeps
+    proofDependencyRefs := proofDepRefs
     reducibility? := reducibility?
     safety?       := safety?
   }

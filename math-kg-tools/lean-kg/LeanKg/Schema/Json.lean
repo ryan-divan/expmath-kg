@@ -242,7 +242,9 @@ instance : ToJson DeclarationRecord where
       ("type_pretty",  jstr d.typePretty),
       ("level_params", toJson d.levelParams),
       ("dependencies", toJson d.dependencies),
-      ("dependency_refs", toJson d.dependencyRefs)
+      ("dependency_refs", toJson d.dependencyRefs),
+      ("proof_dependencies", toJson d.proofDependencies),
+      ("proof_dependency_refs", toJson d.proofDependencyRefs)
     ]
     fieldsToJson (base
       ++ optField "range"        (d.range?.map toJson)

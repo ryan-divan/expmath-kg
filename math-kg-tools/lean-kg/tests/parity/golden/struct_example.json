@@ -20,6 +20,24 @@
             "u"
           ],
           "name": "Point.noConfusionType",
+          "proof_dependencies": [
+            "Nat",
+            "Point",
+            "Eq"
+          ],
+          "proof_dependency_refs": [
+            {
+              "module": "Init.Prelude",
+              "name": "Nat"
+            },
+            {
+              "name": "Point"
+            },
+            {
+              "module": "Init.Prelude",
+              "name": "Eq"
+            }
+          ],
           "reducibility": "abbrev",
           "safety": "safe",
           "type_pretty": "Sort.{u} -> Point -> Point -> Sort.{u}",
@@ -79,6 +97,8 @@
           "kind": "ctor",
           "level_params": [],
           "name": "Point.mk",
+          "proof_dependencies": [],
+          "proof_dependency_refs": [],
           "type_pretty": "(Nat \u2192 (Nat \u2192 Point))",
           "type_syntax": {
             "args": [
@@ -134,6 +154,23 @@
             "u"
           ],
           "name": "Point.casesOn",
+          "proof_dependencies": [
+            "Point.mk",
+            "Nat",
+            "Point"
+          ],
+          "proof_dependency_refs": [
+            {
+              "name": "Point.mk"
+            },
+            {
+              "module": "Init.Prelude",
+              "name": "Nat"
+            },
+            {
+              "name": "Point"
+            }
+          ],
           "reducibility": "abbrev",
           "safety": "safe",
           "type_pretty": "forall {motive : Point -> Sort.{u}} (t : Point), (forall (x : Nat) (y : Nat), motive (Point.mk x y)) -> (motive t)",
@@ -256,6 +293,14 @@
           "kind": "def",
           "level_params": [],
           "name": "Point.y",
+          "proof_dependencies": [
+            "Point"
+          ],
+          "proof_dependency_refs": [
+            {
+              "name": "Point"
+            }
+          ],
           "reducibility": "abbrev",
           "safety": "safe",
           "type_pretty": "(Point \u2192 Nat)",
@@ -310,6 +355,48 @@
           "kind": "theorem",
           "level_params": [],
           "name": "Point.mk.injEq",
+          "proof_dependencies": [
+            "Point.mk",
+            "Eq.propIntro",
+            "Lean.injEq_helper",
+            "And",
+            "Nat",
+            "Point",
+            "Eq.refl",
+            "Eq"
+          ],
+          "proof_dependency_refs": [
+            {
+              "name": "Point.mk"
+            },
+            {
+              "module": "Init.Core",
+              "name": "Eq.propIntro"
+            },
+            {
+              "module": "Init.Core",
+              "name": "Lean.injEq_helper"
+            },
+            {
+              "module": "Init.Prelude",
+              "name": "And"
+            },
+            {
+              "module": "Init.Prelude",
+              "name": "Nat"
+            },
+            {
+              "name": "Point"
+            },
+            {
+              "module": "Init.Prelude",
+              "name": "Eq.refl"
+            },
+            {
+              "module": "Init.Prelude",
+              "name": "Eq"
+            }
+          ],
           "type_pretty": "forall (x : Nat) (y : Nat) (x_1 : Nat) (y_1 : Nat), Eq.{1} Prop (Eq.{1} Point (Point.mk x y) (Point.mk x_1 y_1)) (And (Eq.{1} Nat x x_1) (Eq.{1} Nat y y_1))",
           "type_syntax": {
             "binder_info": "default",
@@ -457,6 +544,14 @@
           "kind": "def",
           "level_params": [],
           "name": "Point.ctorIdx",
+          "proof_dependencies": [
+            "Point"
+          ],
+          "proof_dependency_refs": [
+            {
+              "name": "Point"
+            }
+          ],
           "reducibility": "regular(1)",
           "safety": "safe",
           "type_pretty": "Point -> Nat",
@@ -497,6 +592,19 @@
           "kind": "def",
           "level_params": [],
           "name": "Point._sizeOf_inst",
+          "proof_dependencies": [
+            "SizeOf.mk",
+            "Point"
+          ],
+          "proof_dependency_refs": [
+            {
+              "module": "Init.SizeOf",
+              "name": "SizeOf.mk"
+            },
+            {
+              "name": "Point"
+            }
+          ],
           "reducibility": "abbrev",
           "safety": "safe",
           "type_pretty": "SizeOf.{1} Point",
@@ -547,6 +655,33 @@
             "u"
           ],
           "name": "Point.mk.noConfusion",
+          "proof_dependencies": [
+            "Point.mk",
+            "id",
+            "Nat",
+            "Point",
+            "Eq"
+          ],
+          "proof_dependency_refs": [
+            {
+              "name": "Point.mk"
+            },
+            {
+              "module": "Init.Prelude",
+              "name": "id"
+            },
+            {
+              "module": "Init.Prelude",
+              "name": "Nat"
+            },
+            {
+              "name": "Point"
+            },
+            {
+              "module": "Init.Prelude",
+              "name": "Eq"
+            }
+          ],
           "reducibility": "abbrev",
           "safety": "safe",
           "type_pretty": "forall {P : Sort.{u}} {x : Nat} {y : Nat} {x' : Nat} {y' : Nat}, (Eq.{1} Point (Point.mk x y) (Point.mk x' y')) -> ((Eq.{1} Nat x x') -> (Eq.{1} Nat y y') -> P) -> P",
@@ -740,6 +875,38 @@
           "kind": "theorem",
           "level_params": [],
           "name": "Point.mk.inj",
+          "proof_dependencies": [
+            "Point.mk",
+            "And",
+            "Nat",
+            "And.intro",
+            "Point",
+            "Eq"
+          ],
+          "proof_dependency_refs": [
+            {
+              "name": "Point.mk"
+            },
+            {
+              "module": "Init.Prelude",
+              "name": "And"
+            },
+            {
+              "module": "Init.Prelude",
+              "name": "Nat"
+            },
+            {
+              "module": "Init.Prelude",
+              "name": "And.intro"
+            },
+            {
+              "name": "Point"
+            },
+            {
+              "module": "Init.Prelude",
+              "name": "Eq"
+            }
+          ],
           "type_pretty": "forall {x : Nat} {y : Nat} {x_1 : Nat} {y_1 : Nat}, (Eq.{1} Point (Point.mk x y) (Point.mk x_1 y_1)) -> (And (Eq.{1} Nat x x_1) (Eq.{1} Nat y y_1))",
           "type_syntax": {
             "binder_info": "implicit",
@@ -893,6 +1060,23 @@
             "u"
           ],
           "name": "Point.recOn",
+          "proof_dependencies": [
+            "Point.mk",
+            "Nat",
+            "Point"
+          ],
+          "proof_dependency_refs": [
+            {
+              "name": "Point.mk"
+            },
+            {
+              "module": "Init.Prelude",
+              "name": "Nat"
+            },
+            {
+              "name": "Point"
+            }
+          ],
           "reducibility": "abbrev",
           "safety": "safe",
           "type_pretty": "forall {motive : Point -> Sort.{u}} (t : Point), (forall (x : Nat) (y : Nat), motive (Point.mk x y)) -> (motive t)",
@@ -1015,6 +1199,14 @@
           "kind": "def",
           "level_params": [],
           "name": "Point.x",
+          "proof_dependencies": [
+            "Point"
+          ],
+          "proof_dependency_refs": [
+            {
+              "name": "Point"
+            }
+          ],
           "reducibility": "abbrev",
           "safety": "safe",
           "type_pretty": "(Point \u2192 Nat)",
@@ -1061,6 +1253,8 @@
             "u"
           ],
           "name": "Point.rec",
+          "proof_dependencies": [],
+          "proof_dependency_refs": [],
           "type_pretty": "forall {motive : Point -> Sort.{u}}, (forall (x : Nat) (y : Nat), motive (Point.mk x y)) -> (forall (t : Point), motive t)",
           "type_syntax": {
             "binder_info": "implicit",
@@ -1170,6 +1364,8 @@
           "kind": "inductive",
           "level_params": [],
           "name": "Point",
+          "proof_dependencies": [],
+          "proof_dependency_refs": [],
           "type_pretty": "Type",
           "type_syntax": {
             "name": "Type",
@@ -1197,6 +1393,54 @@
           "kind": "def",
           "level_params": [],
           "name": "Point._sizeOf_1",
+          "proof_dependencies": [
+            "instOfNatNat",
+            "instHAdd",
+            "HAdd.hAdd",
+            "Nat",
+            "Point",
+            "SizeOf.sizeOf",
+            "instAddNat",
+            "instSizeOfNat",
+            "OfNat.ofNat"
+          ],
+          "proof_dependency_refs": [
+            {
+              "module": "Init.Prelude",
+              "name": "instOfNatNat"
+            },
+            {
+              "module": "Init.Prelude",
+              "name": "instHAdd"
+            },
+            {
+              "module": "Init.Prelude",
+              "name": "HAdd.hAdd"
+            },
+            {
+              "module": "Init.Prelude",
+              "name": "Nat"
+            },
+            {
+              "name": "Point"
+            },
+            {
+              "module": "Init.SizeOf",
+              "name": "SizeOf.sizeOf"
+            },
+            {
+              "module": "Init.Prelude",
+              "name": "instAddNat"
+            },
+            {
+              "module": "Init.SizeOf",
+              "name": "instSizeOfNat"
+            },
+            {
+              "module": "Init.Prelude",
+              "name": "OfNat.ofNat"
+            }
+          ],
           "reducibility": "abbrev",
           "safety": "safe",
           "type_pretty": "Point -> Nat",
@@ -1237,6 +1481,19 @@
           "kind": "def",
           "level_params": [],
           "name": "Point.mk._flat_ctor",
+          "proof_dependencies": [
+            "Point.mk",
+            "Nat"
+          ],
+          "proof_dependency_refs": [
+            {
+              "name": "Point.mk"
+            },
+            {
+              "module": "Init.Prelude",
+              "name": "Nat"
+            }
+          ],
           "reducibility": "abbrev",
           "safety": "safe",
           "type_pretty": "Nat -> Nat -> Point",
@@ -1336,6 +1593,55 @@
           "kind": "theorem",
           "level_params": [],
           "name": "Point.mk.sizeOf_spec",
+          "proof_dependencies": [
+            "instOfNatNat",
+            "instHAdd",
+            "HAdd.hAdd",
+            "Nat",
+            "SizeOf.sizeOf",
+            "instAddNat",
+            "Eq.refl",
+            "instSizeOfNat",
+            "OfNat.ofNat"
+          ],
+          "proof_dependency_refs": [
+            {
+              "module": "Init.Prelude",
+              "name": "instOfNatNat"
+            },
+            {
+              "module": "Init.Prelude",
+              "name": "instHAdd"
+            },
+            {
+              "module": "Init.Prelude",
+              "name": "HAdd.hAdd"
+            },
+            {
+              "module": "Init.Prelude",
+              "name": "Nat"
+            },
+            {
+              "module": "Init.SizeOf",
+              "name": "SizeOf.sizeOf"
+            },
+            {
+              "module": "Init.Prelude",
+              "name": "instAddNat"
+            },
+            {
+              "module": "Init.Prelude",
+              "name": "Eq.refl"
+            },
+            {
+              "module": "Init.SizeOf",
+              "name": "instSizeOfNat"
+            },
+            {
+              "module": "Init.Prelude",
+              "name": "OfNat.ofNat"
+            }
+          ],
           "type_pretty": "forall (x : Nat) (y : Nat), Eq.{1} Nat (SizeOf.sizeOf.{1} Point Point._sizeOf_inst (Point.mk x y)) (HAdd.hAdd.{0, 0, 0} Nat Nat Nat (instHAdd.{0} Nat instAddNat) (HAdd.hAdd.{0, 0, 0} Nat Nat Nat (instHAdd.{0} Nat instAddNat) (OfNat.ofNat.{0} Nat 1 (instOfNatNat 1)) (SizeOf.sizeOf.{1} Nat instSizeOfNat x)) (SizeOf.sizeOf.{1} Nat instSizeOfNat y))",
           "type_syntax": {
             "binder_info": "default",
@@ -1521,6 +1827,29 @@
             "u"
           ],
           "name": "Point.noConfusion",
+          "proof_dependencies": [
+            "Nat",
+            "Point",
+            "Eq.refl",
+            "Eq"
+          ],
+          "proof_dependency_refs": [
+            {
+              "module": "Init.Prelude",
+              "name": "Nat"
+            },
+            {
+              "name": "Point"
+            },
+            {
+              "module": "Init.Prelude",
+              "name": "Eq.refl"
+            },
+            {
+              "module": "Init.Prelude",
+              "name": "Eq"
+            }
+          ],
           "reducibility": "abbrev",
           "safety": "safe",
           "type_pretty": "forall {P : Sort.{u}} {t : Point} {t' : Point}, (Eq.{1} Point t t') -> (Point.noConfusionType.{u} P t t')",
@@ -1638,6 +1967,19 @@
           "kind": "def",
           "level_params": [],
           "name": "Colored.mk._flat_ctor",
+          "proof_dependencies": [
+            "String",
+            "Colored.mk"
+          ],
+          "proof_dependency_refs": [
+            {
+              "module": "Init.Prelude",
+              "name": "String"
+            },
+            {
+              "name": "Colored.mk"
+            }
+          ],
           "reducibility": "abbrev",
           "safety": "safe",
           "type_pretty": "forall {\u03b1 : Type}, \u03b1 -> String -> (Colored \u03b1)",
@@ -1765,6 +2107,60 @@
           "kind": "theorem",
           "level_params": [],
           "name": "Colored.mk.sizeOf_spec",
+          "proof_dependencies": [
+            "String",
+            "instOfNatNat",
+            "instHAdd",
+            "HAdd.hAdd",
+            "Nat",
+            "SizeOf.sizeOf",
+            "instAddNat",
+            "Eq.refl",
+            "SizeOf",
+            "OfNat.ofNat"
+          ],
+          "proof_dependency_refs": [
+            {
+              "module": "Init.Prelude",
+              "name": "String"
+            },
+            {
+              "module": "Init.Prelude",
+              "name": "instOfNatNat"
+            },
+            {
+              "module": "Init.Prelude",
+              "name": "instHAdd"
+            },
+            {
+              "module": "Init.Prelude",
+              "name": "HAdd.hAdd"
+            },
+            {
+              "module": "Init.Prelude",
+              "name": "Nat"
+            },
+            {
+              "module": "Init.SizeOf",
+              "name": "SizeOf.sizeOf"
+            },
+            {
+              "module": "Init.Prelude",
+              "name": "instAddNat"
+            },
+            {
+              "module": "Init.Prelude",
+              "name": "Eq.refl"
+            },
+            {
+              "module": "Init.SizeOf",
+              "name": "SizeOf"
+            },
+            {
+              "module": "Init.Prelude",
+              "name": "OfNat.ofNat"
+            }
+          ],
           "type_pretty": "forall {\u03b1 : Type} [inst._@.tests.fixtures.struct_example.1395728575._hygCtx._hyg.10 : SizeOf.{1} \u03b1] (value : \u03b1) (color : String), Eq.{1} Nat (SizeOf.sizeOf.{1} (Colored \u03b1) (Colored._sizeOf_inst \u03b1 inst._@.tests.fixtures.struct_example.1395728575._hygCtx._hyg.10) (Colored.mk \u03b1 value color)) (HAdd.hAdd.{0, 0, 0} Nat Nat Nat (instHAdd.{0} Nat instAddNat) (HAdd.hAdd.{0, 0, 0} Nat Nat Nat (instHAdd.{0} Nat instAddNat) (OfNat.ofNat.{0} Nat 1 (instOfNatNat 1)) (SizeOf.sizeOf.{1} \u03b1 inst._@.tests.fixtures.struct_example.1395728575._hygCtx._hyg.10 value)) (SizeOf.sizeOf.{1} String String._sizeOf_inst color))",
           "type_syntax": {
             "binder_info": "implicit",
@@ -2011,6 +2407,48 @@
           "kind": "theorem",
           "level_params": [],
           "name": "Colored.mk.injEq",
+          "proof_dependencies": [
+            "Eq.propIntro",
+            "String",
+            "Lean.injEq_helper",
+            "Colored",
+            "And",
+            "Eq.refl",
+            "Colored.mk",
+            "Eq"
+          ],
+          "proof_dependency_refs": [
+            {
+              "module": "Init.Core",
+              "name": "Eq.propIntro"
+            },
+            {
+              "module": "Init.Prelude",
+              "name": "String"
+            },
+            {
+              "module": "Init.Core",
+              "name": "Lean.injEq_helper"
+            },
+            {
+              "name": "Colored"
+            },
+            {
+              "module": "Init.Prelude",
+              "name": "And"
+            },
+            {
+              "module": "Init.Prelude",
+              "name": "Eq.refl"
+            },
+            {
+              "name": "Colored.mk"
+            },
+            {
+              "module": "Init.Prelude",
+              "name": "Eq"
+            }
+          ],
           "type_pretty": "forall {\u03b1 : Type} (value : \u03b1) (color : String) (value_1 : \u03b1) (color_1 : String), Eq.{1} Prop (Eq.{1} (Colored \u03b1) (Colored.mk \u03b1 value color) (Colored.mk \u03b1 value_1 color_1)) (And (Eq.{1} \u03b1 value value_1) (Eq.{1} String color color_1))",
           "type_syntax": {
             "binder_info": "implicit",
@@ -2179,6 +2617,59 @@
           "kind": "def",
           "level_params": [],
           "name": "Colored._sizeOf_1",
+          "proof_dependencies": [
+            "String",
+            "Colored",
+            "instOfNatNat",
+            "instHAdd",
+            "HAdd.hAdd",
+            "Nat",
+            "SizeOf.sizeOf",
+            "instAddNat",
+            "SizeOf",
+            "OfNat.ofNat"
+          ],
+          "proof_dependency_refs": [
+            {
+              "module": "Init.Prelude",
+              "name": "String"
+            },
+            {
+              "name": "Colored"
+            },
+            {
+              "module": "Init.Prelude",
+              "name": "instOfNatNat"
+            },
+            {
+              "module": "Init.Prelude",
+              "name": "instHAdd"
+            },
+            {
+              "module": "Init.Prelude",
+              "name": "HAdd.hAdd"
+            },
+            {
+              "module": "Init.Prelude",
+              "name": "Nat"
+            },
+            {
+              "module": "Init.SizeOf",
+              "name": "SizeOf.sizeOf"
+            },
+            {
+              "module": "Init.Prelude",
+              "name": "instAddNat"
+            },
+            {
+              "module": "Init.SizeOf",
+              "name": "SizeOf"
+            },
+            {
+              "module": "Init.Prelude",
+              "name": "OfNat.ofNat"
+            }
+          ],
           "reducibility": "abbrev",
           "safety": "safe",
           "type_pretty": "forall {\u03b1 : Type} [inst._@.tests.fixtures.struct_example.1395728575._hygCtx._hyg.8 : SizeOf.{1} \u03b1], (Colored \u03b1) -> Nat",
@@ -2264,6 +2755,8 @@
             "u"
           ],
           "name": "Colored.rec",
+          "proof_dependencies": [],
+          "proof_dependency_refs": [],
           "type_pretty": "forall {\u03b1 : Type} {motive : (Colored \u03b1) -> Sort.{u}}, (forall (value : \u03b1) (color : String), motive (Colored.mk \u03b1 value color)) -> (forall (t : Colored \u03b1), motive t)",
           "type_syntax": {
             "binder_info": "implicit",
@@ -2426,6 +2919,44 @@
             "u"
           ],
           "name": "Colored.noConfusion",
+          "proof_dependencies": [
+            "HEq.refl",
+            "String",
+            "Colored",
+            "eq_of_heq",
+            "Eq.refl",
+            "HEq",
+            "Eq"
+          ],
+          "proof_dependency_refs": [
+            {
+              "module": "Init.Prelude",
+              "name": "HEq.refl"
+            },
+            {
+              "module": "Init.Prelude",
+              "name": "String"
+            },
+            {
+              "name": "Colored"
+            },
+            {
+              "module": "Init.Prelude",
+              "name": "eq_of_heq"
+            },
+            {
+              "module": "Init.Prelude",
+              "name": "Eq.refl"
+            },
+            {
+              "module": "Init.Prelude",
+              "name": "HEq"
+            },
+            {
+              "module": "Init.Prelude",
+              "name": "Eq"
+            }
+          ],
           "reducibility": "abbrev",
           "safety": "safe",
           "type_pretty": "forall {P : Sort.{u}} {\u03b1 : Type} {t : Colored \u03b1} {\u03b1' : Type} {t' : Colored \u03b1'}, (Eq.{2} Type \u03b1 \u03b1') -> (HEq.{1} (Colored \u03b1) t (Colored \u03b1') t') -> (Colored.noConfusionType.{u} P \u03b1 t \u03b1' t')",
@@ -2603,6 +3134,23 @@
             "u"
           ],
           "name": "Colored.casesOn",
+          "proof_dependencies": [
+            "String",
+            "Colored",
+            "Colored.mk"
+          ],
+          "proof_dependency_refs": [
+            {
+              "module": "Init.Prelude",
+              "name": "String"
+            },
+            {
+              "name": "Colored"
+            },
+            {
+              "name": "Colored.mk"
+            }
+          ],
           "reducibility": "abbrev",
           "safety": "safe",
           "type_pretty": "forall {\u03b1 : Type} {motive : (Colored \u03b1) -> Sort.{u}} (t : Colored \u03b1), (forall (value : \u03b1) (color : String), motive (Colored.mk \u03b1 value color)) -> (motive t)",
@@ -2756,6 +3304,14 @@
           "kind": "def",
           "level_params": [],
           "name": "Colored.ctorIdx",
+          "proof_dependencies": [
+            "Colored"
+          ],
+          "proof_dependency_refs": [
+            {
+              "name": "Colored"
+            }
+          ],
           "reducibility": "regular(1)",
           "safety": "safe",
           "type_pretty": "forall {\u03b1 : Type}, (Colored \u03b1) -> Nat",
@@ -2815,6 +3371,24 @@
           "kind": "def",
           "level_params": [],
           "name": "Colored._sizeOf_inst",
+          "proof_dependencies": [
+            "Colored",
+            "SizeOf.mk",
+            "SizeOf"
+          ],
+          "proof_dependency_refs": [
+            {
+              "name": "Colored"
+            },
+            {
+              "module": "Init.SizeOf",
+              "name": "SizeOf.mk"
+            },
+            {
+              "module": "Init.SizeOf",
+              "name": "SizeOf"
+            }
+          ],
           "reducibility": "abbrev",
           "safety": "safe",
           "type_pretty": "forall (\u03b1 : Type) [inst._@.tests.fixtures.struct_example.1395728575._hygCtx._hyg.9 : SizeOf.{1} \u03b1], SizeOf.{1} (Colored \u03b1)",
@@ -2890,6 +3464,29 @@
             "u"
           ],
           "name": "Colored.noConfusionType",
+          "proof_dependencies": [
+            "String",
+            "Colored",
+            "HEq",
+            "Eq"
+          ],
+          "proof_dependency_refs": [
+            {
+              "module": "Init.Prelude",
+              "name": "String"
+            },
+            {
+              "name": "Colored"
+            },
+            {
+              "module": "Init.Prelude",
+              "name": "HEq"
+            },
+            {
+              "module": "Init.Prelude",
+              "name": "Eq"
+            }
+          ],
           "reducibility": "abbrev",
           "safety": "safe",
           "type_pretty": "Sort.{u} -> (forall {\u03b1 : Type}, (Colored \u03b1) -> (forall {\u03b1' : Type}, (Colored \u03b1') -> Sort.{u}))",
@@ -2987,6 +3584,8 @@
           "kind": "ctor",
           "level_params": [],
           "name": "Colored.mk",
+          "proof_dependencies": [],
+          "proof_dependency_refs": [],
           "type_pretty": "(forall \u03b1 : Type, (#0 \u2192 (String \u2192 (Colored #2))))",
           "type_syntax": {
             "binder_info": "implicit",
@@ -3054,6 +3653,14 @@
           "kind": "def",
           "level_params": [],
           "name": "Colored.color",
+          "proof_dependencies": [
+            "Colored"
+          ],
+          "proof_dependency_refs": [
+            {
+              "name": "Colored"
+            }
+          ],
           "reducibility": "abbrev",
           "safety": "safe",
           "type_pretty": "(forall \u03b1 : Type, ((Colored #0) \u2192 String))",
@@ -3108,6 +3715,14 @@
           "kind": "def",
           "level_params": [],
           "name": "Colored.value",
+          "proof_dependencies": [
+            "Colored"
+          ],
+          "proof_dependency_refs": [
+            {
+              "name": "Colored"
+            }
+          ],
           "reducibility": "abbrev",
           "safety": "safe",
           "type_pretty": "(forall \u03b1 : Type, ((Colored #0) \u2192 #1))",
@@ -3182,6 +3797,48 @@
             "u"
           ],
           "name": "Colored.mk.noConfusion",
+          "proof_dependencies": [
+            "String",
+            "Colored",
+            "id",
+            "heq_of_eq",
+            "Eq.refl",
+            "HEq",
+            "Colored.mk",
+            "Eq"
+          ],
+          "proof_dependency_refs": [
+            {
+              "module": "Init.Prelude",
+              "name": "String"
+            },
+            {
+              "name": "Colored"
+            },
+            {
+              "module": "Init.Prelude",
+              "name": "id"
+            },
+            {
+              "module": "Init.Prelude",
+              "name": "heq_of_eq"
+            },
+            {
+              "module": "Init.Prelude",
+              "name": "Eq.refl"
+            },
+            {
+              "module": "Init.Prelude",
+              "name": "HEq"
+            },
+            {
+              "name": "Colored.mk"
+            },
+            {
+              "module": "Init.Prelude",
+              "name": "Eq"
+            }
+          ],
           "reducibility": "abbrev",
           "safety": "safe",
           "type_pretty": "forall {\u03b1 : Type} {P : Sort.{u}} {value : \u03b1} {color : String} {value' : \u03b1} {color' : String}, (Eq.{1} (Colored \u03b1) (Colored.mk \u03b1 value color) (Colored.mk \u03b1 value' color')) -> ((HEq.{1} \u03b1 value \u03b1 value') -> (Eq.{1} String color color') -> P) -> P",
@@ -3391,6 +4048,48 @@
           "kind": "theorem",
           "level_params": [],
           "name": "Colored.mk.inj",
+          "proof_dependencies": [
+            "String",
+            "Colored",
+            "And",
+            "And.intro",
+            "eq_of_heq",
+            "HEq",
+            "Colored.mk",
+            "Eq"
+          ],
+          "proof_dependency_refs": [
+            {
+              "module": "Init.Prelude",
+              "name": "String"
+            },
+            {
+              "name": "Colored"
+            },
+            {
+              "module": "Init.Prelude",
+              "name": "And"
+            },
+            {
+              "module": "Init.Prelude",
+              "name": "And.intro"
+            },
+            {
+              "module": "Init.Prelude",
+              "name": "eq_of_heq"
+            },
+            {
+              "module": "Init.Prelude",
+              "name": "HEq"
+            },
+            {
+              "name": "Colored.mk"
+            },
+            {
+              "module": "Init.Prelude",
+              "name": "Eq"
+            }
+          ],
           "type_pretty": "forall {\u03b1 : Type} {value : \u03b1} {color : String} {value_1 : \u03b1} {color_1 : String}, (Eq.{1} (Colored \u03b1) (Colored.mk \u03b1 value color) (Colored.mk \u03b1 value_1 color_1)) -> (And (Eq.{1} \u03b1 value value_1) (Eq.{1} String color color_1))",
           "type_syntax": {
             "binder_info": "implicit",
@@ -3543,6 +4242,8 @@
           "kind": "inductive",
           "level_params": [],
           "name": "Colored",
+          "proof_dependencies": [],
+          "proof_dependency_refs": [],
           "type_pretty": "(Type \u2192 Type)",
           "type_syntax": {
             "args": [
@@ -3586,6 +4287,23 @@
             "u"
           ],
           "name": "Colored.recOn",
+          "proof_dependencies": [
+            "String",
+            "Colored",
+            "Colored.mk"
+          ],
+          "proof_dependency_refs": [
+            {
+              "module": "Init.Prelude",
+              "name": "String"
+            },
+            {
+              "name": "Colored"
+            },
+            {
+              "name": "Colored.mk"
+            }
+          ],
           "reducibility": "abbrev",
           "safety": "safe",
           "type_pretty": "forall {\u03b1 : Type} {motive : (Colored \u03b1) -> Sort.{u}} (t : Colored \u03b1), (forall (value : \u03b1) (color : String), motive (Colored.mk \u03b1 value color)) -> (motive t)",
@@ -3738,3704 +4456,6 @@
       "tactics": []
     }
   ],
-  "declarations": [
-    {
-      "attributes": [],
-      "command_id": "cmd-000000",
-      "dependencies": [
-        "Point"
-      ],
-      "dependency_refs": [
-        {
-          "name": "Point"
-        }
-      ],
-      "id": "decl-000000",
-      "is_generated": true,
-      "kind": "def",
-      "level_params": [
-        "u"
-      ],
-      "name": "Point.noConfusionType",
-      "reducibility": "abbrev",
-      "safety": "safe",
-      "type_pretty": "Sort.{u} -> Point -> Point -> Sort.{u}",
-      "type_syntax": {
-        "args": [
-          {
-            "name": "Sort u",
-            "type": "sort"
-          },
-          {
-            "args": [
-              {
-                "name": "Point",
-                "type": "global"
-              },
-              {
-                "args": [
-                  {
-                    "name": "Point",
-                    "type": "global"
-                  },
-                  {
-                    "name": "Sort u",
-                    "type": "sort"
-                  }
-                ],
-                "op": "\u2192",
-                "type": "op"
-              }
-            ],
-            "op": "\u2192",
-            "type": "op"
-          }
-        ],
-        "op": "\u2192",
-        "type": "op"
-      }
-    },
-    {
-      "attributes": [],
-      "command_id": "cmd-000000",
-      "dependencies": [
-        "Nat",
-        "Point"
-      ],
-      "dependency_refs": [
-        {
-          "module": "Init.Prelude",
-          "name": "Nat"
-        },
-        {
-          "name": "Point"
-        }
-      ],
-      "id": "decl-000001",
-      "is_generated": false,
-      "kind": "ctor",
-      "level_params": [],
-      "name": "Point.mk",
-      "type_pretty": "(Nat \u2192 (Nat \u2192 Point))",
-      "type_syntax": {
-        "args": [
-          {
-            "module": "Init.Prelude",
-            "name": "Nat",
-            "type": "global"
-          },
-          {
-            "args": [
-              {
-                "module": "Init.Prelude",
-                "name": "Nat",
-                "type": "global"
-              },
-              {
-                "name": "Point",
-                "type": "global"
-              }
-            ],
-            "op": "\u2192",
-            "type": "op"
-          }
-        ],
-        "op": "\u2192",
-        "type": "op"
-      }
-    },
-    {
-      "attributes": [],
-      "command_id": "cmd-000000",
-      "dependencies": [
-        "Point.mk",
-        "Nat",
-        "Point"
-      ],
-      "dependency_refs": [
-        {
-          "name": "Point.mk"
-        },
-        {
-          "module": "Init.Prelude",
-          "name": "Nat"
-        },
-        {
-          "name": "Point"
-        }
-      ],
-      "id": "decl-000002",
-      "is_generated": true,
-      "kind": "def",
-      "level_params": [
-        "u"
-      ],
-      "name": "Point.casesOn",
-      "reducibility": "abbrev",
-      "safety": "safe",
-      "type_pretty": "forall {motive : Point -> Sort.{u}} (t : Point), (forall (x : Nat) (y : Nat), motive (Point.mk x y)) -> (motive t)",
-      "type_syntax": {
-        "binder_info": "implicit",
-        "body": {
-          "binder_info": "default",
-          "body": {
-            "args": [
-              {
-                "binder_info": "default",
-                "body": {
-                  "binder_info": "default",
-                  "body": {
-                    "args": [
-                      {
-                        "args": [
-                          {
-                            "idx": 1,
-                            "type": "bvar"
-                          },
-                          {
-                            "idx": 0,
-                            "type": "bvar"
-                          }
-                        ],
-                        "fn": {
-                          "name": "Point.mk",
-                          "type": "global"
-                        },
-                        "type": "app"
-                      }
-                    ],
-                    "fn": {
-                      "idx": 3,
-                      "type": "bvar"
-                    },
-                    "type": "app"
-                  },
-                  "domain": {
-                    "module": "Init.Prelude",
-                    "name": "Nat",
-                    "type": "global"
-                  },
-                  "kind": "forall",
-                  "name": "y",
-                  "type": "binder"
-                },
-                "domain": {
-                  "module": "Init.Prelude",
-                  "name": "Nat",
-                  "type": "global"
-                },
-                "kind": "forall",
-                "name": "x",
-                "type": "binder"
-              },
-              {
-                "args": [
-                  {
-                    "idx": 1,
-                    "type": "bvar"
-                  }
-                ],
-                "fn": {
-                  "idx": 2,
-                  "type": "bvar"
-                },
-                "type": "app"
-              }
-            ],
-            "op": "\u2192",
-            "type": "op"
-          },
-          "domain": {
-            "name": "Point",
-            "type": "global"
-          },
-          "kind": "forall",
-          "name": "t",
-          "type": "binder"
-        },
-        "domain": {
-          "args": [
-            {
-              "name": "Point",
-              "type": "global"
-            },
-            {
-              "name": "Sort u",
-              "type": "sort"
-            }
-          ],
-          "op": "\u2192",
-          "type": "op"
-        },
-        "kind": "forall",
-        "name": "motive",
-        "type": "binder"
-      }
-    },
-    {
-      "attributes": [],
-      "command_id": "cmd-000000",
-      "dependencies": [
-        "Nat",
-        "Point"
-      ],
-      "dependency_refs": [
-        {
-          "module": "Init.Prelude",
-          "name": "Nat"
-        },
-        {
-          "name": "Point"
-        }
-      ],
-      "id": "decl-000003",
-      "is_generated": false,
-      "kind": "def",
-      "level_params": [],
-      "name": "Point.y",
-      "reducibility": "abbrev",
-      "safety": "safe",
-      "type_pretty": "(Point \u2192 Nat)",
-      "type_syntax": {
-        "args": [
-          {
-            "name": "Point",
-            "type": "global"
-          },
-          {
-            "module": "Init.Prelude",
-            "name": "Nat",
-            "type": "global"
-          }
-        ],
-        "op": "\u2192",
-        "type": "op"
-      }
-    },
-    {
-      "attributes": [],
-      "command_id": "cmd-000000",
-      "dependencies": [
-        "Point.mk",
-        "And",
-        "Nat",
-        "Point",
-        "Eq"
-      ],
-      "dependency_refs": [
-        {
-          "name": "Point.mk"
-        },
-        {
-          "module": "Init.Prelude",
-          "name": "And"
-        },
-        {
-          "module": "Init.Prelude",
-          "name": "Nat"
-        },
-        {
-          "name": "Point"
-        },
-        {
-          "module": "Init.Prelude",
-          "name": "Eq"
-        }
-      ],
-      "id": "decl-000004",
-      "is_generated": true,
-      "kind": "theorem",
-      "level_params": [],
-      "name": "Point.mk.injEq",
-      "type_pretty": "forall (x : Nat) (y : Nat) (x_1 : Nat) (y_1 : Nat), Eq.{1} Prop (Eq.{1} Point (Point.mk x y) (Point.mk x_1 y_1)) (And (Eq.{1} Nat x x_1) (Eq.{1} Nat y y_1))",
-      "type_syntax": {
-        "binder_info": "default",
-        "body": {
-          "binder_info": "default",
-          "body": {
-            "binder_info": "default",
-            "body": {
-              "binder_info": "default",
-              "body": {
-                "args": [
-                  {
-                    "args": [
-                      {
-                        "args": [
-                          {
-                            "idx": 3,
-                            "type": "bvar"
-                          },
-                          {
-                            "idx": 2,
-                            "type": "bvar"
-                          }
-                        ],
-                        "fn": {
-                          "name": "Point.mk",
-                          "type": "global"
-                        },
-                        "type": "app"
-                      },
-                      {
-                        "args": [
-                          {
-                            "idx": 1,
-                            "type": "bvar"
-                          },
-                          {
-                            "idx": 0,
-                            "type": "bvar"
-                          }
-                        ],
-                        "fn": {
-                          "name": "Point.mk",
-                          "type": "global"
-                        },
-                        "type": "app"
-                      }
-                    ],
-                    "op": "=",
-                    "type": "op"
-                  },
-                  {
-                    "args": [
-                      {
-                        "args": [
-                          {
-                            "idx": 3,
-                            "type": "bvar"
-                          },
-                          {
-                            "idx": 1,
-                            "type": "bvar"
-                          }
-                        ],
-                        "op": "=",
-                        "type": "op"
-                      },
-                      {
-                        "args": [
-                          {
-                            "idx": 2,
-                            "type": "bvar"
-                          },
-                          {
-                            "idx": 0,
-                            "type": "bvar"
-                          }
-                        ],
-                        "op": "=",
-                        "type": "op"
-                      }
-                    ],
-                    "op": "\u2227",
-                    "type": "op"
-                  }
-                ],
-                "op": "=",
-                "type": "op"
-              },
-              "domain": {
-                "module": "Init.Prelude",
-                "name": "Nat",
-                "type": "global"
-              },
-              "kind": "forall",
-              "name": "y",
-              "type": "binder"
-            },
-            "domain": {
-              "module": "Init.Prelude",
-              "name": "Nat",
-              "type": "global"
-            },
-            "kind": "forall",
-            "name": "x",
-            "type": "binder"
-          },
-          "domain": {
-            "module": "Init.Prelude",
-            "name": "Nat",
-            "type": "global"
-          },
-          "kind": "forall",
-          "name": "y",
-          "type": "binder"
-        },
-        "domain": {
-          "module": "Init.Prelude",
-          "name": "Nat",
-          "type": "global"
-        },
-        "kind": "forall",
-        "name": "x",
-        "type": "binder"
-      }
-    },
-    {
-      "attributes": [],
-      "command_id": "cmd-000000",
-      "dependencies": [
-        "Nat",
-        "Point"
-      ],
-      "dependency_refs": [
-        {
-          "module": "Init.Prelude",
-          "name": "Nat"
-        },
-        {
-          "name": "Point"
-        }
-      ],
-      "id": "decl-000005",
-      "is_generated": true,
-      "kind": "def",
-      "level_params": [],
-      "name": "Point.ctorIdx",
-      "reducibility": "regular(1)",
-      "safety": "safe",
-      "type_pretty": "Point -> Nat",
-      "type_syntax": {
-        "args": [
-          {
-            "name": "Point",
-            "type": "global"
-          },
-          {
-            "module": "Init.Prelude",
-            "name": "Nat",
-            "type": "global"
-          }
-        ],
-        "op": "\u2192",
-        "type": "op"
-      }
-    },
-    {
-      "attributes": [],
-      "command_id": "cmd-000000",
-      "dependencies": [
-        "Point",
-        "SizeOf"
-      ],
-      "dependency_refs": [
-        {
-          "name": "Point"
-        },
-        {
-          "module": "Init.SizeOf",
-          "name": "SizeOf"
-        }
-      ],
-      "id": "decl-000006",
-      "is_generated": true,
-      "kind": "def",
-      "level_params": [],
-      "name": "Point._sizeOf_inst",
-      "reducibility": "abbrev",
-      "safety": "safe",
-      "type_pretty": "SizeOf.{1} Point",
-      "type_syntax": {
-        "args": [
-          {
-            "name": "Point",
-            "type": "global"
-          }
-        ],
-        "fn": {
-          "module": "Init.SizeOf",
-          "name": "SizeOf",
-          "type": "global"
-        },
-        "type": "app"
-      }
-    },
-    {
-      "attributes": [],
-      "command_id": "cmd-000000",
-      "dependencies": [
-        "Point.mk",
-        "Nat",
-        "Point",
-        "Eq"
-      ],
-      "dependency_refs": [
-        {
-          "name": "Point.mk"
-        },
-        {
-          "module": "Init.Prelude",
-          "name": "Nat"
-        },
-        {
-          "name": "Point"
-        },
-        {
-          "module": "Init.Prelude",
-          "name": "Eq"
-        }
-      ],
-      "id": "decl-000007",
-      "is_generated": true,
-      "kind": "def",
-      "level_params": [
-        "u"
-      ],
-      "name": "Point.mk.noConfusion",
-      "reducibility": "abbrev",
-      "safety": "safe",
-      "type_pretty": "forall {P : Sort.{u}} {x : Nat} {y : Nat} {x' : Nat} {y' : Nat}, (Eq.{1} Point (Point.mk x y) (Point.mk x' y')) -> ((Eq.{1} Nat x x') -> (Eq.{1} Nat y y') -> P) -> P",
-      "type_syntax": {
-        "binder_info": "implicit",
-        "body": {
-          "binder_info": "implicit",
-          "body": {
-            "binder_info": "implicit",
-            "body": {
-              "binder_info": "implicit",
-              "body": {
-                "binder_info": "implicit",
-                "body": {
-                  "args": [
-                    {
-                      "args": [
-                        {
-                          "args": [
-                            {
-                              "idx": 3,
-                              "type": "bvar"
-                            },
-                            {
-                              "idx": 2,
-                              "type": "bvar"
-                            }
-                          ],
-                          "fn": {
-                            "name": "Point.mk",
-                            "type": "global"
-                          },
-                          "type": "app"
-                        },
-                        {
-                          "args": [
-                            {
-                              "idx": 1,
-                              "type": "bvar"
-                            },
-                            {
-                              "idx": 0,
-                              "type": "bvar"
-                            }
-                          ],
-                          "fn": {
-                            "name": "Point.mk",
-                            "type": "global"
-                          },
-                          "type": "app"
-                        }
-                      ],
-                      "op": "=",
-                      "type": "op"
-                    },
-                    {
-                      "args": [
-                        {
-                          "args": [
-                            {
-                              "args": [
-                                {
-                                  "idx": 4,
-                                  "type": "bvar"
-                                },
-                                {
-                                  "idx": 2,
-                                  "type": "bvar"
-                                }
-                              ],
-                              "op": "=",
-                              "type": "op"
-                            },
-                            {
-                              "args": [
-                                {
-                                  "args": [
-                                    {
-                                      "idx": 4,
-                                      "type": "bvar"
-                                    },
-                                    {
-                                      "idx": 2,
-                                      "type": "bvar"
-                                    }
-                                  ],
-                                  "op": "=",
-                                  "type": "op"
-                                },
-                                {
-                                  "idx": 7,
-                                  "type": "bvar"
-                                }
-                              ],
-                              "op": "\u2192",
-                              "type": "op"
-                            }
-                          ],
-                          "op": "\u2192",
-                          "type": "op"
-                        },
-                        {
-                          "idx": 6,
-                          "type": "bvar"
-                        }
-                      ],
-                      "op": "\u2192",
-                      "type": "op"
-                    }
-                  ],
-                  "op": "\u2192",
-                  "type": "op"
-                },
-                "domain": {
-                  "module": "Init.Prelude",
-                  "name": "Nat",
-                  "type": "global"
-                },
-                "kind": "forall",
-                "name": "y'",
-                "type": "binder"
-              },
-              "domain": {
-                "module": "Init.Prelude",
-                "name": "Nat",
-                "type": "global"
-              },
-              "kind": "forall",
-              "name": "x'",
-              "type": "binder"
-            },
-            "domain": {
-              "module": "Init.Prelude",
-              "name": "Nat",
-              "type": "global"
-            },
-            "kind": "forall",
-            "name": "y",
-            "type": "binder"
-          },
-          "domain": {
-            "module": "Init.Prelude",
-            "name": "Nat",
-            "type": "global"
-          },
-          "kind": "forall",
-          "name": "x",
-          "type": "binder"
-        },
-        "domain": {
-          "name": "Sort u",
-          "type": "sort"
-        },
-        "kind": "forall",
-        "name": "P",
-        "type": "binder"
-      }
-    },
-    {
-      "attributes": [],
-      "command_id": "cmd-000000",
-      "dependencies": [
-        "Point.mk",
-        "And",
-        "Nat",
-        "Point",
-        "Eq"
-      ],
-      "dependency_refs": [
-        {
-          "name": "Point.mk"
-        },
-        {
-          "module": "Init.Prelude",
-          "name": "And"
-        },
-        {
-          "module": "Init.Prelude",
-          "name": "Nat"
-        },
-        {
-          "name": "Point"
-        },
-        {
-          "module": "Init.Prelude",
-          "name": "Eq"
-        }
-      ],
-      "id": "decl-000008",
-      "is_generated": true,
-      "kind": "theorem",
-      "level_params": [],
-      "name": "Point.mk.inj",
-      "type_pretty": "forall {x : Nat} {y : Nat} {x_1 : Nat} {y_1 : Nat}, (Eq.{1} Point (Point.mk x y) (Point.mk x_1 y_1)) -> (And (Eq.{1} Nat x x_1) (Eq.{1} Nat y y_1))",
-      "type_syntax": {
-        "binder_info": "implicit",
-        "body": {
-          "binder_info": "implicit",
-          "body": {
-            "binder_info": "implicit",
-            "body": {
-              "binder_info": "implicit",
-              "body": {
-                "args": [
-                  {
-                    "args": [
-                      {
-                        "args": [
-                          {
-                            "idx": 3,
-                            "type": "bvar"
-                          },
-                          {
-                            "idx": 2,
-                            "type": "bvar"
-                          }
-                        ],
-                        "fn": {
-                          "name": "Point.mk",
-                          "type": "global"
-                        },
-                        "type": "app"
-                      },
-                      {
-                        "args": [
-                          {
-                            "idx": 1,
-                            "type": "bvar"
-                          },
-                          {
-                            "idx": 0,
-                            "type": "bvar"
-                          }
-                        ],
-                        "fn": {
-                          "name": "Point.mk",
-                          "type": "global"
-                        },
-                        "type": "app"
-                      }
-                    ],
-                    "op": "=",
-                    "type": "op"
-                  },
-                  {
-                    "args": [
-                      {
-                        "args": [
-                          {
-                            "idx": 4,
-                            "type": "bvar"
-                          },
-                          {
-                            "idx": 2,
-                            "type": "bvar"
-                          }
-                        ],
-                        "op": "=",
-                        "type": "op"
-                      },
-                      {
-                        "args": [
-                          {
-                            "idx": 3,
-                            "type": "bvar"
-                          },
-                          {
-                            "idx": 1,
-                            "type": "bvar"
-                          }
-                        ],
-                        "op": "=",
-                        "type": "op"
-                      }
-                    ],
-                    "op": "\u2227",
-                    "type": "op"
-                  }
-                ],
-                "op": "\u2192",
-                "type": "op"
-              },
-              "domain": {
-                "module": "Init.Prelude",
-                "name": "Nat",
-                "type": "global"
-              },
-              "kind": "forall",
-              "name": "y",
-              "type": "binder"
-            },
-            "domain": {
-              "module": "Init.Prelude",
-              "name": "Nat",
-              "type": "global"
-            },
-            "kind": "forall",
-            "name": "x",
-            "type": "binder"
-          },
-          "domain": {
-            "module": "Init.Prelude",
-            "name": "Nat",
-            "type": "global"
-          },
-          "kind": "forall",
-          "name": "y",
-          "type": "binder"
-        },
-        "domain": {
-          "module": "Init.Prelude",
-          "name": "Nat",
-          "type": "global"
-        },
-        "kind": "forall",
-        "name": "x",
-        "type": "binder"
-      }
-    },
-    {
-      "attributes": [],
-      "command_id": "cmd-000000",
-      "dependencies": [
-        "Point.mk",
-        "Nat",
-        "Point"
-      ],
-      "dependency_refs": [
-        {
-          "name": "Point.mk"
-        },
-        {
-          "module": "Init.Prelude",
-          "name": "Nat"
-        },
-        {
-          "name": "Point"
-        }
-      ],
-      "id": "decl-000009",
-      "is_generated": true,
-      "kind": "def",
-      "level_params": [
-        "u"
-      ],
-      "name": "Point.recOn",
-      "reducibility": "abbrev",
-      "safety": "safe",
-      "type_pretty": "forall {motive : Point -> Sort.{u}} (t : Point), (forall (x : Nat) (y : Nat), motive (Point.mk x y)) -> (motive t)",
-      "type_syntax": {
-        "binder_info": "implicit",
-        "body": {
-          "binder_info": "default",
-          "body": {
-            "args": [
-              {
-                "binder_info": "default",
-                "body": {
-                  "binder_info": "default",
-                  "body": {
-                    "args": [
-                      {
-                        "args": [
-                          {
-                            "idx": 1,
-                            "type": "bvar"
-                          },
-                          {
-                            "idx": 0,
-                            "type": "bvar"
-                          }
-                        ],
-                        "fn": {
-                          "name": "Point.mk",
-                          "type": "global"
-                        },
-                        "type": "app"
-                      }
-                    ],
-                    "fn": {
-                      "idx": 3,
-                      "type": "bvar"
-                    },
-                    "type": "app"
-                  },
-                  "domain": {
-                    "module": "Init.Prelude",
-                    "name": "Nat",
-                    "type": "global"
-                  },
-                  "kind": "forall",
-                  "name": "y",
-                  "type": "binder"
-                },
-                "domain": {
-                  "module": "Init.Prelude",
-                  "name": "Nat",
-                  "type": "global"
-                },
-                "kind": "forall",
-                "name": "x",
-                "type": "binder"
-              },
-              {
-                "args": [
-                  {
-                    "idx": 1,
-                    "type": "bvar"
-                  }
-                ],
-                "fn": {
-                  "idx": 2,
-                  "type": "bvar"
-                },
-                "type": "app"
-              }
-            ],
-            "op": "\u2192",
-            "type": "op"
-          },
-          "domain": {
-            "name": "Point",
-            "type": "global"
-          },
-          "kind": "forall",
-          "name": "t",
-          "type": "binder"
-        },
-        "domain": {
-          "args": [
-            {
-              "name": "Point",
-              "type": "global"
-            },
-            {
-              "name": "Sort u",
-              "type": "sort"
-            }
-          ],
-          "op": "\u2192",
-          "type": "op"
-        },
-        "kind": "forall",
-        "name": "motive",
-        "type": "binder"
-      }
-    },
-    {
-      "attributes": [],
-      "command_id": "cmd-000000",
-      "dependencies": [
-        "Nat",
-        "Point"
-      ],
-      "dependency_refs": [
-        {
-          "module": "Init.Prelude",
-          "name": "Nat"
-        },
-        {
-          "name": "Point"
-        }
-      ],
-      "id": "decl-000010",
-      "is_generated": false,
-      "kind": "def",
-      "level_params": [],
-      "name": "Point.x",
-      "reducibility": "abbrev",
-      "safety": "safe",
-      "type_pretty": "(Point \u2192 Nat)",
-      "type_syntax": {
-        "args": [
-          {
-            "name": "Point",
-            "type": "global"
-          },
-          {
-            "module": "Init.Prelude",
-            "name": "Nat",
-            "type": "global"
-          }
-        ],
-        "op": "\u2192",
-        "type": "op"
-      }
-    },
-    {
-      "attributes": [],
-      "command_id": "cmd-000000",
-      "dependencies": [
-        "Point.mk",
-        "Nat",
-        "Point"
-      ],
-      "dependency_refs": [
-        {
-          "name": "Point.mk"
-        },
-        {
-          "module": "Init.Prelude",
-          "name": "Nat"
-        },
-        {
-          "name": "Point"
-        }
-      ],
-      "id": "decl-000011",
-      "is_generated": true,
-      "kind": "recursor",
-      "level_params": [
-        "u"
-      ],
-      "name": "Point.rec",
-      "type_pretty": "forall {motive : Point -> Sort.{u}}, (forall (x : Nat) (y : Nat), motive (Point.mk x y)) -> (forall (t : Point), motive t)",
-      "type_syntax": {
-        "binder_info": "implicit",
-        "body": {
-          "args": [
-            {
-              "binder_info": "default",
-              "body": {
-                "binder_info": "default",
-                "body": {
-                  "args": [
-                    {
-                      "args": [
-                        {
-                          "idx": 1,
-                          "type": "bvar"
-                        },
-                        {
-                          "idx": 0,
-                          "type": "bvar"
-                        }
-                      ],
-                      "fn": {
-                        "name": "Point.mk",
-                        "type": "global"
-                      },
-                      "type": "app"
-                    }
-                  ],
-                  "fn": {
-                    "idx": 2,
-                    "type": "bvar"
-                  },
-                  "type": "app"
-                },
-                "domain": {
-                  "module": "Init.Prelude",
-                  "name": "Nat",
-                  "type": "global"
-                },
-                "kind": "forall",
-                "name": "y",
-                "type": "binder"
-              },
-              "domain": {
-                "module": "Init.Prelude",
-                "name": "Nat",
-                "type": "global"
-              },
-              "kind": "forall",
-              "name": "x",
-              "type": "binder"
-            },
-            {
-              "binder_info": "default",
-              "body": {
-                "args": [
-                  {
-                    "idx": 0,
-                    "type": "bvar"
-                  }
-                ],
-                "fn": {
-                  "idx": 2,
-                  "type": "bvar"
-                },
-                "type": "app"
-              },
-              "domain": {
-                "name": "Point",
-                "type": "global"
-              },
-              "kind": "forall",
-              "name": "t",
-              "type": "binder"
-            }
-          ],
-          "op": "\u2192",
-          "type": "op"
-        },
-        "domain": {
-          "args": [
-            {
-              "name": "Point",
-              "type": "global"
-            },
-            {
-              "name": "Sort u",
-              "type": "sort"
-            }
-          ],
-          "op": "\u2192",
-          "type": "op"
-        },
-        "kind": "forall",
-        "name": "motive",
-        "type": "binder"
-      }
-    },
-    {
-      "attributes": [],
-      "command_id": "cmd-000000",
-      "dependencies": [],
-      "dependency_refs": [],
-      "id": "decl-000012",
-      "is_generated": false,
-      "kind": "inductive",
-      "level_params": [],
-      "name": "Point",
-      "type_pretty": "Type",
-      "type_syntax": {
-        "name": "Type",
-        "type": "sort"
-      }
-    },
-    {
-      "attributes": [],
-      "command_id": "cmd-000000",
-      "dependencies": [
-        "Nat",
-        "Point"
-      ],
-      "dependency_refs": [
-        {
-          "module": "Init.Prelude",
-          "name": "Nat"
-        },
-        {
-          "name": "Point"
-        }
-      ],
-      "id": "decl-000013",
-      "is_generated": true,
-      "kind": "def",
-      "level_params": [],
-      "name": "Point._sizeOf_1",
-      "reducibility": "abbrev",
-      "safety": "safe",
-      "type_pretty": "Point -> Nat",
-      "type_syntax": {
-        "args": [
-          {
-            "name": "Point",
-            "type": "global"
-          },
-          {
-            "module": "Init.Prelude",
-            "name": "Nat",
-            "type": "global"
-          }
-        ],
-        "op": "\u2192",
-        "type": "op"
-      }
-    },
-    {
-      "attributes": [],
-      "command_id": "cmd-000000",
-      "dependencies": [
-        "Nat",
-        "Point"
-      ],
-      "dependency_refs": [
-        {
-          "module": "Init.Prelude",
-          "name": "Nat"
-        },
-        {
-          "name": "Point"
-        }
-      ],
-      "id": "decl-000014",
-      "is_generated": true,
-      "kind": "def",
-      "level_params": [],
-      "name": "Point.mk._flat_ctor",
-      "reducibility": "abbrev",
-      "safety": "safe",
-      "type_pretty": "Nat -> Nat -> Point",
-      "type_syntax": {
-        "args": [
-          {
-            "module": "Init.Prelude",
-            "name": "Nat",
-            "type": "global"
-          },
-          {
-            "args": [
-              {
-                "module": "Init.Prelude",
-                "name": "Nat",
-                "type": "global"
-              },
-              {
-                "name": "Point",
-                "type": "global"
-              }
-            ],
-            "op": "\u2192",
-            "type": "op"
-          }
-        ],
-        "op": "\u2192",
-        "type": "op"
-      }
-    },
-    {
-      "attributes": [],
-      "command_id": "cmd-000000",
-      "dependencies": [
-        "Point.mk",
-        "instOfNatNat",
-        "instHAdd",
-        "HAdd.hAdd",
-        "Point._sizeOf_inst",
-        "Nat",
-        "Point",
-        "SizeOf.sizeOf",
-        "instAddNat",
-        "instSizeOfNat",
-        "OfNat.ofNat",
-        "Eq"
-      ],
-      "dependency_refs": [
-        {
-          "name": "Point.mk"
-        },
-        {
-          "module": "Init.Prelude",
-          "name": "instOfNatNat"
-        },
-        {
-          "module": "Init.Prelude",
-          "name": "instHAdd"
-        },
-        {
-          "module": "Init.Prelude",
-          "name": "HAdd.hAdd"
-        },
-        {
-          "name": "Point._sizeOf_inst"
-        },
-        {
-          "module": "Init.Prelude",
-          "name": "Nat"
-        },
-        {
-          "name": "Point"
-        },
-        {
-          "module": "Init.SizeOf",
-          "name": "SizeOf.sizeOf"
-        },
-        {
-          "module": "Init.Prelude",
-          "name": "instAddNat"
-        },
-        {
-          "module": "Init.SizeOf",
-          "name": "instSizeOfNat"
-        },
-        {
-          "module": "Init.Prelude",
-          "name": "OfNat.ofNat"
-        },
-        {
-          "module": "Init.Prelude",
-          "name": "Eq"
-        }
-      ],
-      "id": "decl-000015",
-      "is_generated": true,
-      "kind": "theorem",
-      "level_params": [],
-      "name": "Point.mk.sizeOf_spec",
-      "type_pretty": "forall (x : Nat) (y : Nat), Eq.{1} Nat (SizeOf.sizeOf.{1} Point Point._sizeOf_inst (Point.mk x y)) (HAdd.hAdd.{0, 0, 0} Nat Nat Nat (instHAdd.{0} Nat instAddNat) (HAdd.hAdd.{0, 0, 0} Nat Nat Nat (instHAdd.{0} Nat instAddNat) (OfNat.ofNat.{0} Nat 1 (instOfNatNat 1)) (SizeOf.sizeOf.{1} Nat instSizeOfNat x)) (SizeOf.sizeOf.{1} Nat instSizeOfNat y))",
-      "type_syntax": {
-        "binder_info": "default",
-        "body": {
-          "binder_info": "default",
-          "body": {
-            "args": [
-              {
-                "args": [
-                  {
-                    "name": "Point",
-                    "type": "global"
-                  },
-                  {
-                    "name": "Point._sizeOf_inst",
-                    "type": "global"
-                  },
-                  {
-                    "args": [
-                      {
-                        "idx": 1,
-                        "type": "bvar"
-                      },
-                      {
-                        "idx": 0,
-                        "type": "bvar"
-                      }
-                    ],
-                    "fn": {
-                      "name": "Point.mk",
-                      "type": "global"
-                    },
-                    "type": "app"
-                  }
-                ],
-                "fn": {
-                  "module": "Init.SizeOf",
-                  "name": "SizeOf.sizeOf",
-                  "type": "global"
-                },
-                "type": "app"
-              },
-              {
-                "args": [
-                  {
-                    "args": [
-                      {
-                        "args": [
-                          {
-                            "module": "Init.Prelude",
-                            "name": "Nat",
-                            "type": "global"
-                          },
-                          {
-                            "type": "lit_nat",
-                            "value": 1
-                          },
-                          {
-                            "args": [
-                              {
-                                "type": "lit_nat",
-                                "value": 1
-                              }
-                            ],
-                            "fn": {
-                              "module": "Init.Prelude",
-                              "name": "instOfNatNat",
-                              "type": "global"
-                            },
-                            "type": "app"
-                          }
-                        ],
-                        "fn": {
-                          "module": "Init.Prelude",
-                          "name": "OfNat.ofNat",
-                          "type": "global"
-                        },
-                        "type": "app"
-                      },
-                      {
-                        "args": [
-                          {
-                            "module": "Init.Prelude",
-                            "name": "Nat",
-                            "type": "global"
-                          },
-                          {
-                            "module": "Init.SizeOf",
-                            "name": "instSizeOfNat",
-                            "type": "global"
-                          },
-                          {
-                            "idx": 1,
-                            "type": "bvar"
-                          }
-                        ],
-                        "fn": {
-                          "module": "Init.SizeOf",
-                          "name": "SizeOf.sizeOf",
-                          "type": "global"
-                        },
-                        "type": "app"
-                      }
-                    ],
-                    "op": "+",
-                    "type": "op"
-                  },
-                  {
-                    "args": [
-                      {
-                        "module": "Init.Prelude",
-                        "name": "Nat",
-                        "type": "global"
-                      },
-                      {
-                        "module": "Init.SizeOf",
-                        "name": "instSizeOfNat",
-                        "type": "global"
-                      },
-                      {
-                        "idx": 0,
-                        "type": "bvar"
-                      }
-                    ],
-                    "fn": {
-                      "module": "Init.SizeOf",
-                      "name": "SizeOf.sizeOf",
-                      "type": "global"
-                    },
-                    "type": "app"
-                  }
-                ],
-                "op": "+",
-                "type": "op"
-              }
-            ],
-            "op": "=",
-            "type": "op"
-          },
-          "domain": {
-            "module": "Init.Prelude",
-            "name": "Nat",
-            "type": "global"
-          },
-          "kind": "forall",
-          "name": "y",
-          "type": "binder"
-        },
-        "domain": {
-          "module": "Init.Prelude",
-          "name": "Nat",
-          "type": "global"
-        },
-        "kind": "forall",
-        "name": "x",
-        "type": "binder"
-      }
-    },
-    {
-      "attributes": [],
-      "command_id": "cmd-000000",
-      "dependencies": [
-        "Point",
-        "Point.noConfusionType",
-        "Eq"
-      ],
-      "dependency_refs": [
-        {
-          "name": "Point"
-        },
-        {
-          "name": "Point.noConfusionType"
-        },
-        {
-          "module": "Init.Prelude",
-          "name": "Eq"
-        }
-      ],
-      "id": "decl-000016",
-      "is_generated": true,
-      "kind": "def",
-      "level_params": [
-        "u"
-      ],
-      "name": "Point.noConfusion",
-      "reducibility": "abbrev",
-      "safety": "safe",
-      "type_pretty": "forall {P : Sort.{u}} {t : Point} {t' : Point}, (Eq.{1} Point t t') -> (Point.noConfusionType.{u} P t t')",
-      "type_syntax": {
-        "binder_info": "implicit",
-        "body": {
-          "binder_info": "implicit",
-          "body": {
-            "binder_info": "implicit",
-            "body": {
-              "args": [
-                {
-                  "args": [
-                    {
-                      "idx": 1,
-                      "type": "bvar"
-                    },
-                    {
-                      "idx": 0,
-                      "type": "bvar"
-                    }
-                  ],
-                  "op": "=",
-                  "type": "op"
-                },
-                {
-                  "args": [
-                    {
-                      "idx": 3,
-                      "type": "bvar"
-                    },
-                    {
-                      "idx": 2,
-                      "type": "bvar"
-                    },
-                    {
-                      "idx": 1,
-                      "type": "bvar"
-                    }
-                  ],
-                  "fn": {
-                    "name": "Point.noConfusionType",
-                    "type": "global"
-                  },
-                  "type": "app"
-                }
-              ],
-              "op": "\u2192",
-              "type": "op"
-            },
-            "domain": {
-              "name": "Point",
-              "type": "global"
-            },
-            "kind": "forall",
-            "name": "t'",
-            "type": "binder"
-          },
-          "domain": {
-            "name": "Point",
-            "type": "global"
-          },
-          "kind": "forall",
-          "name": "t",
-          "type": "binder"
-        },
-        "domain": {
-          "name": "Sort u",
-          "type": "sort"
-        },
-        "kind": "forall",
-        "name": "P",
-        "type": "binder"
-      }
-    },
-    {
-      "attributes": [],
-      "command_id": "cmd-000001",
-      "dependencies": [
-        "String",
-        "Colored"
-      ],
-      "dependency_refs": [
-        {
-          "module": "Init.Prelude",
-          "name": "String"
-        },
-        {
-          "name": "Colored"
-        }
-      ],
-      "id": "decl-000017",
-      "is_generated": true,
-      "kind": "def",
-      "level_params": [],
-      "name": "Colored.mk._flat_ctor",
-      "reducibility": "abbrev",
-      "safety": "safe",
-      "type_pretty": "forall {\u03b1 : Type}, \u03b1 -> String -> (Colored \u03b1)",
-      "type_syntax": {
-        "binder_info": "implicit",
-        "body": {
-          "args": [
-            {
-              "idx": 0,
-              "type": "bvar"
-            },
-            {
-              "args": [
-                {
-                  "module": "Init.Prelude",
-                  "name": "String",
-                  "type": "global"
-                },
-                {
-                  "args": [
-                    {
-                      "idx": 2,
-                      "type": "bvar"
-                    }
-                  ],
-                  "fn": {
-                    "name": "Colored",
-                    "type": "global"
-                  },
-                  "type": "app"
-                }
-              ],
-              "op": "\u2192",
-              "type": "op"
-            }
-          ],
-          "op": "\u2192",
-          "type": "op"
-        },
-        "domain": {
-          "name": "Type",
-          "type": "sort"
-        },
-        "kind": "forall",
-        "name": "\u03b1",
-        "type": "binder"
-      }
-    },
-    {
-      "attributes": [],
-      "command_id": "cmd-000001",
-      "dependencies": [
-        "String",
-        "Colored",
-        "instOfNatNat",
-        "instHAdd",
-        "HAdd.hAdd",
-        "Nat",
-        "SizeOf.sizeOf",
-        "instAddNat",
-        "String._sizeOf_inst",
-        "Colored._sizeOf_inst",
-        "SizeOf",
-        "Colored.mk",
-        "OfNat.ofNat",
-        "Eq"
-      ],
-      "dependency_refs": [
-        {
-          "module": "Init.Prelude",
-          "name": "String"
-        },
-        {
-          "name": "Colored"
-        },
-        {
-          "module": "Init.Prelude",
-          "name": "instOfNatNat"
-        },
-        {
-          "module": "Init.Prelude",
-          "name": "instHAdd"
-        },
-        {
-          "module": "Init.Prelude",
-          "name": "HAdd.hAdd"
-        },
-        {
-          "module": "Init.Prelude",
-          "name": "Nat"
-        },
-        {
-          "module": "Init.SizeOf",
-          "name": "SizeOf.sizeOf"
-        },
-        {
-          "module": "Init.Prelude",
-          "name": "instAddNat"
-        },
-        {
-          "module": "Init.SizeOf",
-          "name": "String._sizeOf_inst"
-        },
-        {
-          "name": "Colored._sizeOf_inst"
-        },
-        {
-          "module": "Init.SizeOf",
-          "name": "SizeOf"
-        },
-        {
-          "name": "Colored.mk"
-        },
-        {
-          "module": "Init.Prelude",
-          "name": "OfNat.ofNat"
-        },
-        {
-          "module": "Init.Prelude",
-          "name": "Eq"
-        }
-      ],
-      "id": "decl-000018",
-      "is_generated": true,
-      "kind": "theorem",
-      "level_params": [],
-      "name": "Colored.mk.sizeOf_spec",
-      "type_pretty": "forall {\u03b1 : Type} [inst._@.tests.fixtures.struct_example.1395728575._hygCtx._hyg.10 : SizeOf.{1} \u03b1] (value : \u03b1) (color : String), Eq.{1} Nat (SizeOf.sizeOf.{1} (Colored \u03b1) (Colored._sizeOf_inst \u03b1 inst._@.tests.fixtures.struct_example.1395728575._hygCtx._hyg.10) (Colored.mk \u03b1 value color)) (HAdd.hAdd.{0, 0, 0} Nat Nat Nat (instHAdd.{0} Nat instAddNat) (HAdd.hAdd.{0, 0, 0} Nat Nat Nat (instHAdd.{0} Nat instAddNat) (OfNat.ofNat.{0} Nat 1 (instOfNatNat 1)) (SizeOf.sizeOf.{1} \u03b1 inst._@.tests.fixtures.struct_example.1395728575._hygCtx._hyg.10 value)) (SizeOf.sizeOf.{1} String String._sizeOf_inst color))",
-      "type_syntax": {
-        "binder_info": "implicit",
-        "body": {
-          "binder_info": "instImplicit",
-          "body": {
-            "binder_info": "default",
-            "body": {
-              "binder_info": "default",
-              "body": {
-                "args": [
-                  {
-                    "args": [
-                      {
-                        "args": [
-                          {
-                            "idx": 3,
-                            "type": "bvar"
-                          }
-                        ],
-                        "fn": {
-                          "name": "Colored",
-                          "type": "global"
-                        },
-                        "type": "app"
-                      },
-                      {
-                        "args": [
-                          {
-                            "idx": 3,
-                            "type": "bvar"
-                          },
-                          {
-                            "idx": 2,
-                            "type": "bvar"
-                          }
-                        ],
-                        "fn": {
-                          "name": "Colored._sizeOf_inst",
-                          "type": "global"
-                        },
-                        "type": "app"
-                      },
-                      {
-                        "args": [
-                          {
-                            "idx": 3,
-                            "type": "bvar"
-                          },
-                          {
-                            "idx": 1,
-                            "type": "bvar"
-                          },
-                          {
-                            "idx": 0,
-                            "type": "bvar"
-                          }
-                        ],
-                        "fn": {
-                          "name": "Colored.mk",
-                          "type": "global"
-                        },
-                        "type": "app"
-                      }
-                    ],
-                    "fn": {
-                      "module": "Init.SizeOf",
-                      "name": "SizeOf.sizeOf",
-                      "type": "global"
-                    },
-                    "type": "app"
-                  },
-                  {
-                    "args": [
-                      {
-                        "args": [
-                          {
-                            "args": [
-                              {
-                                "module": "Init.Prelude",
-                                "name": "Nat",
-                                "type": "global"
-                              },
-                              {
-                                "type": "lit_nat",
-                                "value": 1
-                              },
-                              {
-                                "args": [
-                                  {
-                                    "type": "lit_nat",
-                                    "value": 1
-                                  }
-                                ],
-                                "fn": {
-                                  "module": "Init.Prelude",
-                                  "name": "instOfNatNat",
-                                  "type": "global"
-                                },
-                                "type": "app"
-                              }
-                            ],
-                            "fn": {
-                              "module": "Init.Prelude",
-                              "name": "OfNat.ofNat",
-                              "type": "global"
-                            },
-                            "type": "app"
-                          },
-                          {
-                            "args": [
-                              {
-                                "idx": 3,
-                                "type": "bvar"
-                              },
-                              {
-                                "idx": 2,
-                                "type": "bvar"
-                              },
-                              {
-                                "idx": 1,
-                                "type": "bvar"
-                              }
-                            ],
-                            "fn": {
-                              "module": "Init.SizeOf",
-                              "name": "SizeOf.sizeOf",
-                              "type": "global"
-                            },
-                            "type": "app"
-                          }
-                        ],
-                        "op": "+",
-                        "type": "op"
-                      },
-                      {
-                        "args": [
-                          {
-                            "module": "Init.Prelude",
-                            "name": "String",
-                            "type": "global"
-                          },
-                          {
-                            "module": "Init.SizeOf",
-                            "name": "String._sizeOf_inst",
-                            "type": "global"
-                          },
-                          {
-                            "idx": 0,
-                            "type": "bvar"
-                          }
-                        ],
-                        "fn": {
-                          "module": "Init.SizeOf",
-                          "name": "SizeOf.sizeOf",
-                          "type": "global"
-                        },
-                        "type": "app"
-                      }
-                    ],
-                    "op": "+",
-                    "type": "op"
-                  }
-                ],
-                "op": "=",
-                "type": "op"
-              },
-              "domain": {
-                "module": "Init.Prelude",
-                "name": "String",
-                "type": "global"
-              },
-              "kind": "forall",
-              "name": "color",
-              "type": "binder"
-            },
-            "domain": {
-              "idx": 1,
-              "type": "bvar"
-            },
-            "kind": "forall",
-            "name": "value",
-            "type": "binder"
-          },
-          "domain": {
-            "args": [
-              {
-                "idx": 0,
-                "type": "bvar"
-              }
-            ],
-            "fn": {
-              "module": "Init.SizeOf",
-              "name": "SizeOf",
-              "type": "global"
-            },
-            "type": "app"
-          },
-          "kind": "forall",
-          "name": "inst._@.tests.fixtures.struct_example.1395728575._hygCtx._hyg.10",
-          "type": "binder"
-        },
-        "domain": {
-          "name": "Type",
-          "type": "sort"
-        },
-        "kind": "forall",
-        "name": "\u03b1",
-        "type": "binder"
-      }
-    },
-    {
-      "attributes": [],
-      "command_id": "cmd-000001",
-      "dependencies": [
-        "String",
-        "Colored",
-        "And",
-        "Colored.mk",
-        "Eq"
-      ],
-      "dependency_refs": [
-        {
-          "module": "Init.Prelude",
-          "name": "String"
-        },
-        {
-          "name": "Colored"
-        },
-        {
-          "module": "Init.Prelude",
-          "name": "And"
-        },
-        {
-          "name": "Colored.mk"
-        },
-        {
-          "module": "Init.Prelude",
-          "name": "Eq"
-        }
-      ],
-      "id": "decl-000019",
-      "is_generated": true,
-      "kind": "theorem",
-      "level_params": [],
-      "name": "Colored.mk.injEq",
-      "type_pretty": "forall {\u03b1 : Type} (value : \u03b1) (color : String) (value_1 : \u03b1) (color_1 : String), Eq.{1} Prop (Eq.{1} (Colored \u03b1) (Colored.mk \u03b1 value color) (Colored.mk \u03b1 value_1 color_1)) (And (Eq.{1} \u03b1 value value_1) (Eq.{1} String color color_1))",
-      "type_syntax": {
-        "binder_info": "implicit",
-        "body": {
-          "binder_info": "default",
-          "body": {
-            "binder_info": "default",
-            "body": {
-              "binder_info": "default",
-              "body": {
-                "binder_info": "default",
-                "body": {
-                  "args": [
-                    {
-                      "args": [
-                        {
-                          "args": [
-                            {
-                              "idx": 4,
-                              "type": "bvar"
-                            },
-                            {
-                              "idx": 3,
-                              "type": "bvar"
-                            },
-                            {
-                              "idx": 2,
-                              "type": "bvar"
-                            }
-                          ],
-                          "fn": {
-                            "name": "Colored.mk",
-                            "type": "global"
-                          },
-                          "type": "app"
-                        },
-                        {
-                          "args": [
-                            {
-                              "idx": 4,
-                              "type": "bvar"
-                            },
-                            {
-                              "idx": 1,
-                              "type": "bvar"
-                            },
-                            {
-                              "idx": 0,
-                              "type": "bvar"
-                            }
-                          ],
-                          "fn": {
-                            "name": "Colored.mk",
-                            "type": "global"
-                          },
-                          "type": "app"
-                        }
-                      ],
-                      "op": "=",
-                      "type": "op"
-                    },
-                    {
-                      "args": [
-                        {
-                          "args": [
-                            {
-                              "idx": 3,
-                              "type": "bvar"
-                            },
-                            {
-                              "idx": 1,
-                              "type": "bvar"
-                            }
-                          ],
-                          "op": "=",
-                          "type": "op"
-                        },
-                        {
-                          "args": [
-                            {
-                              "idx": 2,
-                              "type": "bvar"
-                            },
-                            {
-                              "idx": 0,
-                              "type": "bvar"
-                            }
-                          ],
-                          "op": "=",
-                          "type": "op"
-                        }
-                      ],
-                      "op": "\u2227",
-                      "type": "op"
-                    }
-                  ],
-                  "op": "=",
-                  "type": "op"
-                },
-                "domain": {
-                  "module": "Init.Prelude",
-                  "name": "String",
-                  "type": "global"
-                },
-                "kind": "forall",
-                "name": "color",
-                "type": "binder"
-              },
-              "domain": {
-                "idx": 2,
-                "type": "bvar"
-              },
-              "kind": "forall",
-              "name": "value",
-              "type": "binder"
-            },
-            "domain": {
-              "module": "Init.Prelude",
-              "name": "String",
-              "type": "global"
-            },
-            "kind": "forall",
-            "name": "color",
-            "type": "binder"
-          },
-          "domain": {
-            "idx": 0,
-            "type": "bvar"
-          },
-          "kind": "forall",
-          "name": "value",
-          "type": "binder"
-        },
-        "domain": {
-          "name": "Type",
-          "type": "sort"
-        },
-        "kind": "forall",
-        "name": "\u03b1",
-        "type": "binder"
-      }
-    },
-    {
-      "attributes": [],
-      "command_id": "cmd-000001",
-      "dependencies": [
-        "Colored",
-        "Nat",
-        "SizeOf"
-      ],
-      "dependency_refs": [
-        {
-          "name": "Colored"
-        },
-        {
-          "module": "Init.Prelude",
-          "name": "Nat"
-        },
-        {
-          "module": "Init.SizeOf",
-          "name": "SizeOf"
-        }
-      ],
-      "id": "decl-000020",
-      "is_generated": true,
-      "kind": "def",
-      "level_params": [],
-      "name": "Colored._sizeOf_1",
-      "reducibility": "abbrev",
-      "safety": "safe",
-      "type_pretty": "forall {\u03b1 : Type} [inst._@.tests.fixtures.struct_example.1395728575._hygCtx._hyg.8 : SizeOf.{1} \u03b1], (Colored \u03b1) -> Nat",
-      "type_syntax": {
-        "binder_info": "implicit",
-        "body": {
-          "args": [
-            {
-              "args": [
-                {
-                  "idx": 0,
-                  "type": "bvar"
-                }
-              ],
-              "fn": {
-                "module": "Init.SizeOf",
-                "name": "SizeOf",
-                "type": "global"
-              },
-              "type": "app"
-            },
-            {
-              "args": [
-                {
-                  "args": [
-                    {
-                      "idx": 1,
-                      "type": "bvar"
-                    }
-                  ],
-                  "fn": {
-                    "name": "Colored",
-                    "type": "global"
-                  },
-                  "type": "app"
-                },
-                {
-                  "module": "Init.Prelude",
-                  "name": "Nat",
-                  "type": "global"
-                }
-              ],
-              "op": "\u2192",
-              "type": "op"
-            }
-          ],
-          "op": "\u2192",
-          "type": "op"
-        },
-        "domain": {
-          "name": "Type",
-          "type": "sort"
-        },
-        "kind": "forall",
-        "name": "\u03b1",
-        "type": "binder"
-      }
-    },
-    {
-      "attributes": [],
-      "command_id": "cmd-000001",
-      "dependencies": [
-        "String",
-        "Colored",
-        "Colored.mk"
-      ],
-      "dependency_refs": [
-        {
-          "module": "Init.Prelude",
-          "name": "String"
-        },
-        {
-          "name": "Colored"
-        },
-        {
-          "name": "Colored.mk"
-        }
-      ],
-      "id": "decl-000021",
-      "is_generated": true,
-      "kind": "recursor",
-      "level_params": [
-        "u"
-      ],
-      "name": "Colored.rec",
-      "type_pretty": "forall {\u03b1 : Type} {motive : (Colored \u03b1) -> Sort.{u}}, (forall (value : \u03b1) (color : String), motive (Colored.mk \u03b1 value color)) -> (forall (t : Colored \u03b1), motive t)",
-      "type_syntax": {
-        "binder_info": "implicit",
-        "body": {
-          "binder_info": "implicit",
-          "body": {
-            "args": [
-              {
-                "binder_info": "default",
-                "body": {
-                  "binder_info": "default",
-                  "body": {
-                    "args": [
-                      {
-                        "args": [
-                          {
-                            "idx": 3,
-                            "type": "bvar"
-                          },
-                          {
-                            "idx": 1,
-                            "type": "bvar"
-                          },
-                          {
-                            "idx": 0,
-                            "type": "bvar"
-                          }
-                        ],
-                        "fn": {
-                          "name": "Colored.mk",
-                          "type": "global"
-                        },
-                        "type": "app"
-                      }
-                    ],
-                    "fn": {
-                      "idx": 2,
-                      "type": "bvar"
-                    },
-                    "type": "app"
-                  },
-                  "domain": {
-                    "module": "Init.Prelude",
-                    "name": "String",
-                    "type": "global"
-                  },
-                  "kind": "forall",
-                  "name": "color",
-                  "type": "binder"
-                },
-                "domain": {
-                  "idx": 1,
-                  "type": "bvar"
-                },
-                "kind": "forall",
-                "name": "value",
-                "type": "binder"
-              },
-              {
-                "binder_info": "default",
-                "body": {
-                  "args": [
-                    {
-                      "idx": 0,
-                      "type": "bvar"
-                    }
-                  ],
-                  "fn": {
-                    "idx": 2,
-                    "type": "bvar"
-                  },
-                  "type": "app"
-                },
-                "domain": {
-                  "args": [
-                    {
-                      "idx": 2,
-                      "type": "bvar"
-                    }
-                  ],
-                  "fn": {
-                    "name": "Colored",
-                    "type": "global"
-                  },
-                  "type": "app"
-                },
-                "kind": "forall",
-                "name": "t",
-                "type": "binder"
-              }
-            ],
-            "op": "\u2192",
-            "type": "op"
-          },
-          "domain": {
-            "args": [
-              {
-                "args": [
-                  {
-                    "idx": 0,
-                    "type": "bvar"
-                  }
-                ],
-                "fn": {
-                  "name": "Colored",
-                  "type": "global"
-                },
-                "type": "app"
-              },
-              {
-                "name": "Sort u",
-                "type": "sort"
-              }
-            ],
-            "op": "\u2192",
-            "type": "op"
-          },
-          "kind": "forall",
-          "name": "motive",
-          "type": "binder"
-        },
-        "domain": {
-          "name": "Type",
-          "type": "sort"
-        },
-        "kind": "forall",
-        "name": "\u03b1",
-        "type": "binder"
-      }
-    },
-    {
-      "attributes": [],
-      "command_id": "cmd-000001",
-      "dependencies": [
-        "Colored",
-        "Colored.noConfusionType",
-        "HEq",
-        "Eq"
-      ],
-      "dependency_refs": [
-        {
-          "name": "Colored"
-        },
-        {
-          "name": "Colored.noConfusionType"
-        },
-        {
-          "module": "Init.Prelude",
-          "name": "HEq"
-        },
-        {
-          "module": "Init.Prelude",
-          "name": "Eq"
-        }
-      ],
-      "id": "decl-000022",
-      "is_generated": true,
-      "kind": "def",
-      "level_params": [
-        "u"
-      ],
-      "name": "Colored.noConfusion",
-      "reducibility": "abbrev",
-      "safety": "safe",
-      "type_pretty": "forall {P : Sort.{u}} {\u03b1 : Type} {t : Colored \u03b1} {\u03b1' : Type} {t' : Colored \u03b1'}, (Eq.{2} Type \u03b1 \u03b1') -> (HEq.{1} (Colored \u03b1) t (Colored \u03b1') t') -> (Colored.noConfusionType.{u} P \u03b1 t \u03b1' t')",
-      "type_syntax": {
-        "binder_info": "implicit",
-        "body": {
-          "binder_info": "implicit",
-          "body": {
-            "binder_info": "implicit",
-            "body": {
-              "binder_info": "implicit",
-              "body": {
-                "binder_info": "implicit",
-                "body": {
-                  "args": [
-                    {
-                      "args": [
-                        {
-                          "idx": 3,
-                          "type": "bvar"
-                        },
-                        {
-                          "idx": 1,
-                          "type": "bvar"
-                        }
-                      ],
-                      "op": "=",
-                      "type": "op"
-                    },
-                    {
-                      "args": [
-                        {
-                          "args": [
-                            {
-                              "args": [
-                                {
-                                  "idx": 2,
-                                  "type": "bvar"
-                                }
-                              ],
-                              "fn": {
-                                "name": "Colored",
-                                "type": "global"
-                              },
-                              "type": "app"
-                            },
-                            {
-                              "idx": 1,
-                              "type": "bvar"
-                            }
-                          ],
-                          "op": "\u224d",
-                          "type": "op"
-                        },
-                        {
-                          "args": [
-                            {
-                              "idx": 6,
-                              "type": "bvar"
-                            },
-                            {
-                              "idx": 5,
-                              "type": "bvar"
-                            },
-                            {
-                              "idx": 4,
-                              "type": "bvar"
-                            },
-                            {
-                              "idx": 3,
-                              "type": "bvar"
-                            },
-                            {
-                              "idx": 2,
-                              "type": "bvar"
-                            }
-                          ],
-                          "fn": {
-                            "name": "Colored.noConfusionType",
-                            "type": "global"
-                          },
-                          "type": "app"
-                        }
-                      ],
-                      "op": "\u2192",
-                      "type": "op"
-                    }
-                  ],
-                  "op": "\u2192",
-                  "type": "op"
-                },
-                "domain": {
-                  "args": [
-                    {
-                      "idx": 0,
-                      "type": "bvar"
-                    }
-                  ],
-                  "fn": {
-                    "name": "Colored",
-                    "type": "global"
-                  },
-                  "type": "app"
-                },
-                "kind": "forall",
-                "name": "t'",
-                "type": "binder"
-              },
-              "domain": {
-                "name": "Type",
-                "type": "sort"
-              },
-              "kind": "forall",
-              "name": "\u03b1'",
-              "type": "binder"
-            },
-            "domain": {
-              "args": [
-                {
-                  "idx": 0,
-                  "type": "bvar"
-                }
-              ],
-              "fn": {
-                "name": "Colored",
-                "type": "global"
-              },
-              "type": "app"
-            },
-            "kind": "forall",
-            "name": "t",
-            "type": "binder"
-          },
-          "domain": {
-            "name": "Type",
-            "type": "sort"
-          },
-          "kind": "forall",
-          "name": "\u03b1",
-          "type": "binder"
-        },
-        "domain": {
-          "name": "Sort u",
-          "type": "sort"
-        },
-        "kind": "forall",
-        "name": "P",
-        "type": "binder"
-      }
-    },
-    {
-      "attributes": [],
-      "command_id": "cmd-000001",
-      "dependencies": [
-        "String",
-        "Colored",
-        "Colored.mk"
-      ],
-      "dependency_refs": [
-        {
-          "module": "Init.Prelude",
-          "name": "String"
-        },
-        {
-          "name": "Colored"
-        },
-        {
-          "name": "Colored.mk"
-        }
-      ],
-      "id": "decl-000023",
-      "is_generated": true,
-      "kind": "def",
-      "level_params": [
-        "u"
-      ],
-      "name": "Colored.casesOn",
-      "reducibility": "abbrev",
-      "safety": "safe",
-      "type_pretty": "forall {\u03b1 : Type} {motive : (Colored \u03b1) -> Sort.{u}} (t : Colored \u03b1), (forall (value : \u03b1) (color : String), motive (Colored.mk \u03b1 value color)) -> (motive t)",
-      "type_syntax": {
-        "binder_info": "implicit",
-        "body": {
-          "binder_info": "implicit",
-          "body": {
-            "binder_info": "default",
-            "body": {
-              "args": [
-                {
-                  "binder_info": "default",
-                  "body": {
-                    "binder_info": "default",
-                    "body": {
-                      "args": [
-                        {
-                          "args": [
-                            {
-                              "idx": 4,
-                              "type": "bvar"
-                            },
-                            {
-                              "idx": 1,
-                              "type": "bvar"
-                            },
-                            {
-                              "idx": 0,
-                              "type": "bvar"
-                            }
-                          ],
-                          "fn": {
-                            "name": "Colored.mk",
-                            "type": "global"
-                          },
-                          "type": "app"
-                        }
-                      ],
-                      "fn": {
-                        "idx": 3,
-                        "type": "bvar"
-                      },
-                      "type": "app"
-                    },
-                    "domain": {
-                      "module": "Init.Prelude",
-                      "name": "String",
-                      "type": "global"
-                    },
-                    "kind": "forall",
-                    "name": "color",
-                    "type": "binder"
-                  },
-                  "domain": {
-                    "idx": 2,
-                    "type": "bvar"
-                  },
-                  "kind": "forall",
-                  "name": "value",
-                  "type": "binder"
-                },
-                {
-                  "args": [
-                    {
-                      "idx": 1,
-                      "type": "bvar"
-                    }
-                  ],
-                  "fn": {
-                    "idx": 2,
-                    "type": "bvar"
-                  },
-                  "type": "app"
-                }
-              ],
-              "op": "\u2192",
-              "type": "op"
-            },
-            "domain": {
-              "args": [
-                {
-                  "idx": 1,
-                  "type": "bvar"
-                }
-              ],
-              "fn": {
-                "name": "Colored",
-                "type": "global"
-              },
-              "type": "app"
-            },
-            "kind": "forall",
-            "name": "t",
-            "type": "binder"
-          },
-          "domain": {
-            "args": [
-              {
-                "args": [
-                  {
-                    "idx": 0,
-                    "type": "bvar"
-                  }
-                ],
-                "fn": {
-                  "name": "Colored",
-                  "type": "global"
-                },
-                "type": "app"
-              },
-              {
-                "name": "Sort u",
-                "type": "sort"
-              }
-            ],
-            "op": "\u2192",
-            "type": "op"
-          },
-          "kind": "forall",
-          "name": "motive",
-          "type": "binder"
-        },
-        "domain": {
-          "name": "Type",
-          "type": "sort"
-        },
-        "kind": "forall",
-        "name": "\u03b1",
-        "type": "binder"
-      }
-    },
-    {
-      "attributes": [],
-      "command_id": "cmd-000001",
-      "dependencies": [
-        "Colored",
-        "Nat"
-      ],
-      "dependency_refs": [
-        {
-          "name": "Colored"
-        },
-        {
-          "module": "Init.Prelude",
-          "name": "Nat"
-        }
-      ],
-      "id": "decl-000024",
-      "is_generated": true,
-      "kind": "def",
-      "level_params": [],
-      "name": "Colored.ctorIdx",
-      "reducibility": "regular(1)",
-      "safety": "safe",
-      "type_pretty": "forall {\u03b1 : Type}, (Colored \u03b1) -> Nat",
-      "type_syntax": {
-        "binder_info": "implicit",
-        "body": {
-          "args": [
-            {
-              "args": [
-                {
-                  "idx": 0,
-                  "type": "bvar"
-                }
-              ],
-              "fn": {
-                "name": "Colored",
-                "type": "global"
-              },
-              "type": "app"
-            },
-            {
-              "module": "Init.Prelude",
-              "name": "Nat",
-              "type": "global"
-            }
-          ],
-          "op": "\u2192",
-          "type": "op"
-        },
-        "domain": {
-          "name": "Type",
-          "type": "sort"
-        },
-        "kind": "forall",
-        "name": "\u03b1",
-        "type": "binder"
-      }
-    },
-    {
-      "attributes": [],
-      "command_id": "cmd-000001",
-      "dependencies": [
-        "Colored",
-        "SizeOf"
-      ],
-      "dependency_refs": [
-        {
-          "name": "Colored"
-        },
-        {
-          "module": "Init.SizeOf",
-          "name": "SizeOf"
-        }
-      ],
-      "id": "decl-000025",
-      "is_generated": true,
-      "kind": "def",
-      "level_params": [],
-      "name": "Colored._sizeOf_inst",
-      "reducibility": "abbrev",
-      "safety": "safe",
-      "type_pretty": "forall (\u03b1 : Type) [inst._@.tests.fixtures.struct_example.1395728575._hygCtx._hyg.9 : SizeOf.{1} \u03b1], SizeOf.{1} (Colored \u03b1)",
-      "type_syntax": {
-        "binder_info": "default",
-        "body": {
-          "args": [
-            {
-              "args": [
-                {
-                  "idx": 0,
-                  "type": "bvar"
-                }
-              ],
-              "fn": {
-                "module": "Init.SizeOf",
-                "name": "SizeOf",
-                "type": "global"
-              },
-              "type": "app"
-            },
-            {
-              "args": [
-                {
-                  "args": [
-                    {
-                      "idx": 1,
-                      "type": "bvar"
-                    }
-                  ],
-                  "fn": {
-                    "name": "Colored",
-                    "type": "global"
-                  },
-                  "type": "app"
-                }
-              ],
-              "fn": {
-                "module": "Init.SizeOf",
-                "name": "SizeOf",
-                "type": "global"
-              },
-              "type": "app"
-            }
-          ],
-          "op": "\u2192",
-          "type": "op"
-        },
-        "domain": {
-          "name": "Type",
-          "type": "sort"
-        },
-        "kind": "forall",
-        "name": "\u03b1",
-        "type": "binder"
-      }
-    },
-    {
-      "attributes": [],
-      "command_id": "cmd-000001",
-      "dependencies": [
-        "Colored"
-      ],
-      "dependency_refs": [
-        {
-          "name": "Colored"
-        }
-      ],
-      "id": "decl-000026",
-      "is_generated": true,
-      "kind": "def",
-      "level_params": [
-        "u"
-      ],
-      "name": "Colored.noConfusionType",
-      "reducibility": "abbrev",
-      "safety": "safe",
-      "type_pretty": "Sort.{u} -> (forall {\u03b1 : Type}, (Colored \u03b1) -> (forall {\u03b1' : Type}, (Colored \u03b1') -> Sort.{u}))",
-      "type_syntax": {
-        "args": [
-          {
-            "name": "Sort u",
-            "type": "sort"
-          },
-          {
-            "binder_info": "implicit",
-            "body": {
-              "args": [
-                {
-                  "args": [
-                    {
-                      "idx": 0,
-                      "type": "bvar"
-                    }
-                  ],
-                  "fn": {
-                    "name": "Colored",
-                    "type": "global"
-                  },
-                  "type": "app"
-                },
-                {
-                  "binder_info": "implicit",
-                  "body": {
-                    "args": [
-                      {
-                        "args": [
-                          {
-                            "idx": 0,
-                            "type": "bvar"
-                          }
-                        ],
-                        "fn": {
-                          "name": "Colored",
-                          "type": "global"
-                        },
-                        "type": "app"
-                      },
-                      {
-                        "name": "Sort u",
-                        "type": "sort"
-                      }
-                    ],
-                    "op": "\u2192",
-                    "type": "op"
-                  },
-                  "domain": {
-                    "name": "Type",
-                    "type": "sort"
-                  },
-                  "kind": "forall",
-                  "name": "\u03b1'",
-                  "type": "binder"
-                }
-              ],
-              "op": "\u2192",
-              "type": "op"
-            },
-            "domain": {
-              "name": "Type",
-              "type": "sort"
-            },
-            "kind": "forall",
-            "name": "\u03b1",
-            "type": "binder"
-          }
-        ],
-        "op": "\u2192",
-        "type": "op"
-      }
-    },
-    {
-      "attributes": [],
-      "command_id": "cmd-000001",
-      "dependencies": [
-        "String",
-        "Colored"
-      ],
-      "dependency_refs": [
-        {
-          "module": "Init.Prelude",
-          "name": "String"
-        },
-        {
-          "name": "Colored"
-        }
-      ],
-      "id": "decl-000027",
-      "is_generated": false,
-      "kind": "ctor",
-      "level_params": [],
-      "name": "Colored.mk",
-      "type_pretty": "(forall \u03b1 : Type, (#0 \u2192 (String \u2192 (Colored #2))))",
-      "type_syntax": {
-        "binder_info": "implicit",
-        "body": {
-          "args": [
-            {
-              "idx": 0,
-              "type": "bvar"
-            },
-            {
-              "args": [
-                {
-                  "module": "Init.Prelude",
-                  "name": "String",
-                  "type": "global"
-                },
-                {
-                  "args": [
-                    {
-                      "idx": 2,
-                      "type": "bvar"
-                    }
-                  ],
-                  "fn": {
-                    "name": "Colored",
-                    "type": "global"
-                  },
-                  "type": "app"
-                }
-              ],
-              "op": "\u2192",
-              "type": "op"
-            }
-          ],
-          "op": "\u2192",
-          "type": "op"
-        },
-        "domain": {
-          "name": "Type",
-          "type": "sort"
-        },
-        "kind": "forall",
-        "name": "\u03b1",
-        "type": "binder"
-      }
-    },
-    {
-      "attributes": [],
-      "command_id": "cmd-000001",
-      "dependencies": [
-        "String",
-        "Colored"
-      ],
-      "dependency_refs": [
-        {
-          "module": "Init.Prelude",
-          "name": "String"
-        },
-        {
-          "name": "Colored"
-        }
-      ],
-      "id": "decl-000028",
-      "is_generated": false,
-      "kind": "def",
-      "level_params": [],
-      "name": "Colored.color",
-      "reducibility": "abbrev",
-      "safety": "safe",
-      "type_pretty": "(forall \u03b1 : Type, ((Colored #0) \u2192 String))",
-      "type_syntax": {
-        "binder_info": "implicit",
-        "body": {
-          "args": [
-            {
-              "args": [
-                {
-                  "idx": 0,
-                  "type": "bvar"
-                }
-              ],
-              "fn": {
-                "name": "Colored",
-                "type": "global"
-              },
-              "type": "app"
-            },
-            {
-              "module": "Init.Prelude",
-              "name": "String",
-              "type": "global"
-            }
-          ],
-          "op": "\u2192",
-          "type": "op"
-        },
-        "domain": {
-          "name": "Type",
-          "type": "sort"
-        },
-        "kind": "forall",
-        "name": "\u03b1",
-        "type": "binder"
-      }
-    },
-    {
-      "attributes": [],
-      "command_id": "cmd-000001",
-      "dependencies": [
-        "Colored"
-      ],
-      "dependency_refs": [
-        {
-          "name": "Colored"
-        }
-      ],
-      "id": "decl-000029",
-      "is_generated": false,
-      "kind": "def",
-      "level_params": [],
-      "name": "Colored.value",
-      "reducibility": "abbrev",
-      "safety": "safe",
-      "type_pretty": "(forall \u03b1 : Type, ((Colored #0) \u2192 #1))",
-      "type_syntax": {
-        "binder_info": "implicit",
-        "body": {
-          "args": [
-            {
-              "args": [
-                {
-                  "idx": 0,
-                  "type": "bvar"
-                }
-              ],
-              "fn": {
-                "name": "Colored",
-                "type": "global"
-              },
-              "type": "app"
-            },
-            {
-              "idx": 1,
-              "type": "bvar"
-            }
-          ],
-          "op": "\u2192",
-          "type": "op"
-        },
-        "domain": {
-          "name": "Type",
-          "type": "sort"
-        },
-        "kind": "forall",
-        "name": "\u03b1",
-        "type": "binder"
-      }
-    },
-    {
-      "attributes": [],
-      "command_id": "cmd-000001",
-      "dependencies": [
-        "String",
-        "Colored",
-        "HEq",
-        "Colored.mk",
-        "Eq"
-      ],
-      "dependency_refs": [
-        {
-          "module": "Init.Prelude",
-          "name": "String"
-        },
-        {
-          "name": "Colored"
-        },
-        {
-          "module": "Init.Prelude",
-          "name": "HEq"
-        },
-        {
-          "name": "Colored.mk"
-        },
-        {
-          "module": "Init.Prelude",
-          "name": "Eq"
-        }
-      ],
-      "id": "decl-000030",
-      "is_generated": true,
-      "kind": "def",
-      "level_params": [
-        "u"
-      ],
-      "name": "Colored.mk.noConfusion",
-      "reducibility": "abbrev",
-      "safety": "safe",
-      "type_pretty": "forall {\u03b1 : Type} {P : Sort.{u}} {value : \u03b1} {color : String} {value' : \u03b1} {color' : String}, (Eq.{1} (Colored \u03b1) (Colored.mk \u03b1 value color) (Colored.mk \u03b1 value' color')) -> ((HEq.{1} \u03b1 value \u03b1 value') -> (Eq.{1} String color color') -> P) -> P",
-      "type_syntax": {
-        "binder_info": "implicit",
-        "body": {
-          "binder_info": "implicit",
-          "body": {
-            "binder_info": "implicit",
-            "body": {
-              "binder_info": "implicit",
-              "body": {
-                "binder_info": "implicit",
-                "body": {
-                  "binder_info": "implicit",
-                  "body": {
-                    "args": [
-                      {
-                        "args": [
-                          {
-                            "args": [
-                              {
-                                "idx": 5,
-                                "type": "bvar"
-                              },
-                              {
-                                "idx": 3,
-                                "type": "bvar"
-                              },
-                              {
-                                "idx": 2,
-                                "type": "bvar"
-                              }
-                            ],
-                            "fn": {
-                              "name": "Colored.mk",
-                              "type": "global"
-                            },
-                            "type": "app"
-                          },
-                          {
-                            "args": [
-                              {
-                                "idx": 5,
-                                "type": "bvar"
-                              },
-                              {
-                                "idx": 1,
-                                "type": "bvar"
-                              },
-                              {
-                                "idx": 0,
-                                "type": "bvar"
-                              }
-                            ],
-                            "fn": {
-                              "name": "Colored.mk",
-                              "type": "global"
-                            },
-                            "type": "app"
-                          }
-                        ],
-                        "op": "=",
-                        "type": "op"
-                      },
-                      {
-                        "args": [
-                          {
-                            "args": [
-                              {
-                                "args": [
-                                  {
-                                    "idx": 6,
-                                    "type": "bvar"
-                                  },
-                                  {
-                                    "idx": 2,
-                                    "type": "bvar"
-                                  }
-                                ],
-                                "op": "\u224d",
-                                "type": "op"
-                              },
-                              {
-                                "args": [
-                                  {
-                                    "args": [
-                                      {
-                                        "idx": 4,
-                                        "type": "bvar"
-                                      },
-                                      {
-                                        "idx": 2,
-                                        "type": "bvar"
-                                      }
-                                    ],
-                                    "op": "=",
-                                    "type": "op"
-                                  },
-                                  {
-                                    "idx": 7,
-                                    "type": "bvar"
-                                  }
-                                ],
-                                "op": "\u2192",
-                                "type": "op"
-                              }
-                            ],
-                            "op": "\u2192",
-                            "type": "op"
-                          },
-                          {
-                            "idx": 6,
-                            "type": "bvar"
-                          }
-                        ],
-                        "op": "\u2192",
-                        "type": "op"
-                      }
-                    ],
-                    "op": "\u2192",
-                    "type": "op"
-                  },
-                  "domain": {
-                    "module": "Init.Prelude",
-                    "name": "String",
-                    "type": "global"
-                  },
-                  "kind": "forall",
-                  "name": "color'",
-                  "type": "binder"
-                },
-                "domain": {
-                  "idx": 3,
-                  "type": "bvar"
-                },
-                "kind": "forall",
-                "name": "value'",
-                "type": "binder"
-              },
-              "domain": {
-                "module": "Init.Prelude",
-                "name": "String",
-                "type": "global"
-              },
-              "kind": "forall",
-              "name": "color",
-              "type": "binder"
-            },
-            "domain": {
-              "idx": 1,
-              "type": "bvar"
-            },
-            "kind": "forall",
-            "name": "value",
-            "type": "binder"
-          },
-          "domain": {
-            "name": "Sort u",
-            "type": "sort"
-          },
-          "kind": "forall",
-          "name": "P",
-          "type": "binder"
-        },
-        "domain": {
-          "name": "Type",
-          "type": "sort"
-        },
-        "kind": "forall",
-        "name": "\u03b1",
-        "type": "binder"
-      }
-    },
-    {
-      "attributes": [],
-      "command_id": "cmd-000001",
-      "dependencies": [
-        "String",
-        "Colored",
-        "And",
-        "Colored.mk",
-        "Eq"
-      ],
-      "dependency_refs": [
-        {
-          "module": "Init.Prelude",
-          "name": "String"
-        },
-        {
-          "name": "Colored"
-        },
-        {
-          "module": "Init.Prelude",
-          "name": "And"
-        },
-        {
-          "name": "Colored.mk"
-        },
-        {
-          "module": "Init.Prelude",
-          "name": "Eq"
-        }
-      ],
-      "id": "decl-000031",
-      "is_generated": true,
-      "kind": "theorem",
-      "level_params": [],
-      "name": "Colored.mk.inj",
-      "type_pretty": "forall {\u03b1 : Type} {value : \u03b1} {color : String} {value_1 : \u03b1} {color_1 : String}, (Eq.{1} (Colored \u03b1) (Colored.mk \u03b1 value color) (Colored.mk \u03b1 value_1 color_1)) -> (And (Eq.{1} \u03b1 value value_1) (Eq.{1} String color color_1))",
-      "type_syntax": {
-        "binder_info": "implicit",
-        "body": {
-          "binder_info": "implicit",
-          "body": {
-            "binder_info": "implicit",
-            "body": {
-              "binder_info": "implicit",
-              "body": {
-                "binder_info": "implicit",
-                "body": {
-                  "args": [
-                    {
-                      "args": [
-                        {
-                          "args": [
-                            {
-                              "idx": 4,
-                              "type": "bvar"
-                            },
-                            {
-                              "idx": 3,
-                              "type": "bvar"
-                            },
-                            {
-                              "idx": 2,
-                              "type": "bvar"
-                            }
-                          ],
-                          "fn": {
-                            "name": "Colored.mk",
-                            "type": "global"
-                          },
-                          "type": "app"
-                        },
-                        {
-                          "args": [
-                            {
-                              "idx": 4,
-                              "type": "bvar"
-                            },
-                            {
-                              "idx": 1,
-                              "type": "bvar"
-                            },
-                            {
-                              "idx": 0,
-                              "type": "bvar"
-                            }
-                          ],
-                          "fn": {
-                            "name": "Colored.mk",
-                            "type": "global"
-                          },
-                          "type": "app"
-                        }
-                      ],
-                      "op": "=",
-                      "type": "op"
-                    },
-                    {
-                      "args": [
-                        {
-                          "args": [
-                            {
-                              "idx": 4,
-                              "type": "bvar"
-                            },
-                            {
-                              "idx": 2,
-                              "type": "bvar"
-                            }
-                          ],
-                          "op": "=",
-                          "type": "op"
-                        },
-                        {
-                          "args": [
-                            {
-                              "idx": 3,
-                              "type": "bvar"
-                            },
-                            {
-                              "idx": 1,
-                              "type": "bvar"
-                            }
-                          ],
-                          "op": "=",
-                          "type": "op"
-                        }
-                      ],
-                      "op": "\u2227",
-                      "type": "op"
-                    }
-                  ],
-                  "op": "\u2192",
-                  "type": "op"
-                },
-                "domain": {
-                  "module": "Init.Prelude",
-                  "name": "String",
-                  "type": "global"
-                },
-                "kind": "forall",
-                "name": "color",
-                "type": "binder"
-              },
-              "domain": {
-                "idx": 2,
-                "type": "bvar"
-              },
-              "kind": "forall",
-              "name": "value",
-              "type": "binder"
-            },
-            "domain": {
-              "module": "Init.Prelude",
-              "name": "String",
-              "type": "global"
-            },
-            "kind": "forall",
-            "name": "color",
-            "type": "binder"
-          },
-          "domain": {
-            "idx": 0,
-            "type": "bvar"
-          },
-          "kind": "forall",
-          "name": "value",
-          "type": "binder"
-        },
-        "domain": {
-          "name": "Type",
-          "type": "sort"
-        },
-        "kind": "forall",
-        "name": "\u03b1",
-        "type": "binder"
-      }
-    },
-    {
-      "attributes": [],
-      "command_id": "cmd-000001",
-      "dependencies": [],
-      "dependency_refs": [],
-      "id": "decl-000032",
-      "is_generated": false,
-      "kind": "inductive",
-      "level_params": [],
-      "name": "Colored",
-      "type_pretty": "(Type \u2192 Type)",
-      "type_syntax": {
-        "args": [
-          {
-            "name": "Type",
-            "type": "sort"
-          },
-          {
-            "name": "Type",
-            "type": "sort"
-          }
-        ],
-        "op": "\u2192",
-        "type": "op"
-      }
-    },
-    {
-      "attributes": [],
-      "command_id": "cmd-000001",
-      "dependencies": [
-        "String",
-        "Colored",
-        "Colored.mk"
-      ],
-      "dependency_refs": [
-        {
-          "module": "Init.Prelude",
-          "name": "String"
-        },
-        {
-          "name": "Colored"
-        },
-        {
-          "name": "Colored.mk"
-        }
-      ],
-      "id": "decl-000033",
-      "is_generated": true,
-      "kind": "def",
-      "level_params": [
-        "u"
-      ],
-      "name": "Colored.recOn",
-      "reducibility": "abbrev",
-      "safety": "safe",
-      "type_pretty": "forall {\u03b1 : Type} {motive : (Colored \u03b1) -> Sort.{u}} (t : Colored \u03b1), (forall (value : \u03b1) (color : String), motive (Colored.mk \u03b1 value color)) -> (motive t)",
-      "type_syntax": {
-        "binder_info": "implicit",
-        "body": {
-          "binder_info": "implicit",
-          "body": {
-            "binder_info": "default",
-            "body": {
-              "args": [
-                {
-                  "binder_info": "default",
-                  "body": {
-                    "binder_info": "default",
-                    "body": {
-                      "args": [
-                        {
-                          "args": [
-                            {
-                              "idx": 4,
-                              "type": "bvar"
-                            },
-                            {
-                              "idx": 1,
-                              "type": "bvar"
-                            },
-                            {
-                              "idx": 0,
-                              "type": "bvar"
-                            }
-                          ],
-                          "fn": {
-                            "name": "Colored.mk",
-                            "type": "global"
-                          },
-                          "type": "app"
-                        }
-                      ],
-                      "fn": {
-                        "idx": 3,
-                        "type": "bvar"
-                      },
-                      "type": "app"
-                    },
-                    "domain": {
-                      "module": "Init.Prelude",
-                      "name": "String",
-                      "type": "global"
-                    },
-                    "kind": "forall",
-                    "name": "color",
-                    "type": "binder"
-                  },
-                  "domain": {
-                    "idx": 2,
-                    "type": "bvar"
-                  },
-                  "kind": "forall",
-                  "name": "value",
-                  "type": "binder"
-                },
-                {
-                  "args": [
-                    {
-                      "idx": 1,
-                      "type": "bvar"
-                    }
-                  ],
-                  "fn": {
-                    "idx": 2,
-                    "type": "bvar"
-                  },
-                  "type": "app"
-                }
-              ],
-              "op": "\u2192",
-              "type": "op"
-            },
-            "domain": {
-              "args": [
-                {
-                  "idx": 1,
-                  "type": "bvar"
-                }
-              ],
-              "fn": {
-                "name": "Colored",
-                "type": "global"
-              },
-              "type": "app"
-            },
-            "kind": "forall",
-            "name": "t",
-            "type": "binder"
-          },
-          "domain": {
-            "args": [
-              {
-                "args": [
-                  {
-                    "idx": 0,
-                    "type": "bvar"
-                  }
-                ],
-                "fn": {
-                  "name": "Colored",
-                  "type": "global"
-                },
-                "type": "app"
-              },
-              {
-                "name": "Sort u",
-                "type": "sort"
-              }
-            ],
-            "op": "\u2192",
-            "type": "op"
-          },
-          "kind": "forall",
-          "name": "motive",
-          "type": "binder"
-        },
-        "domain": {
-          "name": "Type",
-          "type": "sort"
-        },
-        "kind": "forall",
-        "name": "\u03b1",
-        "type": "binder"
-      }
-    }
-  ],
-  "messages": [],
   "metadata": {
     "module_name": "tests.fixtures.struct_example",
     "packages": [],

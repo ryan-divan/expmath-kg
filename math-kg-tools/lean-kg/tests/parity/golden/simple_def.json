@@ -19,6 +19,25 @@
           "kind": "def",
           "level_params": [],
           "name": "myNat",
+          "proof_dependencies": [
+            "instOfNatNat",
+            "Nat",
+            "OfNat.ofNat"
+          ],
+          "proof_dependency_refs": [
+            {
+              "module": "Init.Prelude",
+              "name": "instOfNatNat"
+            },
+            {
+              "module": "Init.Prelude",
+              "name": "Nat"
+            },
+            {
+              "module": "Init.Prelude",
+              "name": "OfNat.ofNat"
+            }
+          ],
           "reducibility": "regular(2)",
           "safety": "safe",
           "type_pretty": "Nat",
@@ -66,6 +85,30 @@
           "kind": "def",
           "level_params": [],
           "name": "double",
+          "proof_dependencies": [
+            "instHAdd",
+            "HAdd.hAdd",
+            "Nat",
+            "instAddNat"
+          ],
+          "proof_dependency_refs": [
+            {
+              "module": "Init.Prelude",
+              "name": "instHAdd"
+            },
+            {
+              "module": "Init.Prelude",
+              "name": "HAdd.hAdd"
+            },
+            {
+              "module": "Init.Prelude",
+              "name": "Nat"
+            },
+            {
+              "module": "Init.Prelude",
+              "name": "instAddNat"
+            }
+          ],
           "reducibility": "regular(3)",
           "safety": "safe",
           "type_pretty": "(Nat \u2192 Nat)",
@@ -106,72 +149,6 @@
       "tactics": []
     }
   ],
-  "declarations": [
-    {
-      "attributes": [],
-      "command_id": "cmd-000000",
-      "dependencies": [
-        "Nat"
-      ],
-      "dependency_refs": [
-        {
-          "module": "Init.Prelude",
-          "name": "Nat"
-        }
-      ],
-      "id": "decl-000000",
-      "is_generated": false,
-      "kind": "def",
-      "level_params": [],
-      "name": "myNat",
-      "reducibility": "regular(2)",
-      "safety": "safe",
-      "type_pretty": "Nat",
-      "type_syntax": {
-        "module": "Init.Prelude",
-        "name": "Nat",
-        "type": "global"
-      }
-    },
-    {
-      "attributes": [],
-      "command_id": "cmd-000001",
-      "dependencies": [
-        "Nat"
-      ],
-      "dependency_refs": [
-        {
-          "module": "Init.Prelude",
-          "name": "Nat"
-        }
-      ],
-      "id": "decl-000001",
-      "is_generated": false,
-      "kind": "def",
-      "level_params": [],
-      "name": "double",
-      "reducibility": "regular(3)",
-      "safety": "safe",
-      "type_pretty": "(Nat \u2192 Nat)",
-      "type_syntax": {
-        "args": [
-          {
-            "module": "Init.Prelude",
-            "name": "Nat",
-            "type": "global"
-          },
-          {
-            "module": "Init.Prelude",
-            "name": "Nat",
-            "type": "global"
-          }
-        ],
-        "op": "\u2192",
-        "type": "op"
-      }
-    }
-  ],
-  "messages": [],
   "metadata": {
     "module_name": "tests.fixtures.simple_def",
     "packages": [],

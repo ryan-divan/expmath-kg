@@ -12,6 +12,8 @@
           "kind": "theorem",
           "level_params": [],
           "name": "mp_example",
+          "proof_dependencies": [],
+          "proof_dependency_refs": [],
           "type_pretty": "(forall P : Prop, (forall Q : Prop, (#1 \u2192 ((#2 \u2192 #2) \u2192 #2))))",
           "type_syntax": {
             "binder_info": "default",
@@ -1215,75 +1217,6 @@
       ]
     }
   ],
-  "declarations": [
-    {
-      "attributes": [],
-      "command_id": "cmd-000000",
-      "dependencies": [],
-      "dependency_refs": [],
-      "id": "decl-000000",
-      "is_generated": false,
-      "kind": "theorem",
-      "level_params": [],
-      "name": "mp_example",
-      "type_pretty": "(forall P : Prop, (forall Q : Prop, (#1 \u2192 ((#2 \u2192 #2) \u2192 #2))))",
-      "type_syntax": {
-        "binder_info": "default",
-        "body": {
-          "binder_info": "default",
-          "body": {
-            "args": [
-              {
-                "idx": 1,
-                "type": "bvar"
-              },
-              {
-                "args": [
-                  {
-                    "args": [
-                      {
-                        "idx": 2,
-                        "type": "bvar"
-                      },
-                      {
-                        "idx": 2,
-                        "type": "bvar"
-                      }
-                    ],
-                    "op": "\u2192",
-                    "type": "op"
-                  },
-                  {
-                    "idx": 2,
-                    "type": "bvar"
-                  }
-                ],
-                "op": "\u2192",
-                "type": "op"
-              }
-            ],
-            "op": "\u2192",
-            "type": "op"
-          },
-          "domain": {
-            "name": "Prop",
-            "type": "sort"
-          },
-          "kind": "forall",
-          "name": "Q",
-          "type": "binder"
-        },
-        "domain": {
-          "name": "Prop",
-          "type": "sort"
-        },
-        "kind": "forall",
-        "name": "P",
-        "type": "binder"
-      }
-    }
-  ],
-  "messages": [],
   "metadata": {
     "module_name": "tests.fixtures.mp_example",
     "packages": [],
