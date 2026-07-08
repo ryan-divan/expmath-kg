@@ -5,12 +5,10 @@ UNWIND nodeList AS n
 WITH collect(DISTINCT n) AS nodes
 
 // Step 2: return the original paths, plus DEPENDS_ON paths restricted to that node set
-CALL {
-  WITH nodes
+CALL (nodes) {
   MATCH p=(a)-[:FORMALIZES|FORMALIZES_DEPENDENTLY]->(b)
   RETURN p
   UNION ALL
-  WITH nodes
   MATCH p=(x)-[:DEPENDS_ON]->(y)
   WHERE x IN nodes AND y IN nodes
   RETURN p
