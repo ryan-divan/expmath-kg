@@ -171,6 +171,8 @@ def extractDeclaration
     (env          : Environment)
     (includeValues : Bool)
     (includeExprs  : Bool := false)
+    (declRange?    : Option SourceRange := none)
+    (declSource?   : Option String := none)
     : IO DeclarationRecord := do
   let typeSyntax := toSurfaceExprRecord env {} ci.type
   let typePretty ←
@@ -206,8 +208,8 @@ def extractDeclaration
     name          := name.toString
     commandId     := cmdId
     kind          := constantKind ci
-    range?        := none
-    source?       := none
+    range?        := declRange?
+    source?       := declSource?
     docString?    := docString?
     attributes    := #[]
     isGenerated   := isGenerated name

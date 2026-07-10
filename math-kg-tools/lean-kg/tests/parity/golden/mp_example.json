@@ -14,6 +14,19 @@
           "name": "mp_example",
           "proof_dependencies": [],
           "proof_dependency_refs": [],
+          "range": {
+            "start": {
+              "byte_offset": 0,
+              "column": 0,
+              "line": 1
+            },
+            "stop": {
+              "byte_offset": 99,
+              "column": 14,
+              "line": 4
+            }
+          },
+          "source": "theorem mp_example (P Q : Prop) : P \u2192 (P \u2192 Q) \u2192 Q := by\n  intro hP\n  intro hPQ\n  exact hPQ hP",
           "type_pretty": "(forall P : Prop, (forall Q : Prop, (#1 \u2192 ((#2 \u2192 #2) \u2192 #2))))",
           "type_syntax": {
             "binder_info": "default",

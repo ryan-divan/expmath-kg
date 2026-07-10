@@ -56,8 +56,9 @@ CALL (moduleName, c, d, commandId, declarationId) {
        WHERE x IS NOT NULL
        | toString(x)],
 
-    decl.dependency_count = size(coalesce(d.dependency_refs, [])),
+    decl.dependency_count = size(coalesce(d.dependency_refs, [])) + size(coalesce(d.proof_dependency_refs, [])),
     decl.type_pretty = d.type_pretty,
+    decl.content = d.source,
 
     // Approximate declaration range by containing command range.
     decl.start_line = c.range.start.line,

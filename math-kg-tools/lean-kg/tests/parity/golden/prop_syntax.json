@@ -43,8 +43,21 @@
               "name": "True"
             }
           ],
+          "range": {
+            "start": {
+              "byte_offset": 0,
+              "column": 0,
+              "line": 1
+            },
+            "stop": {
+              "byte_offset": 54,
+              "column": 48,
+              "line": 1
+            }
+          },
           "reducibility": "regular(1)",
           "safety": "safe",
+          "source": "def test_and : True \u2227 True := \u27e8trivial, trivial\u27e9",
           "type_pretty": "(True \u2227 True)",
           "type_syntax": {
             "args": [
@@ -135,8 +148,21 @@
               "name": "Or.inl"
             }
           ],
+          "range": {
+            "start": {
+              "byte_offset": 55,
+              "column": 0,
+              "line": 2
+            },
+            "stop": {
+              "byte_offset": 101,
+              "column": 44,
+              "line": 2
+            }
+          },
           "reducibility": "regular(1)",
           "safety": "safe",
+          "source": "def test_or : True \u2228 False := Or.inl trivial",
           "type_pretty": "(True \u2228 False)",
           "type_syntax": {
             "args": [
@@ -232,6 +258,19 @@
               "name": "rfl"
             }
           ],
+          "range": {
+            "start": {
+              "byte_offset": 102,
+              "column": 0,
+              "line": 3
+            },
+            "stop": {
+              "byte_offset": 140,
+              "column": 38,
+              "line": 3
+            }
+          },
+          "source": "theorem test_eq : (1 : Nat) = 1 := rfl",
           "type_pretty": "((OfNat.ofNat Nat 1 (instOfNatNat 1)) = (OfNat.ofNat Nat 1 (instOfNatNat 1)))",
           "type_syntax": {
             "args": [

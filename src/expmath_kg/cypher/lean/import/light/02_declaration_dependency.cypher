@@ -11,7 +11,7 @@ UNWIND coalesce(declarations, []) AS d
 WITH moduleName, d,
      moduleName + "::" + d.id AS sourceDeclarationId
 
-UNWIND coalesce(d.dependency_refs, []) AS ref
+UNWIND coalesce(d.dependency_refs, []) + coalesce(d.proof_dependency_refs, []) AS ref
 
 WITH sourceDeclarationId,
      moduleName,

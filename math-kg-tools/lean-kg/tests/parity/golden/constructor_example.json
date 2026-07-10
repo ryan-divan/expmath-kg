@@ -43,6 +43,19 @@
               "name": "And.intro"
             }
           ],
+          "range": {
+            "start": {
+              "byte_offset": 71,
+              "column": 0,
+              "line": 2
+            },
+            "stop": {
+              "byte_offset": 182,
+              "column": 16,
+              "line": 5
+            }
+          },
+          "source": "theorem ctor_test (P Q : Prop) (h : And P Q) : And Q P := by\n  constructor\n  \u00b7 exact h.right\n  \u00b7 exact h.left",
           "type_pretty": "(forall P : Prop, (forall Q : Prop, ((#1 \u2227 #0) \u2192 (#1 \u2227 #2))))",
           "type_syntax": {
             "binder_info": "default",

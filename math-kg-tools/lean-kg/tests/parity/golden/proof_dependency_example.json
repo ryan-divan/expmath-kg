@@ -53,6 +53,19 @@
               "name": "Nat"
             }
           ],
+          "range": {
+            "start": {
+              "byte_offset": 202,
+              "column": 0,
+              "line": 4
+            },
+            "stop": {
+              "byte_offset": 269,
+              "column": 19,
+              "line": 5
+            }
+          },
+          "source": "theorem apply_example (n : Nat) : 0 \u2264 n := by\n  apply Nat.zero_le",
           "type_pretty": "(forall n : Nat, ((OfNat.ofNat Nat 0 (instOfNatNat 0)) \u2264 #0))",
           "type_syntax": {
             "binder_info": "default",
@@ -598,6 +611,19 @@
               "name": "Nat"
             }
           ],
+          "range": {
+            "start": {
+              "byte_offset": 271,
+              "column": 0,
+              "line": 7
+            },
+            "stop": {
+              "byte_offset": 329,
+              "column": 56,
+              "line": 7
+            }
+          },
+          "source": "theorem exact_example (n : Nat) : 0 \u2264 n := Nat.zero_le n",
           "type_pretty": "(forall n : Nat, ((OfNat.ofNat Nat 0 (instOfNatNat 0)) \u2264 #0))",
           "type_syntax": {
             "binder_info": "default",

@@ -38,8 +38,21 @@
               "name": "OfNat.ofNat"
             }
           ],
+          "range": {
+            "start": {
+              "byte_offset": 0,
+              "column": 0,
+              "line": 1
+            },
+            "stop": {
+              "byte_offset": 21,
+              "column": 21,
+              "line": 1
+            }
+          },
           "reducibility": "regular(2)",
           "safety": "safe",
+          "source": "def myNat : Nat := 42",
           "type_pretty": "Nat",
           "type_syntax": {
             "module": "Init.Prelude",
@@ -109,8 +122,21 @@
               "name": "instAddNat"
             }
           ],
+          "range": {
+            "start": {
+              "byte_offset": 23,
+              "column": 0,
+              "line": 3
+            },
+            "stop": {
+              "byte_offset": 58,
+              "column": 35,
+              "line": 3
+            }
+          },
           "reducibility": "regular(3)",
           "safety": "safe",
+          "source": "def double (n : Nat) : Nat := n + n",
           "type_pretty": "(Nat \u2192 Nat)",
           "type_syntax": {
             "args": [

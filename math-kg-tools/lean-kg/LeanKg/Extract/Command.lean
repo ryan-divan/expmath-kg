@@ -77,6 +77,7 @@ def extractCommand
       let did := makeDeclId dc
       dc := dc + 1
       let decl ← extractDeclaration cmdId did name ci snap.envAfter includeValues includeInternalExprs
+        snap.range? (some snap.source)
       decls := decls.push decl
     profileLog doProfile s!"{cmdId}: decl {name} done"
 
