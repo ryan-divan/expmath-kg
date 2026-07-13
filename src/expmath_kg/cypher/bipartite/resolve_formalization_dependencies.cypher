@@ -6,13 +6,13 @@
 // each other. Only the "final" declaration in such a dependency chain (the
 // one that nothing else in the group depends on) should keep a :FORMALIZES
 // edge. Any declaration that another group member depends on gets its edge
-// downgraded to :FORMALIZES_DEPENDENTLY instead.
+// downgraded to :WEAKLY_FORMALIZES instead.
 //
 // Direction conventions:
 //   (:LeanDeclaration)-[:FORMALIZES]->(:NaturalLanguageEntity)
 //   (dependent:LeanDeclaration)-[:DEPENDS_ON]->(dependency:LeanDeclaration)
 //
-// Safe to re-run: once an edge is converted to :FORMALIZES_DEPENDENTLY, it no
+// Safe to re-run: once an edge is converted to :WEAKLY_FORMALIZES, it no
 // longer matches the :FORMALIZES pattern below, so subsequent runs leave it
 // alone. MERGE (rather than CREATE) guards against duplicate edges if a prior
 // run was interrupted partway through.
@@ -38,7 +38,7 @@ ORDER BY entity, declarationToDemote
 // -----------------------------------------------------------------------------
 // STEP 2: MUTATE. For every (ld, nle) pair where some other LeanDeclaration
 // in the same formalization group depends on ld, replace ld's :FORMALIZES
-// edge to nle with a :FORMALIZES_DEPENDENTLY edge (same direction).
+// edge to nle with a :WEAKLY_FORMALIZES edge (same direction).
 //
 // ld is left with a plain :FORMALIZES edge only if no other group member
 // depends on it -- i.e., it's the "final" declaration in its dependency chain.
@@ -49,7 +49,7 @@ MATCH (other:LeanDeclaration)-[:FORMALIZES]->(nle)
 WHERE other <> ld
   AND (other)-[:DEPENDS_ON]->(ld)
 WITH DISTINCT ld, nle, f
-MERGE (ld)-[:FORMALIZES_DEPENDENTLY]->(nle)
+MERGE (ld)-[:WEAKLY_FORMALIZES]->(nle)
 DELETE f
 }
 
