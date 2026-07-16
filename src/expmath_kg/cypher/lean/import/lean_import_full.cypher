@@ -153,7 +153,6 @@ CALL (doc, m, moduleName) {
        | toString(x)],
 
     decl.dependency_count = size(coalesce(d.dependency_refs, [])),
-    decl.type_pretty = d.type_pretty,
 
     // Approximate declaration range by containing command range.
     decl.start_line = c.range.start.line,

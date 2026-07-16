@@ -34,7 +34,6 @@ CALL (declarations, moduleName) {
        | toString(x)],
 
     decl.dependency_count = size(coalesce(d.dependency_refs, [])) + size(coalesce(d.proof_dependency_refs, [])),
-    decl.type_pretty = d.type_pretty,
     decl.content = d.source
 
   RETURN count(decl) AS declaration_nodes
