@@ -33,6 +33,7 @@ carleson-master/*
 analysis-main/*
 pnt-main/*
 equational_theories-main/*
+DeGiorgi-main/*
 
 # Rust executables
 math-kg-tools/lean-kg/.lake/*

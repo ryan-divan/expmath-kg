@@ -57,7 +57,6 @@ CALL (moduleName, c, d, commandId, declarationId) {
        | toString(x)],
 
     decl.dependency_count = size(coalesce(d.dependency_refs, [])) + size(coalesce(d.proof_dependency_refs, [])),
-    decl.type_pretty = d.type_pretty,
     decl.content = d.source,
 
     // Approximate declaration range by containing command range.
