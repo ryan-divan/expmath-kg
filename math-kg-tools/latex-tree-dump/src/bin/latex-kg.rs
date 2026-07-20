@@ -3,6 +3,7 @@ use std::io::{self, Read};
 use std::process::ExitCode;
 
 use clap::{ArgAction, Parser};
+use latex_tree_dump::counters::calculate_element_numbers;
 use latex_tree_dump::kg::{
     self, BuildOptions, Builder, D2Options, IdGenerator, KnowledgeGraph, SequentialIdGen,
 };
@@ -75,6 +76,13 @@ struct Cli {
         value_name = "N"
     )]
     title_chars: usize,
+
+    /// "Root" TeX file that should be treated as the main .tex file
+    /// that is used to build a multifile project. This is required to
+    /// try to resolve include order to compute numbering of chapters,
+    /// sections, etc.
+    #[arg(long = "project-root-file", alias = "rootfile")]
+    root_file: Option<String>,
 }
 
 fn read_input(path: Option<&str>) -> io::Result<String> {
@@ -104,13 +112,6 @@ fn install_broken_pipe_handler() {
     }));
 }
 
-fn attr<'a>(node: &'a SemNode, key: &str) -> Option<&'a str> {
-    node.attrs
-        .iter()
-        .find(|(k, _)| k == key)
-        .map(|(_, v)| v.as_str())
-}
-
 fn ns_from_hash(hash: &str) -> Option<String> {
     const N: usize = 12;
     if hash.len() < N {
@@ -133,14 +134,14 @@ fn collect_label_defs(
     out: &mut std::collections::HashMap<String, Vec<LabelSite>>,
 ) {
     if node.kind == "file" {
-        let next_ns = attr(node, "ns").unwrap_or(ns);
+        let next_ns = node.lookup_attribute("ns").unwrap_or(ns.to_string());
         for c in &node.children {
-            collect_label_defs(c, next_ns, out);
+            collect_label_defs(c, &next_ns, out);
         }
         return;
     }
     if node.kind == "label_def" {
-        if let Some(name) = attr(node, "name") {
+        if let Some(name) = node.lookup_attribute("name") {
             out.entry(name.to_string()).or_default().push(LabelSite {
                 ns: ns.to_string(),
                 start: node.start,
@@ -204,7 +205,7 @@ fn main() -> ExitCode {
         }
     };
 
-    let root: SemNode = match serde_json::from_str(&raw) {
+    let mut root: SemNode = match serde_json::from_str(&raw) {
         Ok(v) => v,
         Err(e) => {
             eprintln!("error: failed to parse semantic JSON: {e}");
@@ -212,11 +213,18 @@ fn main() -> ExitCode {
         }
     };
 
+    // If a "rootfile" was provided that includes all of the other .tex files
+    // for a document, use that to calculate what we expect the numbers to
+    // be for different document elements associated with TeX counters.
+    if let Some(rootfile) = cli.root_file {
+        calculate_element_numbers(&mut root, &rootfile);
+    }
+
     let base_ns = root
         .provenance
         .as_ref()
         .and_then(|p| ns_from_hash(&p.hash))
-        .unwrap_or_else(|| "".to_string());
+        .unwrap_or_default();
 
     // Duplicate labels are ambiguous in a multi-file corpus: error out.
     let mut labels: std::collections::HashMap<String, Vec<LabelSite>> =

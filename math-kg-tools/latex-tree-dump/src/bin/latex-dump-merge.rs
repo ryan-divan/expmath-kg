@@ -233,6 +233,7 @@ fn main() -> ExitCode {
             start: (0, 0),
             end: (0, 0),
             children: doc.children,
+            computed_number: doc.computed_number,
         };
         // Ensure stable ordering of attrs for readability.
         file.attrs.sort_by(|a, b| a.0.cmp(&b.0));
@@ -273,6 +274,7 @@ fn main() -> ExitCode {
         start: (0, 0),
         end: (0, 0),
         children: merged_children,
+        computed_number: None,
     };
 
     // Order provenance inputs by the merge order (already), but build a mapping

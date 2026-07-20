@@ -5,7 +5,9 @@ Each file produces records for commands, declarations, source proof/tactic trees
 with intermediate goal states where Lean provides them, and messages - suitable
 for downstream analysis, training data, or graph construction.
 
-Current Lean version : v4.29.0.
+Current Lean versions: 
+- v4.29.0-rc6
+- v4.32.0-rc1
 
 ---
 
@@ -45,6 +47,18 @@ We could emit a JSON file for one of the files like this:
 % lake exe lean-kg extract --root MyMathProject --file MyMathProject/MyTheoryFiles/Lemmas.lean --output outputDir/Lemmas.json --format json
 
 The --output option is required to put the result in a file - otherwise it is emitted to the console.
+### Lean Versions
+
+Lean-kg must be built with the same lean version as the project it is pointed at. Sometimes you can
+change the `lean-toolchain` of lean-kg and it will build and work. But across some lean versions
+there are breaking changes for which lean-kg must be modified to continue to work. For certain lean
+versions, we have duplicated versions of lean-kg located in the subdirectories `v4.32.0-rc1` or
+`v4.29.0-rc6` with slight changes between them. This is a temporary solution and we are working on
+a better way to deal with lean version changes. 
+
+If you have a target lean version for which there is no a duplicated directory of lean-kg, you can
+select the nearest versions for which there is a directory and try to build those for your version.
+If this fails, let us know and we will work on a patch for that version.
 
 ### Batch mode
 

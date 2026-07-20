@@ -1,2 +1,9 @@
 neo4j
 dotenv
+pydantic
+google-genai
+networkx
+karateclub
+numpy
+scipy
+requests

@@ -40,11 +40,15 @@ pub struct SemNode {
     pub kind: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub provenance: Option<Provenance>,
-    /// Ordered key-value attributes (name, level, key, etc.).
+    /// Ordered key-value attributes (name, title, key, etc.).
     pub attrs: Vec<(String, String)>,
     pub start: (usize, usize),
     pub end: (usize, usize),
     pub children: Vec<SemNode>,
+    /// If we are trying to compute the numbers for elements like sections, chapters, figures, etc.,
+    /// we store them here.  This is useful if the author hardcoded numbers in the text and we need
+    /// to reconstruct what document elements they likely referred to.
+    pub computed_number: Option<String>,
 }
 
 impl SemNode {
@@ -58,6 +62,7 @@ impl SemNode {
             start: (s.row, s.column),
             end: (e.row, e.column),
             children: Vec::new(),
+            computed_number: None,
         }
     }
 
@@ -69,6 +74,7 @@ impl SemNode {
             start,
             end,
             children: Vec::new(),
+            computed_number: None,
         }
     }
 
@@ -80,6 +86,16 @@ impl SemNode {
     fn with_children(mut self, c: Vec<SemNode>) -> Self {
         self.children = c;
         self
+    }
+
+    /// Ergonomic lookup function since our attributes are just a list not a map.
+    pub fn lookup_attribute(&self, attr: &str) -> Option<String> {
+        for (aname, aval) in &self.attrs {
+            if aname.as_str() == attr {
+                return Some(aval.clone());
+            }
+        }
+        None
     }
 }
 
@@ -521,6 +537,16 @@ fn convert(node: Node, source: &[u8], line_starts: &[usize]) -> SemNode {
         "displayed_equation" | "displayed_formula" => convert_math(node, source, "display_math"),
         "line_comment" | "block_comment" => convert_comment(node, source),
         "text" => convert_text(node, source, line_starts),
+        "word" => convert_word(node, source),
+        "value_literal" => convert_word(node, source),
+        "counter_declaration"
+        | "counter_within_declaration"
+        | "counter_without_declaration"
+        | "counter_value"
+        | "counter_definition"
+        | "counter_addition"
+        | "counter_increment"
+        | "counter_typesetting" => convert_counter_command(node, source),
         // Structural wrappers that occasionally appear at top level get
         // unwrapped if they have one child, otherwise pass through as raw.
         _ => convert_raw(node, source, line_starts),
@@ -623,23 +649,9 @@ fn convert_command(node: Node, source: &[u8], line_starts: &[usize]) -> SemNode 
     sn
 }
 
-fn section_level(kind: &str) -> &'static str {
-    match kind {
-        "part" => "part",
-        "chapter" => "chapter",
-        "section" => "1",
-        "subsection" => "2",
-        "subsubsection" => "3",
-        "subsubsubsection" => "4",
-        "paragraph" => "para",
-        "subparagraph" => "subpara",
-        _ => "?",
-    }
-}
-
 fn convert_section(node: Node, source: &[u8], line_starts: &[usize]) -> SemNode {
     let kind = node.kind();
-    let mut sn = SemNode::new("section", node).attr("level", section_level(kind));
+    let mut sn = SemNode::new("section", node).attr("name", kind);
 
     if let Some(title) = field_inner(node, "text", source) {
         sn = sn.attr("title", title);
@@ -742,6 +754,55 @@ fn convert_comment(node: Node, source: &[u8]) -> SemNode {
     let raw = raw_text(node, source);
     let body = raw.trim_start_matches('%').trim_end_matches('\n').trim();
     SemNode::new("comment", node).attr("text", body)
+}
+
+fn command_name(node: Node, source: &[u8]) -> Option<(String, bool)> {
+    let cmd = node.child_by_field_name("command")?;
+    let raw = raw_text(cmd, source);
+    let trimmed = raw.trim_start_matches('\\');
+    if let Some(name) = trimmed.strip_suffix('*') {
+        Some((name.to_string(), true))
+    } else {
+        Some((trimmed.to_string(), false))
+    }
+}
+
+fn convert_counter_command(node: Node, source: &[u8]) -> SemNode {
+    let mut sn = SemNode::new("command", node);
+
+    if let Some((name, star)) = command_name(node, source) {
+        sn = sn.attr("name", name);
+        if star {
+            sn = sn.attr("star", "true");
+        }
+    }
+
+    for field in ["counter", "supercounter", "value"] {
+        if let Some(value) = field_inner(node, field, source) {
+            sn = sn.attr(field, value);
+        }
+    }
+
+    sn
+}
+
+fn convert_word(node: Node, source: &[u8]) -> SemNode {
+    let mut sn = SemNode {
+        kind: node.kind().to_string(),
+        provenance: None,
+        attrs: Vec::new(),
+        start: (node.start_position().row, node.start_position().column),
+        end: (node.end_position().row, node.end_position().column),
+        children: Vec::new(),
+        computed_number: None,
+    };
+
+    let text = raw_text(node, source);
+    let value: String = text.chars().collect();
+    if !value.trim().is_empty() {
+        sn = sn.attr("text", value);
+    }
+    sn
 }
 
 /// Convert a `text` node, collapsing runs of word/operator/letter leaves into
@@ -858,6 +919,8 @@ fn convert_raw(node: Node, source: &[u8], line_starts: &[usize]) -> SemNode {
     const TRANSPARENT: &[&str] = &[
         "curly_group",
         "curly_group_text",
+        "curly_group_word",
+        "curly_group_value",
         "curly_group_path",
         "curly_group_label",
         "curly_group_path_list",
@@ -937,6 +1000,7 @@ fn print_node(n: &SemNode, depth: usize, show_ranges: bool, out: &mut String) {
     }
 }
 
+/// Identify characters in a string requiring escaping and escape them.
 fn quote(s: &str) -> String {
     let mut out = String::with_capacity(s.len() + 2);
     out.push('"');
