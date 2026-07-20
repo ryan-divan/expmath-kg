@@ -38,7 +38,8 @@ def envDiff (envBefore envAfter : Environment) : Array Name :=
 --       strings to find.  TODO: is there a better way?
 -- ---------------------------------------------------------------------------
 
-def isGeneratedStr (s : String) : Bool :=
+def isGenerated (n : Name) : Bool :=
+  let s := n.toString
   s.contains "_match_" ||
   s.endsWith "_rec" ||
   s.endsWith ".rec" ||
@@ -62,10 +63,8 @@ def isGeneratedStr (s : String) : Bool :=
   s.contains "._eq_" ||
   s.contains ".match_" ||
   s.contains ".brecOn." ||
-  s.contains ".below."
-
-def isGenerated (n : Name) : Bool :=
-  isGeneratedStr n.toString || n.isInternal
+  s.contains ".below." ||
+  n.isInternal
 
 -- ---------------------------------------------------------------------------
 -- Safety string

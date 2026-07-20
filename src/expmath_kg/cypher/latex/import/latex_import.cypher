@@ -79,7 +79,7 @@ CALL (provenance) {
       docNode.hash_algo    = provenance.hash_algo,
       docNode.read_at      = provenance.read_at,
       docNode.tool_name    = provenance.tool.name,
-      docNode.tool_version = provenance.tool.version
+      docNode.tool_version = provenance.tool.version,
       docNode.inputs = apoc.convert.toJson(provenance.inputs)
   RETURN count(docNode) AS updated
 }

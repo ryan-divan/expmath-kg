@@ -6,9 +6,7 @@ use super::{Entity, KnowledgeGraph};
 
 pub(in crate::kg) fn label_for(e: &Entity, max: usize) -> String {
     let raw = match (e.kind.as_str(), e.subkind.as_deref(), e.title.as_deref()) {
-        ("section", Some(level), Some(title)) => {
-            format!("{}: {}", section_level_label(level), title)
-        }
+        ("section", Some(name), Some(title)) => format!("{}: {}", name, title),
         ("section", _, Some(title)) => format!("section: {}", title),
         ("environment", Some(env), Some(title)) => format!("{}: {}", env, title),
         ("environment", Some(env), None) => env.to_string(),
@@ -17,20 +15,6 @@ pub(in crate::kg) fn label_for(e: &Entity, max: usize) -> String {
         _ => e.kind.clone(),
     };
     truncate(&raw, max)
-}
-
-fn section_level_label(level: &str) -> String {
-    match level {
-        "chapter" => "chapter".to_string(),
-        "part" => "part".to_string(),
-        "1" => "section".to_string(),
-        "2" => "subsection".to_string(),
-        "3" => "subsubsection".to_string(),
-        "4" => "subsubsubsection".to_string(),
-        "para" => "paragraph".to_string(),
-        "subpara" => "subparagraph".to_string(),
-        other => format!("section[{}]", other),
-    }
 }
 
 fn truncate(s: &str, n: usize) -> String {

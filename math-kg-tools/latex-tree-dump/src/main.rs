@@ -73,9 +73,9 @@ struct Args {
     ranges: bool,
 }
 
-/// Handle the file input. Perform normalization of line termination
-/// stuff to gracefully deal with CRLF vs LF files (it's 2026 - why
-/// the heck is this still a thing?).
+// Handle the file input. Perform normalization of line termination
+// stuff to gracefully deal with CRLF vs LF files (it's 2026 - why
+// the heck is this still a thing?).
 
 struct Input {
     source: String,

@@ -9593,7 +9593,7 @@ static const TSCharacterRange sym_path_character_set_1[] = {
 };
 
 static const TSCharacterRange sym_label_character_set_1[] = {
-  {0, 0x08}, {0x0e, 0x1f}, {'!', '"'}, {'\'', '\''}, {'*', '+'}, {'-', '<'}, {'>', 'Z'}, {'_', 'z'},
+  {0, 0x08}, {0x0e, 0x1f}, {'!', '"'}, {'\'', '\''}, {'*', '+'}, {'-', '<'}, {'>', 'Z'}, {'`', 'z'},
   {'|', '|'}, {0x7f, 0x10ffff},
 };
 

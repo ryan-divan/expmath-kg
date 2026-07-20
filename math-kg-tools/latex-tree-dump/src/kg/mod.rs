@@ -86,8 +86,8 @@ pub struct Entity {
     /// Top-level kind: "document", "section", "environment", "inline_math",
     /// "display_math", "label_def", "label_ref", "citation", "command".
     pub kind: String,
-    /// Refinement of `kind` when meaningful: section level ("1", "chapter"),
-    /// environment name ("theorem", "example"), command name.
+    /// Refinement of `kind` when meaningful: section name ("section",
+    /// "chapter"), environment name ("theorem", "example"), command name.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub subkind: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -107,6 +107,8 @@ pub struct Entity {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub parent: Option<EntityId>,
     pub depth: usize,
+
+    pub computed_number: Option<String>,
 }
 
 #[derive(Debug, Serialize, Deserialize, Clone)]
@@ -171,13 +173,6 @@ fn entity_kind(node: &SemNode, opts: &BuildOptions) -> Option<&'static str> {
     }
 }
 
-fn attr<'a>(node: &'a SemNode, key: &str) -> Option<&'a str> {
-    node.attrs
-        .iter()
-        .find(|(k, _)| k == key)
-        .map(|(_, v)| v.as_str())
-}
-
 fn collapse_ws(s: &str) -> String {
     s.split_whitespace().collect::<Vec<_>>().join(" ")
 }
@@ -192,11 +187,11 @@ fn aggregate_direct_text(node: &SemNode, opts: &BuildOptions, out: &mut String) 
         }
         match child.kind.as_str() {
             "text" => {
-                if let Some(c) = attr(child, "content") {
+                if let Some(c) = child.lookup_attribute("content") {
                     if !out.is_empty() && !out.ends_with(' ') {
                         out.push(' ');
                     }
-                    out.push_str(c);
+                    out.push_str(&c);
                 }
             }
             // Recurse through transparent wrappers and inline non-entity nodes.
@@ -251,7 +246,7 @@ impl<'a, G: IdGenerator> Builder<'a, G> {
         if node.kind == "file" {
             // Non-entity wrapper for merged multi-file documents.
             let prev = self.ns.clone();
-            if let Some(ns) = attr(node, "ns") {
+            if let Some(ns) = node.lookup_attribute("ns") {
                 self.ns = ns.to_string();
                 self.ids.set_namespace(&self.ns);
             }
@@ -312,13 +307,14 @@ impl<'a, G: IdGenerator> Builder<'a, G> {
             end: node.end,
             parent: parent.cloned(),
             depth,
+            computed_number: node.computed_number.clone(),
         };
 
         // Per-kind attribute extraction.
         match kind {
             "section" => {
-                entity.subkind = attr(node, "level").map(|s| s.to_string());
-                entity.title = attr(node, "title").map(|s| s.to_string());
+                entity.subkind = node.lookup_attribute("name").map(|s| s.to_string());
+                entity.title = node.lookup_attribute("title").map(|s| s.to_string());
                 let mut buf = String::new();
                 aggregate_direct_text(node, &self.opts, &mut buf);
                 let c = collapse_ws(&buf);
@@ -327,8 +323,8 @@ impl<'a, G: IdGenerator> Builder<'a, G> {
                 }
             }
             "environment" => {
-                entity.subkind = attr(node, "name").map(|s| s.to_string());
-                entity.title = attr(node, "title").map(|s| s.to_string());
+                entity.subkind = node.lookup_attribute("name").map(|s| s.to_string());
+                entity.title = node.lookup_attribute("title").map(|s| s.to_string());
                 let mut buf = String::new();
                 aggregate_direct_text(node, &self.opts, &mut buf);
                 let c = collapse_ws(&buf);
@@ -337,29 +333,33 @@ impl<'a, G: IdGenerator> Builder<'a, G> {
                 }
             }
             "inline_math" | "display_math" => {
-                entity.content = attr(node, "text").map(|s| s.to_string());
+                entity.content = node.lookup_attribute("text").map(|s| s.to_string());
             }
             "label_def" => {
-                let n = attr(node, "name").unwrap_or("").to_string();
+                let n = node
+                    .lookup_attribute("name")
+                    .unwrap_or("".to_string())
+                    .to_string();
                 entity.content = Some(n.clone());
                 self.label_index.insert(n, id.clone());
             }
             "label_ref" => {
-                entity.content = attr(node, "names").map(|s| s.to_string());
+                entity.content = node.lookup_attribute("names").map(|s| s.to_string());
             }
             "citation" => {
-                entity.content = attr(node, "keys").map(|s| s.to_string());
+                entity.content = node.lookup_attribute("keys").map(|s| s.to_string());
             }
             "declaration" => {
                 entity.subkind = Some(node.kind.clone());
-                entity.content = attr(node, "text")
-                    .or_else(|| attr(node, "authors"))
-                    .or_else(|| attr(node, "paths"))
-                    .or_else(|| attr(node, "path"))
+                entity.content = node
+                    .lookup_attribute("text")
+                    .or_else(|| node.lookup_attribute("authors"))
+                    .or_else(|| node.lookup_attribute("paths"))
+                    .or_else(|| node.lookup_attribute("path"))
                     .map(|s| s.to_string());
             }
             "command" => {
-                entity.subkind = attr(node, "name").map(|s| s.to_string());
+                entity.subkind = node.lookup_attribute("name").map(|s| s.to_string());
                 let mut buf = String::new();
                 aggregate_direct_text(node, &self.opts, &mut buf);
                 let c = collapse_ws(&buf);
@@ -388,7 +388,7 @@ impl<'a, G: IdGenerator> Builder<'a, G> {
             // Capture direct label names (for the entity's `labels` vector)
             // while still letting label_def be its own entity.
             if child.kind == "label_def" {
-                if let Some(n) = attr(child, "name") {
+                if let Some(n) = child.lookup_attribute("name") {
                     direct_labels.push(n.to_string());
                 }
             }
@@ -412,7 +412,7 @@ impl<'a, G: IdGenerator> Builder<'a, G> {
 
         // citation -> external `cites` edges
         if kind == "citation" && self.opts.cites {
-            if let Some(keys) = attr(node, "keys") {
+            if let Some(keys) = node.lookup_attribute("keys") {
                 for k in keys.split(',').map(str::trim).filter(|s| !s.is_empty()) {
                     self.kg.relations.push(Relation {
                         kind: "cites".into(),

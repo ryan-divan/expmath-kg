@@ -19,7 +19,7 @@ AUTH = (dotenv.get_key(dotenv.find_dotenv(), "NEO4J_USER"), dotenv.get_key(doten
 URI = dotenv.get_key(dotenv.find_dotenv(), "NEO4J_URI")
 DATABASE = dotenv.get_key(dotenv.find_dotenv(), "NEO4J_DATABASE")
 
-lean_kg_dir = Path("math-kg-tools/lean-kg").resolve()
+lean_kg_dir = Path("math-kg-tools/lean-kg/v4.29.0-rc6").resolve()
 lean_kg_executable = lean_kg_dir / "batch_runner.sh"
 
 def main():

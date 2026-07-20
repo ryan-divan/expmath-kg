@@ -1,0 +1,1249 @@
+{
+  "commands": [
+    {
+      "declarations": [
+        {
+          "attributes": [],
+          "command_id": "cmd-000000",
+          "dependencies": [],
+          "dependency_refs": [],
+          "id": "decl-000000",
+          "is_generated": false,
+          "kind": "theorem",
+          "level_params": [],
+          "name": "mp_example",
+          "proof_dependencies": [],
+          "proof_dependency_refs": [],
+          "range": {
+            "start": {
+              "byte_offset": 0,
+              "column": 0,
+              "line": 1
+            },
+            "stop": {
+              "byte_offset": 99,
+              "column": 14,
+              "line": 4
+            }
+          },
+          "source": "theorem mp_example (P Q : Prop) : P \u2192 (P \u2192 Q) \u2192 Q := by\n  intro hP\n  intro hPQ\n  exact hPQ hP",
+          "type_pretty": "(forall P : Prop, (forall Q : Prop, (#1 \u2192 ((#2 \u2192 #2) \u2192 #2))))",
+          "type_syntax": {
+            "binder_info": "default",
+            "body": {
+              "binder_info": "default",
+              "body": {
+                "args": [
+                  {
+                    "idx": 1,
+                    "type": "bvar"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "idx": 2,
+                            "type": "bvar"
+                          },
+                          {
+                            "idx": 2,
+                            "type": "bvar"
+                          }
+                        ],
+                        "op": "\u2192",
+                        "type": "op"
+                      },
+                      {
+                        "idx": 2,
+                        "type": "bvar"
+                      }
+                    ],
+                    "op": "\u2192",
+                    "type": "op"
+                  }
+                ],
+                "op": "\u2192",
+                "type": "op"
+              },
+              "domain": {
+                "name": "Prop",
+                "type": "sort"
+              },
+              "kind": "forall",
+              "name": "Q",
+              "type": "binder"
+            },
+            "domain": {
+              "name": "Prop",
+              "type": "sort"
+            },
+            "kind": "forall",
+            "name": "P",
+            "type": "binder"
+          }
+        }
+      ],
+      "id": "cmd-000000",
+      "index": 0,
+      "initialGoalId": "tac-000000-000003",
+      "kind": "Lean.Parser.Command.declaration",
+      "messages": [],
+      "range": {
+        "start": {
+          "byte_offset": 0,
+          "column": 0,
+          "line": 1
+        },
+        "stop": {
+          "byte_offset": 99,
+          "column": 14,
+          "line": 4
+        }
+      },
+      "tactics": [
+        {
+          "child_ids": [
+            "tac-000000-000001"
+          ],
+          "command_id": "cmd-000000",
+          "declaration_name": "mp_example",
+          "depth": 0,
+          "elaboration_matched": true,
+          "elaborator": "[anonymous]",
+          "goals_after": [],
+          "id": "tac-000000-000000",
+          "index_in_command": 0,
+          "is_user_facing": false,
+          "is_wrapper": true,
+          "range": {
+            "start": {
+              "byte_offset": 59,
+              "column": 53,
+              "line": 1
+            },
+            "stop": {
+              "byte_offset": 99,
+              "column": 14,
+              "line": 4
+            }
+          },
+          "role": "proof",
+          "sibling_count": 1,
+          "sibling_index": 0,
+          "syntaxRec": {
+            "children": [
+              {
+                "range": {
+                  "start": {
+                    "byte_offset": 59,
+                    "column": 53,
+                    "line": 1
+                  },
+                  "stop": {
+                    "byte_offset": 61,
+                    "column": 55,
+                    "line": 1
+                  }
+                },
+                "tag": "atom",
+                "value": "by"
+              },
+              {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "children": [
+                          {
+                            "children": [
+                              {
+                                "range": {
+                                  "start": {
+                                    "byte_offset": 64,
+                                    "column": 2,
+                                    "line": 2
+                                  },
+                                  "stop": {
+                                    "byte_offset": 69,
+                                    "column": 7,
+                                    "line": 2
+                                  }
+                                },
+                                "tag": "atom",
+                                "value": "intro"
+                              },
+                              {
+                                "children": [
+                                  {
+                                    "range": {
+                                      "start": {
+                                        "byte_offset": 70,
+                                        "column": 8,
+                                        "line": 2
+                                      },
+                                      "stop": {
+                                        "byte_offset": 72,
+                                        "column": 10,
+                                        "line": 2
+                                      }
+                                    },
+                                    "raw": "hP",
+                                    "tag": "ident",
+                                    "value": "hP"
+                                  }
+                                ],
+                                "kind": "null",
+                                "tag": "node"
+                              }
+                            ],
+                            "kind": "Lean.Parser.Tactic.intro",
+                            "tag": "node"
+                          },
+                          {
+                            "children": [],
+                            "kind": "null",
+                            "tag": "node"
+                          },
+                          {
+                            "children": [
+                              {
+                                "range": {
+                                  "start": {
+                                    "byte_offset": 75,
+                                    "column": 2,
+                                    "line": 3
+                                  },
+                                  "stop": {
+                                    "byte_offset": 80,
+                                    "column": 7,
+                                    "line": 3
+                                  }
+                                },
+                                "tag": "atom",
+                                "value": "intro"
+                              },
+                              {
+                                "children": [
+                                  {
+                                    "range": {
+                                      "start": {
+                                        "byte_offset": 81,
+                                        "column": 8,
+                                        "line": 3
+                                      },
+                                      "stop": {
+                                        "byte_offset": 84,
+                                        "column": 11,
+                                        "line": 3
+                                      }
+                                    },
+                                    "raw": "hPQ",
+                                    "tag": "ident",
+                                    "value": "hPQ"
+                                  }
+                                ],
+                                "kind": "null",
+                                "tag": "node"
+                              }
+                            ],
+                            "kind": "Lean.Parser.Tactic.intro",
+                            "tag": "node"
+                          },
+                          {
+                            "children": [],
+                            "kind": "null",
+                            "tag": "node"
+                          },
+                          {
+                            "children": [
+                              {
+                                "range": {
+                                  "start": {
+                                    "byte_offset": 87,
+                                    "column": 2,
+                                    "line": 4
+                                  },
+                                  "stop": {
+                                    "byte_offset": 92,
+                                    "column": 7,
+                                    "line": 4
+                                  }
+                                },
+                                "tag": "atom",
+                                "value": "exact"
+                              },
+                              {
+                                "children": [
+                                  {
+                                    "range": {
+                                      "start": {
+                                        "byte_offset": 93,
+                                        "column": 8,
+                                        "line": 4
+                                      },
+                                      "stop": {
+                                        "byte_offset": 96,
+                                        "column": 11,
+                                        "line": 4
+                                      }
+                                    },
+                                    "raw": "hPQ",
+                                    "tag": "ident",
+                                    "value": "hPQ"
+                                  },
+                                  {
+                                    "children": [
+                                      {
+                                        "range": {
+                                          "start": {
+                                            "byte_offset": 97,
+                                            "column": 12,
+                                            "line": 4
+                                          },
+                                          "stop": {
+                                            "byte_offset": 99,
+                                            "column": 14,
+                                            "line": 4
+                                          }
+                                        },
+                                        "raw": "hP",
+                                        "tag": "ident",
+                                        "value": "hP"
+                                      }
+                                    ],
+                                    "kind": "null",
+                                    "tag": "node"
+                                  }
+                                ],
+                                "kind": "Lean.Parser.Term.app",
+                                "tag": "node"
+                              }
+                            ],
+                            "kind": "Lean.Parser.Tactic.exact",
+                            "tag": "node"
+                          }
+                        ],
+                        "kind": "null",
+                        "tag": "node"
+                      }
+                    ],
+                    "kind": "Lean.Parser.Tactic.tacticSeq1Indented",
+                    "tag": "node"
+                  }
+                ],
+                "kind": "Lean.Parser.Tactic.tacticSeq",
+                "tag": "node"
+              }
+            ],
+            "kind": "Lean.Parser.Term.byTactic",
+            "tag": "node"
+          },
+          "syntax_kind": "Lean.Parser.Term.byTactic"
+        },
+        {
+          "child_ids": [
+            "tac-000000-000002"
+          ],
+          "command_id": "cmd-000000",
+          "declaration_name": "mp_example",
+          "depth": 1,
+          "elaboration_matched": true,
+          "elaborator": "Lean.Elab.Tactic.evalTacticSeq",
+          "goals_after": [],
+          "id": "tac-000000-000001",
+          "index_in_command": 1,
+          "is_user_facing": false,
+          "is_wrapper": true,
+          "parent_id": "tac-000000-000000",
+          "range": {
+            "start": {
+              "byte_offset": 64,
+              "column": 2,
+              "line": 2
+            },
+            "stop": {
+              "byte_offset": 99,
+              "column": 14,
+              "line": 4
+            }
+          },
+          "role": "sequence",
+          "sibling_count": 1,
+          "sibling_index": 0,
+          "syntaxRec": {
+            "children": [
+              {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "children": [
+                          {
+                            "range": {
+                              "start": {
+                                "byte_offset": 64,
+                                "column": 2,
+                                "line": 2
+                              },
+                              "stop": {
+                                "byte_offset": 69,
+                                "column": 7,
+                                "line": 2
+                              }
+                            },
+                            "tag": "atom",
+                            "value": "intro"
+                          },
+                          {
+                            "children": [
+                              {
+                                "range": {
+                                  "start": {
+                                    "byte_offset": 70,
+                                    "column": 8,
+                                    "line": 2
+                                  },
+                                  "stop": {
+                                    "byte_offset": 72,
+                                    "column": 10,
+                                    "line": 2
+                                  }
+                                },
+                                "raw": "hP",
+                                "tag": "ident",
+                                "value": "hP"
+                              }
+                            ],
+                            "kind": "null",
+                            "tag": "node"
+                          }
+                        ],
+                        "kind": "Lean.Parser.Tactic.intro",
+                        "tag": "node"
+                      },
+                      {
+                        "children": [],
+                        "kind": "null",
+                        "tag": "node"
+                      },
+                      {
+                        "children": [
+                          {
+                            "range": {
+                              "start": {
+                                "byte_offset": 75,
+                                "column": 2,
+                                "line": 3
+                              },
+                              "stop": {
+                                "byte_offset": 80,
+                                "column": 7,
+                                "line": 3
+                              }
+                            },
+                            "tag": "atom",
+                            "value": "intro"
+                          },
+                          {
+                            "children": [
+                              {
+                                "range": {
+                                  "start": {
+                                    "byte_offset": 81,
+                                    "column": 8,
+                                    "line": 3
+                                  },
+                                  "stop": {
+                                    "byte_offset": 84,
+                                    "column": 11,
+                                    "line": 3
+                                  }
+                                },
+                                "raw": "hPQ",
+                                "tag": "ident",
+                                "value": "hPQ"
+                              }
+                            ],
+                            "kind": "null",
+                            "tag": "node"
+                          }
+                        ],
+                        "kind": "Lean.Parser.Tactic.intro",
+                        "tag": "node"
+                      },
+                      {
+                        "children": [],
+                        "kind": "null",
+                        "tag": "node"
+                      },
+                      {
+                        "children": [
+                          {
+                            "range": {
+                              "start": {
+                                "byte_offset": 87,
+                                "column": 2,
+                                "line": 4
+                              },
+                              "stop": {
+                                "byte_offset": 92,
+                                "column": 7,
+                                "line": 4
+                              }
+                            },
+                            "tag": "atom",
+                            "value": "exact"
+                          },
+                          {
+                            "children": [
+                              {
+                                "range": {
+                                  "start": {
+                                    "byte_offset": 93,
+                                    "column": 8,
+                                    "line": 4
+                                  },
+                                  "stop": {
+                                    "byte_offset": 96,
+                                    "column": 11,
+                                    "line": 4
+                                  }
+                                },
+                                "raw": "hPQ",
+                                "tag": "ident",
+                                "value": "hPQ"
+                              },
+                              {
+                                "children": [
+                                  {
+                                    "range": {
+                                      "start": {
+                                        "byte_offset": 97,
+                                        "column": 12,
+                                        "line": 4
+                                      },
+                                      "stop": {
+                                        "byte_offset": 99,
+                                        "column": 14,
+                                        "line": 4
+                                      }
+                                    },
+                                    "raw": "hP",
+                                    "tag": "ident",
+                                    "value": "hP"
+                                  }
+                                ],
+                                "kind": "null",
+                                "tag": "node"
+                              }
+                            ],
+                            "kind": "Lean.Parser.Term.app",
+                            "tag": "node"
+                          }
+                        ],
+                        "kind": "Lean.Parser.Tactic.exact",
+                        "tag": "node"
+                      }
+                    ],
+                    "kind": "null",
+                    "tag": "node"
+                  }
+                ],
+                "kind": "Lean.Parser.Tactic.tacticSeq1Indented",
+                "tag": "node"
+              }
+            ],
+            "kind": "Lean.Parser.Tactic.tacticSeq",
+            "tag": "node"
+          },
+          "syntax_kind": "Lean.Parser.Tactic.tacticSeq"
+        },
+        {
+          "child_ids": [
+            "tac-000000-000003",
+            "tac-000000-000004",
+            "tac-000000-000005"
+          ],
+          "command_id": "cmd-000000",
+          "declaration_name": "mp_example",
+          "depth": 2,
+          "elaboration_matched": true,
+          "elaborator": "Lean.Elab.Tactic.evalTacticSeq1Indented",
+          "goals_after": [],
+          "id": "tac-000000-000002",
+          "index_in_command": 2,
+          "is_user_facing": false,
+          "is_wrapper": true,
+          "parent_id": "tac-000000-000001",
+          "range": {
+            "start": {
+              "byte_offset": 64,
+              "column": 2,
+              "line": 2
+            },
+            "stop": {
+              "byte_offset": 99,
+              "column": 14,
+              "line": 4
+            }
+          },
+          "role": "sequence",
+          "sibling_count": 1,
+          "sibling_index": 0,
+          "syntaxRec": {
+            "children": [
+              {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "range": {
+                          "start": {
+                            "byte_offset": 64,
+                            "column": 2,
+                            "line": 2
+                          },
+                          "stop": {
+                            "byte_offset": 69,
+                            "column": 7,
+                            "line": 2
+                          }
+                        },
+                        "tag": "atom",
+                        "value": "intro"
+                      },
+                      {
+                        "children": [
+                          {
+                            "range": {
+                              "start": {
+                                "byte_offset": 70,
+                                "column": 8,
+                                "line": 2
+                              },
+                              "stop": {
+                                "byte_offset": 72,
+                                "column": 10,
+                                "line": 2
+                              }
+                            },
+                            "raw": "hP",
+                            "tag": "ident",
+                            "value": "hP"
+                          }
+                        ],
+                        "kind": "null",
+                        "tag": "node"
+                      }
+                    ],
+                    "kind": "Lean.Parser.Tactic.intro",
+                    "tag": "node"
+                  },
+                  {
+                    "children": [],
+                    "kind": "null",
+                    "tag": "node"
+                  },
+                  {
+                    "children": [
+                      {
+                        "range": {
+                          "start": {
+                            "byte_offset": 75,
+                            "column": 2,
+                            "line": 3
+                          },
+                          "stop": {
+                            "byte_offset": 80,
+                            "column": 7,
+                            "line": 3
+                          }
+                        },
+                        "tag": "atom",
+                        "value": "intro"
+                      },
+                      {
+                        "children": [
+                          {
+                            "range": {
+                              "start": {
+                                "byte_offset": 81,
+                                "column": 8,
+                                "line": 3
+                              },
+                              "stop": {
+                                "byte_offset": 84,
+                                "column": 11,
+                                "line": 3
+                              }
+                            },
+                            "raw": "hPQ",
+                            "tag": "ident",
+                            "value": "hPQ"
+                          }
+                        ],
+                        "kind": "null",
+                        "tag": "node"
+                      }
+                    ],
+                    "kind": "Lean.Parser.Tactic.intro",
+                    "tag": "node"
+                  },
+                  {
+                    "children": [],
+                    "kind": "null",
+                    "tag": "node"
+                  },
+                  {
+                    "children": [
+                      {
+                        "range": {
+                          "start": {
+                            "byte_offset": 87,
+                            "column": 2,
+                            "line": 4
+                          },
+                          "stop": {
+                            "byte_offset": 92,
+                            "column": 7,
+                            "line": 4
+                          }
+                        },
+                        "tag": "atom",
+                        "value": "exact"
+                      },
+                      {
+                        "children": [
+                          {
+                            "range": {
+                              "start": {
+                                "byte_offset": 93,
+                                "column": 8,
+                                "line": 4
+                              },
+                              "stop": {
+                                "byte_offset": 96,
+                                "column": 11,
+                                "line": 4
+                              }
+                            },
+                            "raw": "hPQ",
+                            "tag": "ident",
+                            "value": "hPQ"
+                          },
+                          {
+                            "children": [
+                              {
+                                "range": {
+                                  "start": {
+                                    "byte_offset": 97,
+                                    "column": 12,
+                                    "line": 4
+                                  },
+                                  "stop": {
+                                    "byte_offset": 99,
+                                    "column": 14,
+                                    "line": 4
+                                  }
+                                },
+                                "raw": "hP",
+                                "tag": "ident",
+                                "value": "hP"
+                              }
+                            ],
+                            "kind": "null",
+                            "tag": "node"
+                          }
+                        ],
+                        "kind": "Lean.Parser.Term.app",
+                        "tag": "node"
+                      }
+                    ],
+                    "kind": "Lean.Parser.Tactic.exact",
+                    "tag": "node"
+                  }
+                ],
+                "kind": "null",
+                "tag": "node"
+              }
+            ],
+            "kind": "Lean.Parser.Tactic.tacticSeq1Indented",
+            "tag": "node"
+          },
+          "syntax_kind": "Lean.Parser.Tactic.tacticSeq1Indented"
+        },
+        {
+          "child_ids": [],
+          "command_id": "cmd-000000",
+          "declaration_name": "mp_example",
+          "depth": 3,
+          "elaboration_matched": true,
+          "elaborator": "Lean.Elab.Tactic.evalIntro",
+          "goals_after": [
+            {
+              "hypotheses": [
+                {
+                  "binder_info": "default",
+                  "fvar_id": "_uniq.13",
+                  "is_implementation_detail": false,
+                  "kind": "cdecl",
+                  "type_pretty": "Prop",
+                  "type_syntax": {
+                    "name": "Prop",
+                    "type": "sort"
+                  },
+                  "user_name": "P"
+                },
+                {
+                  "binder_info": "default",
+                  "fvar_id": "_uniq.14",
+                  "is_implementation_detail": false,
+                  "kind": "cdecl",
+                  "type_pretty": "Prop",
+                  "type_syntax": {
+                    "name": "Prop",
+                    "type": "sort"
+                  },
+                  "user_name": "Q"
+                },
+                {
+                  "binder_info": "default",
+                  "fvar_id": "_uniq.16",
+                  "is_implementation_detail": false,
+                  "kind": "cdecl",
+                  "type_pretty": "P",
+                  "type_syntax": {
+                    "name": "P",
+                    "type": "ident"
+                  },
+                  "user_name": "hP"
+                }
+              ],
+              "mvar_id": "_uniq.17",
+              "target_pretty": "((P \u2192 Q) \u2192 Q)",
+              "target_syntax": {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "name": "P",
+                        "type": "ident"
+                      },
+                      {
+                        "name": "Q",
+                        "type": "ident"
+                      }
+                    ],
+                    "op": "\u2192",
+                    "type": "op"
+                  },
+                  {
+                    "name": "Q",
+                    "type": "ident"
+                  }
+                ],
+                "op": "\u2192",
+                "type": "op"
+              }
+            }
+          ],
+          "goals_before": [
+            {
+              "hypotheses": [
+                {
+                  "binder_info": "default",
+                  "fvar_id": "_uniq.13",
+                  "is_implementation_detail": false,
+                  "kind": "cdecl",
+                  "type_pretty": "Prop",
+                  "type_syntax": {
+                    "name": "Prop",
+                    "type": "sort"
+                  },
+                  "user_name": "P"
+                },
+                {
+                  "binder_info": "default",
+                  "fvar_id": "_uniq.14",
+                  "is_implementation_detail": false,
+                  "kind": "cdecl",
+                  "type_pretty": "Prop",
+                  "type_syntax": {
+                    "name": "Prop",
+                    "type": "sort"
+                  },
+                  "user_name": "Q"
+                }
+              ],
+              "mvar_id": "_uniq.15",
+              "target_pretty": "(P \u2192 ((P \u2192 Q) \u2192 Q))",
+              "target_syntax": {
+                "args": [
+                  {
+                    "name": "P",
+                    "type": "ident"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "name": "P",
+                            "type": "ident"
+                          },
+                          {
+                            "name": "Q",
+                            "type": "ident"
+                          }
+                        ],
+                        "op": "\u2192",
+                        "type": "op"
+                      },
+                      {
+                        "name": "Q",
+                        "type": "ident"
+                      }
+                    ],
+                    "op": "\u2192",
+                    "type": "op"
+                  }
+                ],
+                "op": "\u2192",
+                "type": "op"
+              }
+            }
+          ],
+          "id": "tac-000000-000003",
+          "index_in_command": 3,
+          "is_user_facing": true,
+          "is_wrapper": false,
+          "next_sibling_id": "tac-000000-000004",
+          "parent_id": "tac-000000-000002",
+          "range": {
+            "start": {
+              "byte_offset": 64,
+              "column": 2,
+              "line": 2
+            },
+            "stop": {
+              "byte_offset": 72,
+              "column": 10,
+              "line": 2
+            }
+          },
+          "role": "tactic",
+          "sibling_count": 3,
+          "sibling_index": 0,
+          "syntaxRec": {
+            "children": [
+              {
+                "range": {
+                  "start": {
+                    "byte_offset": 64,
+                    "column": 2,
+                    "line": 2
+                  },
+                  "stop": {
+                    "byte_offset": 69,
+                    "column": 7,
+                    "line": 2
+                  }
+                },
+                "tag": "atom",
+                "value": "intro"
+              },
+              {
+                "children": [
+                  {
+                    "range": {
+                      "start": {
+                        "byte_offset": 70,
+                        "column": 8,
+                        "line": 2
+                      },
+                      "stop": {
+                        "byte_offset": 72,
+                        "column": 10,
+                        "line": 2
+                      }
+                    },
+                    "raw": "hP",
+                    "tag": "ident",
+                    "value": "hP"
+                  }
+                ],
+                "kind": "null",
+                "tag": "node"
+              }
+            ],
+            "kind": "Lean.Parser.Tactic.intro",
+            "tag": "node"
+          },
+          "syntax_kind": "Lean.Parser.Tactic.intro"
+        },
+        {
+          "child_ids": [],
+          "command_id": "cmd-000000",
+          "declaration_name": "mp_example",
+          "depth": 3,
+          "elaboration_matched": true,
+          "elaborator": "Lean.Elab.Tactic.evalIntro",
+          "goals_after": [
+            {
+              "hypotheses": [
+                {
+                  "binder_info": "default",
+                  "fvar_id": "_uniq.13",
+                  "is_implementation_detail": false,
+                  "kind": "cdecl",
+                  "type_pretty": "Prop",
+                  "type_syntax": {
+                    "name": "Prop",
+                    "type": "sort"
+                  },
+                  "user_name": "P"
+                },
+                {
+                  "binder_info": "default",
+                  "fvar_id": "_uniq.14",
+                  "is_implementation_detail": false,
+                  "kind": "cdecl",
+                  "type_pretty": "Prop",
+                  "type_syntax": {
+                    "name": "Prop",
+                    "type": "sort"
+                  },
+                  "user_name": "Q"
+                },
+                {
+                  "binder_info": "default",
+                  "fvar_id": "_uniq.16",
+                  "is_implementation_detail": false,
+                  "kind": "cdecl",
+                  "type_pretty": "P",
+                  "type_syntax": {
+                    "name": "P",
+                    "type": "ident"
+                  },
+                  "user_name": "hP"
+                },
+                {
+                  "binder_info": "default",
+                  "fvar_id": "_uniq.19",
+                  "is_implementation_detail": false,
+                  "kind": "cdecl",
+                  "type_pretty": "(P \u2192 Q)",
+                  "type_syntax": {
+                    "args": [
+                      {
+                        "name": "P",
+                        "type": "ident"
+                      },
+                      {
+                        "name": "Q",
+                        "type": "ident"
+                      }
+                    ],
+                    "op": "\u2192",
+                    "type": "op"
+                  },
+                  "user_name": "hPQ"
+                }
+              ],
+              "mvar_id": "_uniq.20",
+              "target_pretty": "Q",
+              "target_syntax": {
+                "name": "Q",
+                "type": "ident"
+              }
+            }
+          ],
+          "id": "tac-000000-000004",
+          "index_in_command": 4,
+          "is_user_facing": true,
+          "is_wrapper": false,
+          "next_sibling_id": "tac-000000-000005",
+          "parent_id": "tac-000000-000002",
+          "prev_sibling_id": "tac-000000-000003",
+          "range": {
+            "start": {
+              "byte_offset": 75,
+              "column": 2,
+              "line": 3
+            },
+            "stop": {
+              "byte_offset": 84,
+              "column": 11,
+              "line": 3
+            }
+          },
+          "role": "tactic",
+          "sibling_count": 3,
+          "sibling_index": 1,
+          "syntaxRec": {
+            "children": [
+              {
+                "range": {
+                  "start": {
+                    "byte_offset": 75,
+                    "column": 2,
+                    "line": 3
+                  },
+                  "stop": {
+                    "byte_offset": 80,
+                    "column": 7,
+                    "line": 3
+                  }
+                },
+                "tag": "atom",
+                "value": "intro"
+              },
+              {
+                "children": [
+                  {
+                    "range": {
+                      "start": {
+                        "byte_offset": 81,
+                        "column": 8,
+                        "line": 3
+                      },
+                      "stop": {
+                        "byte_offset": 84,
+                        "column": 11,
+                        "line": 3
+                      }
+                    },
+                    "raw": "hPQ",
+                    "tag": "ident",
+                    "value": "hPQ"
+                  }
+                ],
+                "kind": "null",
+                "tag": "node"
+              }
+            ],
+            "kind": "Lean.Parser.Tactic.intro",
+            "tag": "node"
+          },
+          "syntax_kind": "Lean.Parser.Tactic.intro"
+        },
+        {
+          "child_ids": [],
+          "command_id": "cmd-000000",
+          "declaration_name": "mp_example",
+          "depth": 3,
+          "elaboration_matched": true,
+          "elaborator": "Lean.Elab.Tactic.evalExact",
+          "goals_after": [],
+          "id": "tac-000000-000005",
+          "index_in_command": 5,
+          "is_user_facing": true,
+          "is_wrapper": false,
+          "parent_id": "tac-000000-000002",
+          "prev_sibling_id": "tac-000000-000004",
+          "range": {
+            "start": {
+              "byte_offset": 87,
+              "column": 2,
+              "line": 4
+            },
+            "stop": {
+              "byte_offset": 99,
+              "column": 14,
+              "line": 4
+            }
+          },
+          "role": "tactic",
+          "sibling_count": 3,
+          "sibling_index": 2,
+          "syntaxRec": {
+            "children": [
+              {
+                "range": {
+                  "start": {
+                    "byte_offset": 87,
+                    "column": 2,
+                    "line": 4
+                  },
+                  "stop": {
+                    "byte_offset": 92,
+                    "column": 7,
+                    "line": 4
+                  }
+                },
+                "tag": "atom",
+                "value": "exact"
+              },
+              {
+                "children": [
+                  {
+                    "range": {
+                      "start": {
+                        "byte_offset": 93,
+                        "column": 8,
+                        "line": 4
+                      },
+                      "stop": {
+                        "byte_offset": 96,
+                        "column": 11,
+                        "line": 4
+                      }
+                    },
+                    "raw": "hPQ",
+                    "tag": "ident",
+                    "value": "hPQ"
+                  },
+                  {
+                    "children": [
+                      {
+                        "range": {
+                          "start": {
+                            "byte_offset": 97,
+                            "column": 12,
+                            "line": 4
+                          },
+                          "stop": {
+                            "byte_offset": 99,
+                            "column": 14,
+                            "line": 4
+                          }
+                        },
+                        "raw": "hP",
+                        "tag": "ident",
+                        "value": "hP"
+                      }
+                    ],
+                    "kind": "null",
+                    "tag": "node"
+                  }
+                ],
+                "kind": "Lean.Parser.Term.app",
+                "tag": "node"
+              }
+            ],
+            "kind": "Lean.Parser.Tactic.exact",
+            "tag": "node"
+          },
+          "syntax_kind": "Lean.Parser.Tactic.exact"
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "module_name": "tests.fixtures.mp_example",
+    "packages": [],
+    "project_root": ".",
+    "source_file": "tests/fixtures/mp_example.lean",
+    "source_file_relative": "tests/fixtures/mp_example.lean"
+  },
+  "summary": {
+    "command_count": 1,
+    "declaration_count": 1,
+    "error_count": 0,
+    "module_name": "tests.fixtures.mp_example",
+    "source_file": "tests/fixtures/mp_example.lean",
+    "status": "ok",
+    "tactic_count": 6
+  }
+}

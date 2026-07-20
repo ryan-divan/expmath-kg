@@ -31,6 +31,10 @@ IMPORT_CYPHER_FILES = [
     "latex_import.cypher"
 ]
 
+IMPORT_CYPHER_FILES_MERGED = [
+    "latex_import_merged.cypher"
+]
+
 POSTPROCESS_CYPHER_FILES = [
     "latex_relabel.cypher"
 ]
@@ -75,6 +79,43 @@ def export(URI, AUTH, DATABASE, kg_json_path, tex_path, provenance_json_path):
 
             for query in import_queries:
                 result = session.run(query, doc=parsed_data, keepKinds=KEEP_KINDS, tex=tex, provenance=provenance_data)
+                print(result.single())
+            print("Data inserted into Neo4j successfully.")
+
+# Imports a single KG JSON built from a latex-dump-merge bundle of several
+# source files (produced with `latex-kg --project-root-file <root file>` on
+# the merged dump). tex_paths/provenance_json_paths must be given in the same
+# order the files were passed to latex-dump-merge.
+def export_multi(URI, AUTH, DATABASE, kg_json_path, tex_paths, provenance_json_paths):
+    import_queries = []
+
+    for file in IMPORT_CYPHER_FILES_MERGED:
+        with open(CYPHER_DIR / "latex" / "import" / file, "r", encoding="utf-8") as f:
+            import_queries.append(f.read())
+
+    with open(kg_json_path, "r", encoding="utf-8") as f:
+        parsed_data = json.load(f)
+
+    tex_by_ns = {}
+    provenance_list = []
+    for tex_path, provenance_json_path in zip(tex_paths, provenance_json_paths):
+        with open(provenance_json_path, "r", encoding="utf-8") as f:
+            provenance_data = json.load(f)
+
+        ns = provenance_data["hash"][:12]
+        provenance_data["ns"] = ns
+        provenance_list.append(provenance_data)
+
+        with open(tex_path, "r", encoding="utf-8") as f:
+            tex_by_ns[ns] = f.read().splitlines()
+
+    with GraphDatabase.driver(URI, auth=AUTH) as driver:
+        with driver.session(database=DATABASE) as session:
+            for constraint in CONSTRAINTS:
+                session.run(constraint).consume()
+
+            for query in import_queries:
+                result = session.run(query, doc=parsed_data, keepKinds=KEEP_KINDS, texByNs=tex_by_ns, provenance=provenance_list)
                 print(result.single())
             print("Data inserted into Neo4j successfully.")
 

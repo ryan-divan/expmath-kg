@@ -12,4 +12,5 @@ supportInterpreter = true
 
 [[lean_exe]]
 name = "lean-kg-test"
-root = "Tests.Main"
+root = "tests.Main"
+supportInterpreter = true
