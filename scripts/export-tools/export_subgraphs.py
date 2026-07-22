@@ -2,10 +2,10 @@
 Export NaturalLanguageEntity-centered subgraphs from Neo4j as JSON.
 
 A "subgraph" here = one NaturalLanguageEntity (NLE) plus every
-FormalLanguageEntity (FLE) that FORMALIZES it (excluding trivial
-groups of size 1), plus any DEPENDS_ON edges between LeanDeclarations
-within that same FLE group, plus the full :CONTAINS subgraph rooted at
-the NLE (e.g. surrounding sections/sub-statements).
+FormalLanguageEntity (FLE) that FORMALIZES it (including groups of
+size 1), plus any DEPENDS_ON edges between LeanDeclarations within
+that same FLE group, plus the full :CONTAINS subgraph rooted at the
+NLE (e.g. surrounding sections/sub-statements).
 
 Note: subgraphs are NOT guaranteed disjoint -- an FLE that formalizes
 multiple NLEs will appear in more than one subgraph.
@@ -30,8 +30,7 @@ DATABASE = os.environ["NEO4J_DATABASE"]
 
 QUERY = """
 MATCH (b:NaturalLanguageEntity)<-[:FORMALIZES]-(f:FormalLanguageEntity)
-WITH b, collect(DISTINCT f) AS fs, count(DISTINCT f) AS groupSize
-WHERE groupSize > 1
+WITH b, collect(DISTINCT f) AS fs
 UNWIND fs AS f
 MATCH (f)-[r:FORMALIZES]->(b)
 WITH b, fs, collect(r) AS formalizesRels
