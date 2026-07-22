@@ -77,7 +77,7 @@ partial def exprToJson : ExprRecord → Json
   | .forall_ bn bi d b => fieldsToJson [("type", jstr "forall"), ("binder_name", jstr bn), ("binder_info", jstr bi),
                         ("domain", exprToJson d), ("body", exprToJson b)]
   | .letE n t v b  => fieldsToJson [("type", jstr "let"), ("name", jstr n),
-                        ("type", exprToJson t), ("value", exprToJson v), ("body", exprToJson b)]
+                        ("decl_type", exprToJson t), ("value", exprToJson v), ("body", exprToJson b)]
   | .litNat n      => fieldsToJson [("type", jstr "lit_nat"), ("value", jnat n)]
   | .litStr s      => fieldsToJson [("type", jstr "lit_str"), ("value", jstr s)]
   | .mdata k e     => fieldsToJson [("type", jstr "mdata"), ("key", jstr k), ("expr", exprToJson e)]
