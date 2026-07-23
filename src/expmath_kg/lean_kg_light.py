@@ -119,6 +119,12 @@ def export(URI, AUTH, DATABASE, kg_json_path):
         if isinstance(name, str) and len(name) > MAX_INDEXED_NAME_LEN:
             declaration["name"] = name[:MAX_INDEXED_NAME_LEN]
 
+        for ref_attr in ("dependency_refs", "proof_dependency_refs"):
+            for ref in declaration.get(ref_attr) or []:
+                ref_name = ref.get("name") if isinstance(ref, dict) else None
+                if isinstance(ref_name, str) and len(ref_name) > MAX_INDEXED_NAME_LEN:
+                    ref["name"] = ref_name[:MAX_INDEXED_NAME_LEN]
+
     moduleName = metadata.get("module_name", "__unknown_module__")
 
     with GraphDatabase.driver(URI, auth=AUTH) as driver:
