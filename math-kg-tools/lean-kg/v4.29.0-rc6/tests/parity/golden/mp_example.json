@@ -12,6 +12,7 @@
           "kind": "theorem",
           "level_params": [],
           "name": "mp_example",
+          "proof": ":= by\n  intro hP\n  intro hPQ\n  exact hPQ hP",
           "proof_dependencies": [],
           "proof_dependency_refs": [],
           "range": {
@@ -27,6 +28,7 @@
             }
           },
           "source": "theorem mp_example (P Q : Prop) : P \u2192 (P \u2192 Q) \u2192 Q := by\n  intro hP\n  intro hPQ\n  exact hPQ hP",
+          "statement": "theorem mp_example (P Q : Prop) : P \u2192 (P \u2192 Q) \u2192 Q ",
           "type_pretty": "(forall P : Prop, (forall Q : Prop, (#1 \u2192 ((#2 \u2192 #2) \u2192 #2))))",
           "type_syntax": {
             "binder_info": "default",

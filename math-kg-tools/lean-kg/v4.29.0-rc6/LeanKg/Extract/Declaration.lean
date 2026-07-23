@@ -128,6 +128,37 @@ def valueOf? : ConstantInfo → Option Expr
   | .opaqueInfo o => some o.value
   | _             => none
 
+-- ---------------------------------------------------------------------------
+-- Statement/proof source split - locate the declaration's *value* syntax
+-- node (`:= expr`, `| pat => expr` equations, or `where field := ..`) within
+-- the command's Syntax, so the surrounding source text can be sliced into
+-- "everything before it" (the statement, as written) and the node's own text
+-- (the proof/definition body, as written).
+--
+-- Only attempted when the command contains exactly one such node. A command
+-- can introduce more than one declaration (e.g. `mutual` blocks), and there
+-- is no reliable way to attribute a given value node to a specific name in
+-- that case, so callers should fall back to treating the whole command
+-- source as the statement with no proof, matching prior behaviour.
+-- ---------------------------------------------------------------------------
+
+private def declValKinds : Array Lean.SyntaxNodeKind :=
+  #[`Lean.Parser.Command.declValSimple,
+    `Lean.Parser.Command.declValEqns,
+    `Lean.Parser.Command.whereStructInst]
+
+private partial def collectNodesOfKinds (kinds : Array Lean.SyntaxNodeKind) :
+    Syntax → Array Syntax
+  | stx@(.node _ kind args) =>
+    let acc := if kinds.contains kind then #[stx] else #[]
+    args.foldl (fun acc s => acc ++ collectNodesOfKinds kinds s) acc
+  | _ => #[]
+
+def findDeclValNode? (cmdStx : Syntax) : Option Syntax :=
+  match collectNodesOfKinds declValKinds cmdStx with
+  | #[node] => some node
+  | _       => none
+
 def extractProofDependencies (selfName : Name) (value : Expr) : Array String :=
   (collectDeps value {}).toList.filter (fun n => n ≠ selfName && !isGenerated n)
     |>.map (·.toString) |>.toArray
@@ -172,6 +203,8 @@ def extractDeclaration
     (includeExprs  : Bool := false)
     (declRange?    : Option SourceRange := none)
     (declSource?   : Option String := none)
+    (statementSource? : Option String := none)
+    (proofSource?     : Option String := none)
     : IO DeclarationRecord := do
   let typeSyntax := toSurfaceExprRecord env {} ci.type
   let typePretty ←
@@ -209,6 +242,8 @@ def extractDeclaration
     kind          := constantKind ci
     range?        := declRange?
     source?       := declSource?
+    statementSource? := statementSource?
+    proofSource?      := proofSource?
     docString?    := docString?
     attributes    := #[]
     isGenerated   := isGenerated name

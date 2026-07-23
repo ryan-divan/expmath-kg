@@ -1,20 +1,17 @@
 // Query parameters:
-//  
-// :param doc => parsed JSON object from latex-kg
-// :param keepKinds => list of entity kinds to be preserved by the KG 
+//
+// :param relations => doc.relations from latex-kg
+// :param danglingRefs => doc.dangling_refs from latex-kg
+// :param keepKinds => list of entity kinds to be preserved by the KG
+// :param provenance => provenance object for this document
+// :param entityIds => ids of every entity in doc.entities (RawEntity/Entity
+//                      nodes for these must already exist - see ../entities.cypher)
 
-WITH $doc AS doc, $keepKinds AS keepKinds,  coalesce($tex, []) as tex, $provenance as provenance
-
-// Unwind all raw entities from the document
-CALL (doc) {
-  UNWIND doc.entities AS entity
-  MERGE (e:RawEntity {id: entity.id})
-  SET e += entity
-}
+WITH $relations AS relations, $danglingRefs AS danglingRefs, $keepKinds AS keepKinds, $provenance AS provenance, $entityIds AS entityIds
 
 // Extract all containment relations
-CALL (doc) {
-  UNWIND [r IN doc.relations WHERE r.kind = "contains"] AS r
+CALL (relations) {
+  UNWIND [r IN relations WHERE r.kind = "contains"] AS r
   OPTIONAL MATCH (parent:RawEntity {id: r.`from`})
   OPTIONAL MATCH (child:RawEntity {id: r.`to`})
   WITH r, parent, child
@@ -23,61 +20,12 @@ CALL (doc) {
   RETURN count(*) AS raw_contains_edges
 }
 
-CALL (doc) {
-  UNWIND [r IN doc.relations WHERE r.kind = "contains"] AS r
+CALL (relations) {
+  UNWIND [r IN relations WHERE r.kind = "contains"] AS r
   OPTIONAL MATCH (parent:RawEntity {id: r.`from`})
   OPTIONAL MATCH (child:RawEntity {id: r.`to`})
   WITH r WHERE parent IS NULL OR child IS NULL
   RETURN count(r) AS raw_contains_edges_skipped
-}
-
-// Filter nodes to keep only those specified in keepKinds
-CALL (doc, keepKinds, tex) {
-  UNWIND doc.entities AS e
-  WITH e, keepKinds, tex
-  WHERE e.kind IN keepKinds
-
-  // Extract the source_tex for each kept entity
-  WITH e,
-       tex,
-       CASE WHEN e.start IS NULL THEN null ELSE e.start[0] END AS sl,
-       CASE WHEN e.start IS NULL THEN null ELSE e.start[1] END AS sc,
-       CASE WHEN e.end IS NULL THEN null ELSE e.end[0] END AS el,
-       CASE WHEN e.end IS NULL THEN null ELSE e.end[1] END AS ec
-
-  WITH e,
-       sl, sc, el, ec,
-       CASE
-         WHEN sl IS NULL
-           OR sc IS NULL
-           OR el IS NULL
-           OR ec IS NULL
-           OR sl < 0
-           OR el < sl
-           OR el >= size(tex)
-         THEN null
-
-         WHEN sl = el
-         THEN substring(tex[sl], sc, ec - sc)
-
-         WHEN el = sl + 1
-         THEN substring(tex[sl], sc)
-              + "\n"
-              + substring(tex[el], 0, ec)
-
-         ELSE substring(tex[sl], sc)
-              + "\n"
-              + string.join(tex[(sl + 1)..el], "\n")
-              + "\n"
-              + substring(tex[el], 0, ec)
-       END AS source_tex
-
-  MERGE (n:Entity {id: e.id})
-  SET n:NaturalLanguageEntity
-  SET n += e
-  // Content field to be set downstream
-  SET n.content = source_tex
-  RETURN count(n) AS final_nodes
 }
 
 // Imbue document node with provenance information
@@ -96,7 +44,7 @@ CALL (provenance) {
 }
 
 // Finds Lean references in the LaTeX source and stores them in the `lean_refs` property of the corresponding Entity nodes
-CALL (doc, keepKinds) {
+CALL (keepKinds) {
   MATCH (srcRaw:RawEntity)
   WHERE srcRaw.subkind = "lean"
   WITH srcRaw, keepKinds, coalesce(srcRaw.content, "") AS content
@@ -157,11 +105,11 @@ CALL (doc, keepKinds) {
 }
 
 // Finds uses references in the LaTeX source and stores them in the `uses` property of the corresponding Entity nodes
-CALL (doc, keepKinds) {
+CALL (keepKinds) {
   MATCH (srcRaw:RawEntity)
   WHERE srcRaw.subkind = "uses"
   WITH srcRaw, keepKinds, coalesce(srcRaw.content, "") AS content
-  
+
   // Find closest kept ancestor of the source raw entity
   CALL (srcRaw, keepKinds) {
     MATCH p = (srcKept:RawEntity)-[:RAW_CONTAINS*0..]->(srcRaw)
@@ -230,8 +178,8 @@ CALL (keepKinds) {
 }
 
 // Lift REFERS_TO edges from raw entities to filtered entities
-CALL (doc, keepKinds) {
-  UNWIND [r IN doc.relations WHERE r.kind = "refers_to"] AS r
+CALL (relations, keepKinds) {
+  UNWIND [r IN relations WHERE r.kind = "refers_to"] AS r
 
   OPTIONAL MATCH (srcRaw:RawEntity {id: r.`from`})
   OPTIONAL MATCH (dstRaw:RawEntity {id: r.`to`})
@@ -296,8 +244,8 @@ CALL (doc, keepKinds) {
   RETURN count(rel) AS lifted_refers_to_edges
 }
 
-CALL (doc, keepKinds) {
-  UNWIND [r IN doc.relations WHERE r.kind = "refers_to"] AS r
+CALL (relations) {
+  UNWIND [r IN relations WHERE r.kind = "refers_to"] AS r
   OPTIONAL MATCH (srcRaw:RawEntity {id: r.`from`})
   OPTIONAL MATCH (dstRaw:RawEntity {id: r.`to`})
   WITH r WHERE srcRaw IS NULL OR dstRaw IS NULL
@@ -305,8 +253,8 @@ CALL (doc, keepKinds) {
 }
 
 // Preserves dangling references
-CALL (doc, keepKinds) {
-  UNWIND coalesce(doc.dangling_refs, []) AS d
+CALL (danglingRefs, keepKinds) {
+  UNWIND coalesce(danglingRefs, []) AS d
 
   OPTIONAL MATCH (srcRaw:RawEntity {id: d.`from`})
   WITH d, srcRaw
@@ -349,7 +297,7 @@ CALL (doc, keepKinds) {
 }
 
 // Resolves dangling references to existing nodes if possible
-CALL (doc) {
+CALL () {
   MATCH (src:Entity)-[ur:UNRESOLVED_REFERS_TO]->(u:UnresolvedLabel)
 
   MATCH (dst:Entity)
@@ -394,7 +342,7 @@ CALL (doc) {
 }
 
 // Remove UnresolvedLabel nodes that no longer have pending unresolved refs
-CALL (doc) {
+CALL () {
   MATCH (u:UnresolvedLabel)
   WHERE NOT EXISTS {
     MATCH (:Entity)-[:UNRESOLVED_REFERS_TO]->(u)
@@ -405,9 +353,9 @@ CALL (doc) {
 }
 
 // Remove unfiltered nodes and their edges
-CALL (doc) {
-  UNWIND doc.entities AS e
-  OPTIONAL MATCH (raw:RawEntity {id: e.id})
+CALL (entityIds) {
+  UNWIND entityIds AS id
+  OPTIONAL MATCH (raw:RawEntity {id: id})
   WITH raw WHERE raw IS NOT NULL
   DETACH DELETE raw
   RETURN count(raw) AS raw_entities_deleted
@@ -415,13 +363,14 @@ CALL (doc) {
 
 // Return summary of the operations, including diagnostics on skipped/dangling data
 RETURN
-  final_nodes,
   final_contains_edges,
   lifted_refers_to_edges,
   refers_to_edges_skipped_missing_raw,
   lean_refs_extracted,
+  uses_extracted,
   unresolved_refs_imported,
   unresolved_refs_resolved,
   unresolved_label_nodes_deleted,
   raw_contains_edges,
-  raw_contains_edges_skipped;
+  raw_contains_edges_skipped,
+  raw_entities_deleted;

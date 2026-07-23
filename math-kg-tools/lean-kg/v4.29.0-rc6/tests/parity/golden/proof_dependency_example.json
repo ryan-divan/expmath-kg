@@ -39,6 +39,7 @@
           "kind": "theorem",
           "level_params": [],
           "name": "apply_example",
+          "proof": ":= by\n  apply Nat.zero_le",
           "proof_dependencies": [
             "Nat.zero_le",
             "Nat"
@@ -66,6 +67,7 @@
             }
           },
           "source": "theorem apply_example (n : Nat) : 0 \u2264 n := by\n  apply Nat.zero_le",
+          "statement": "theorem apply_example (n : Nat) : 0 \u2264 n ",
           "type_pretty": "(forall n : Nat, ((OfNat.ofNat Nat 0 (instOfNatNat 0)) \u2264 #0))",
           "type_syntax": {
             "binder_info": "default",
@@ -597,6 +599,7 @@
           "kind": "theorem",
           "level_params": [],
           "name": "exact_example",
+          "proof": ":= Nat.zero_le n",
           "proof_dependencies": [
             "Nat.zero_le",
             "Nat"
@@ -624,6 +627,7 @@
             }
           },
           "source": "theorem exact_example (n : Nat) : 0 \u2264 n := Nat.zero_le n",
+          "statement": "theorem exact_example (n : Nat) : 0 \u2264 n ",
           "type_pretty": "(forall n : Nat, ((OfNat.ofNat Nat 0 (instOfNatNat 0)) \u2264 #0))",
           "type_syntax": {
             "binder_info": "default",

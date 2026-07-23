@@ -35,6 +35,11 @@ CALL (moduleName, c, d, commandId, declarationId) {
     decl.kind = d.kind,
     decl.module = moduleName,
     decl.doc_string = d.doc_string,
+    decl.type_syntax =
+      CASE
+        WHEN d.type_syntax IS NULL THEN null
+        ELSE apoc.convert.toJson(d.type_syntax)
+      END,
 
     // fully qualified name, including module prefix if not already present
     decl.fqname =
@@ -58,6 +63,8 @@ CALL (moduleName, c, d, commandId, declarationId) {
 
     decl.dependency_count = size(coalesce(d.dependency_refs, [])) + size(coalesce(d.proof_dependency_refs, [])),
     decl.content = d.source,
+    decl.statement = coalesce(d.statement, d.source),
+    decl.proof = d.proof,
 
     // Approximate declaration range by containing command range.
     decl.start_line = c.range.start.line,

@@ -24,6 +24,7 @@
           "kind": "def",
           "level_params": [],
           "name": "test_and",
+          "proof": ":= \u27e8trivial, trivial\u27e9",
           "proof_dependencies": [
             "trivial",
             "And.intro",
@@ -58,6 +59,7 @@
           "reducibility": "regular(1)",
           "safety": "safe",
           "source": "def test_and : True \u2227 True := \u27e8trivial, trivial\u27e9",
+          "statement": "def test_and : True \u2227 True ",
           "type_pretty": "(True \u2227 True)",
           "type_syntax": {
             "args": [
@@ -124,6 +126,7 @@
           "kind": "def",
           "level_params": [],
           "name": "test_or",
+          "proof": ":= Or.inl trivial",
           "proof_dependencies": [
             "False",
             "trivial",
@@ -163,6 +166,7 @@
           "reducibility": "regular(1)",
           "safety": "safe",
           "source": "def test_or : True \u2228 False := Or.inl trivial",
+          "statement": "def test_or : True \u2228 False ",
           "type_pretty": "(True \u2228 False)",
           "type_syntax": {
             "args": [
@@ -234,6 +238,7 @@
           "kind": "theorem",
           "level_params": [],
           "name": "test_eq",
+          "proof": ":= rfl",
           "proof_dependencies": [
             "instOfNatNat",
             "Nat",
@@ -271,6 +276,7 @@
             }
           },
           "source": "theorem test_eq : (1 : Nat) = 1 := rfl",
+          "statement": "theorem test_eq : (1 : Nat) = 1 ",
           "type_pretty": "((OfNat.ofNat Nat 1 (instOfNatNat 1)) = (OfNat.ofNat Nat 1 (instOfNatNat 1)))",
           "type_syntax": {
             "args": [

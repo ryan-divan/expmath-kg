@@ -126,6 +126,11 @@ CALL (doc, m, moduleName) {
     decl.name = d.name,
     decl.kind = d.kind,
     decl.module = moduleName,
+    decl.type_syntax =
+      CASE
+        WHEN d.type_syntax IS NULL THEN null
+        ELSE apoc.convert.toJson(d.type_syntax)
+      END,
 
     // fully qualified name, including module prefix if not already present
     decl.fqname =

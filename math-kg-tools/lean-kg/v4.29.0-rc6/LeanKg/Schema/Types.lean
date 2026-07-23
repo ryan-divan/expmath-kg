@@ -174,6 +174,13 @@ structure DeclarationRecord where
   kind         : String    -- "theorem" | "def" | "axiom" | "opaque" | "inductive" | "ctor" | "recursor" | "quot" | "unknown"
   range?       : Option SourceRange
   source?      : Option String
+  -- Source-text slice up to (not including) the declaration's value node
+  -- (`:=`/equations/`where`), and the value node's own slice. Only split
+  -- when the command contains exactly one such node - see
+  -- `Declaration.findDeclValNode?`. Otherwise `statementSource?` falls back
+  -- to the full `source?` and `proofSource?` is `none`.
+  statementSource? : Option String := none
+  proofSource?     : Option String := none
   docString?   : Option String
   attributes   : Array String
   isGenerated  : Bool

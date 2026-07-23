@@ -19,6 +19,7 @@
           "kind": "theorem",
           "level_params": [],
           "name": "ctor_test",
+          "proof": ":= by\n  constructor\n  \u00b7 exact h.right\n  \u00b7 exact h.left",
           "proof_dependencies": [
             "And",
             "And.right",
@@ -56,6 +57,7 @@
             }
           },
           "source": "theorem ctor_test (P Q : Prop) (h : And P Q) : And Q P := by\n  constructor\n  \u00b7 exact h.right\n  \u00b7 exact h.left",
+          "statement": "theorem ctor_test (P Q : Prop) (h : And P Q) : And Q P ",
           "type_pretty": "(forall P : Prop, (forall Q : Prop, ((#1 \u2227 #0) \u2192 (#1 \u2227 #2))))",
           "type_syntax": {
             "binder_info": "default",
@@ -216,32 +218,20 @@
                               {
                                 "children": [
                                   {
-                                    "children": [
-                                      {
-                                        "children": [
-                                          {
-                                            "range": {
-                                              "start": {
-                                                "byte_offset": 148,
-                                                "column": 2,
-                                                "line": 4
-                                              },
-                                              "stop": {
-                                                "byte_offset": 150,
-                                                "column": 3,
-                                                "line": 4
-                                              }
-                                            },
-                                            "tag": "atom",
-                                            "value": "\u00b7"
-                                          }
-                                        ],
-                                        "kind": "token.\u00ab\u00b7 \u00bb",
-                                        "tag": "node"
+                                    "range": {
+                                      "start": {
+                                        "byte_offset": 148,
+                                        "column": 2,
+                                        "line": 4
+                                      },
+                                      "stop": {
+                                        "byte_offset": 150,
+                                        "column": 3,
+                                        "line": 4
                                       }
-                                    ],
-                                    "kind": "patternIgnore",
-                                    "tag": "node"
+                                    },
+                                    "tag": "atom",
+                                    "value": "\u00b7"
                                   }
                                 ],
                                 "kind": "Lean.cdotTk",
@@ -318,32 +308,20 @@
                               {
                                 "children": [
                                   {
-                                    "children": [
-                                      {
-                                        "children": [
-                                          {
-                                            "range": {
-                                              "start": {
-                                                "byte_offset": 167,
-                                                "column": 2,
-                                                "line": 5
-                                              },
-                                              "stop": {
-                                                "byte_offset": 169,
-                                                "column": 3,
-                                                "line": 5
-                                              }
-                                            },
-                                            "tag": "atom",
-                                            "value": "\u00b7"
-                                          }
-                                        ],
-                                        "kind": "token.\u00ab\u00b7 \u00bb",
-                                        "tag": "node"
+                                    "range": {
+                                      "start": {
+                                        "byte_offset": 167,
+                                        "column": 2,
+                                        "line": 5
+                                      },
+                                      "stop": {
+                                        "byte_offset": 169,
+                                        "column": 3,
+                                        "line": 5
                                       }
-                                    ],
-                                    "kind": "patternIgnore",
-                                    "tag": "node"
+                                    },
+                                    "tag": "atom",
+                                    "value": "\u00b7"
                                   }
                                 ],
                                 "kind": "Lean.cdotTk",
@@ -496,32 +474,20 @@
                           {
                             "children": [
                               {
-                                "children": [
-                                  {
-                                    "children": [
-                                      {
-                                        "range": {
-                                          "start": {
-                                            "byte_offset": 148,
-                                            "column": 2,
-                                            "line": 4
-                                          },
-                                          "stop": {
-                                            "byte_offset": 150,
-                                            "column": 3,
-                                            "line": 4
-                                          }
-                                        },
-                                        "tag": "atom",
-                                        "value": "\u00b7"
-                                      }
-                                    ],
-                                    "kind": "token.\u00ab\u00b7 \u00bb",
-                                    "tag": "node"
+                                "range": {
+                                  "start": {
+                                    "byte_offset": 148,
+                                    "column": 2,
+                                    "line": 4
+                                  },
+                                  "stop": {
+                                    "byte_offset": 150,
+                                    "column": 3,
+                                    "line": 4
                                   }
-                                ],
-                                "kind": "patternIgnore",
-                                "tag": "node"
+                                },
+                                "tag": "atom",
+                                "value": "\u00b7"
                               }
                             ],
                             "kind": "Lean.cdotTk",
@@ -598,32 +564,20 @@
                           {
                             "children": [
                               {
-                                "children": [
-                                  {
-                                    "children": [
-                                      {
-                                        "range": {
-                                          "start": {
-                                            "byte_offset": 167,
-                                            "column": 2,
-                                            "line": 5
-                                          },
-                                          "stop": {
-                                            "byte_offset": 169,
-                                            "column": 3,
-                                            "line": 5
-                                          }
-                                        },
-                                        "tag": "atom",
-                                        "value": "\u00b7"
-                                      }
-                                    ],
-                                    "kind": "token.\u00ab\u00b7 \u00bb",
-                                    "tag": "node"
+                                "range": {
+                                  "start": {
+                                    "byte_offset": 167,
+                                    "column": 2,
+                                    "line": 5
+                                  },
+                                  "stop": {
+                                    "byte_offset": 169,
+                                    "column": 3,
+                                    "line": 5
                                   }
-                                ],
-                                "kind": "patternIgnore",
-                                "tag": "node"
+                                },
+                                "tag": "atom",
+                                "value": "\u00b7"
                               }
                             ],
                             "kind": "Lean.cdotTk",
@@ -772,32 +726,20 @@
                       {
                         "children": [
                           {
-                            "children": [
-                              {
-                                "children": [
-                                  {
-                                    "range": {
-                                      "start": {
-                                        "byte_offset": 148,
-                                        "column": 2,
-                                        "line": 4
-                                      },
-                                      "stop": {
-                                        "byte_offset": 150,
-                                        "column": 3,
-                                        "line": 4
-                                      }
-                                    },
-                                    "tag": "atom",
-                                    "value": "\u00b7"
-                                  }
-                                ],
-                                "kind": "token.\u00ab\u00b7 \u00bb",
-                                "tag": "node"
+                            "range": {
+                              "start": {
+                                "byte_offset": 148,
+                                "column": 2,
+                                "line": 4
+                              },
+                              "stop": {
+                                "byte_offset": 150,
+                                "column": 3,
+                                "line": 4
                               }
-                            ],
-                            "kind": "patternIgnore",
-                            "tag": "node"
+                            },
+                            "tag": "atom",
+                            "value": "\u00b7"
                           }
                         ],
                         "kind": "Lean.cdotTk",
@@ -874,32 +816,20 @@
                       {
                         "children": [
                           {
-                            "children": [
-                              {
-                                "children": [
-                                  {
-                                    "range": {
-                                      "start": {
-                                        "byte_offset": 167,
-                                        "column": 2,
-                                        "line": 5
-                                      },
-                                      "stop": {
-                                        "byte_offset": 169,
-                                        "column": 3,
-                                        "line": 5
-                                      }
-                                    },
-                                    "tag": "atom",
-                                    "value": "\u00b7"
-                                  }
-                                ],
-                                "kind": "token.\u00ab\u00b7 \u00bb",
-                                "tag": "node"
+                            "range": {
+                              "start": {
+                                "byte_offset": 167,
+                                "column": 2,
+                                "line": 5
+                              },
+                              "stop": {
+                                "byte_offset": 169,
+                                "column": 3,
+                                "line": 5
                               }
-                            ],
-                            "kind": "patternIgnore",
-                            "tag": "node"
+                            },
+                            "tag": "atom",
+                            "value": "\u00b7"
                           }
                         ],
                         "kind": "Lean.cdotTk",
@@ -1250,32 +1180,20 @@
               {
                 "children": [
                   {
-                    "children": [
-                      {
-                        "children": [
-                          {
-                            "range": {
-                              "start": {
-                                "byte_offset": 148,
-                                "column": 2,
-                                "line": 4
-                              },
-                              "stop": {
-                                "byte_offset": 150,
-                                "column": 3,
-                                "line": 4
-                              }
-                            },
-                            "tag": "atom",
-                            "value": "\u00b7"
-                          }
-                        ],
-                        "kind": "token.\u00ab\u00b7 \u00bb",
-                        "tag": "node"
+                    "range": {
+                      "start": {
+                        "byte_offset": 148,
+                        "column": 2,
+                        "line": 4
+                      },
+                      "stop": {
+                        "byte_offset": 150,
+                        "column": 3,
+                        "line": 4
                       }
-                    ],
-                    "kind": "patternIgnore",
-                    "tag": "node"
+                    },
+                    "tag": "atom",
+                    "value": "\u00b7"
                   }
                 ],
                 "kind": "Lean.cdotTk",
@@ -1622,32 +1540,20 @@
               {
                 "children": [
                   {
-                    "children": [
-                      {
-                        "children": [
-                          {
-                            "range": {
-                              "start": {
-                                "byte_offset": 167,
-                                "column": 2,
-                                "line": 5
-                              },
-                              "stop": {
-                                "byte_offset": 169,
-                                "column": 3,
-                                "line": 5
-                              }
-                            },
-                            "tag": "atom",
-                            "value": "\u00b7"
-                          }
-                        ],
-                        "kind": "token.\u00ab\u00b7 \u00bb",
-                        "tag": "node"
+                    "range": {
+                      "start": {
+                        "byte_offset": 167,
+                        "column": 2,
+                        "line": 5
+                      },
+                      "stop": {
+                        "byte_offset": 169,
+                        "column": 3,
+                        "line": 5
                       }
-                    ],
-                    "kind": "patternIgnore",
-                    "tag": "node"
+                    },
+                    "tag": "atom",
+                    "value": "\u00b7"
                   }
                 ],
                 "kind": "Lean.cdotTk",

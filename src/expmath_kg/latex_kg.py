@@ -27,20 +27,29 @@ CONSTRAINTS = [
     """
 ]
 
-IMPORT_CYPHER_FILES = [
-    "latex_import.cypher"
-]
+ENTITY_CYPHER_FILE = "entities.cypher"
+ENTITY_CYPHER_FILE_MERGED = "entities_merged.cypher"
 
-IMPORT_CYPHER_FILES_MERGED = [
-    "latex_import_merged.cypher"
-]
+RELATIONS_CYPHER_FILE = "latex_relations.cypher"
+RELATIONS_CYPHER_FILE_MERGED = "latex_relations_merged.cypher"
 
 POSTPROCESS_CYPHER_FILES = [
     "latex_relabel.cypher"
 ]
 
+# Number of entities sent as a single query parameter per transaction. Entity
+# objects (labels, spans, subkind, content) are the bulk of a LaTeX KG-JSON
+# file, so batching them keeps peak memory bounded by batch size instead of
+# by file size; relations/dangling-refs are cheap {from, to, kind} triples by
+# comparison and are sent in one shot.
+ENTITY_BATCH_SIZE = 500
+
 MODULE_DIR = Path(__file__).resolve().parent
 CYPHER_DIR = MODULE_DIR / "cypher"
+
+def _batches(items, batch_size):
+    for i in range(0, len(items), batch_size):
+        yield items[i:i + batch_size]
 
 # TODO: Add provenance tracking, expecting an input provenance of the form:
 # "provenance": 
@@ -57,11 +66,11 @@ CYPHER_DIR = MODULE_DIR / "cypher"
 #     }
 # }
 def export(URI, AUTH, DATABASE, kg_json_path, tex_path, provenance_json_path):
-    import_queries = []
+    with open(CYPHER_DIR / "latex" / "import" / ENTITY_CYPHER_FILE, "r", encoding="utf-8") as f:
+        entity_query = f.read()
 
-    for file in IMPORT_CYPHER_FILES:
-        with open(CYPHER_DIR / "latex" / "import" / file, "r", encoding="utf-8") as f:
-            import_queries.append(f.read())
+    with open(CYPHER_DIR / "latex" / "import" / RELATIONS_CYPHER_FILE, "r", encoding="utf-8") as f:
+        relations_query = f.read()
 
     with open(kg_json_path, "r", encoding="utf-8") as f:
         parsed_data = json.load(f)
@@ -72,14 +81,32 @@ def export(URI, AUTH, DATABASE, kg_json_path, tex_path, provenance_json_path):
     with open(provenance_json_path, "r", encoding="utf-8") as f:
         provenance_data = json.load(f)
 
+    entities = parsed_data.get("entities", [])
+    relations = parsed_data.get("relations", [])
+    dangling_refs = parsed_data.get("dangling_refs", [])
+    entity_ids = [e["id"] for e in entities]
+
     with GraphDatabase.driver(URI, auth=AUTH) as driver:
         with driver.session(database=DATABASE) as session:
             for constraint in CONSTRAINTS:
                 session.run(constraint).consume()
 
-            for query in import_queries:
-                result = session.run(query, doc=parsed_data, keepKinds=KEEP_KINDS, tex=tex, provenance=provenance_data)
+            # RawEntity/Entity node creation, one batch of entities at a time.
+            for batch in _batches(entities, ENTITY_BATCH_SIZE):
+                result = session.run(entity_query, entities=batch, keepKinds=KEEP_KINDS, tex=tex)
                 print(result.single())
+
+            # Relations/dangling-refs/ids are cheap even in full, so this
+            # runs once, after every entity node exists.
+            result = session.run(
+                relations_query,
+                relations=relations,
+                danglingRefs=dangling_refs,
+                keepKinds=KEEP_KINDS,
+                provenance=provenance_data,
+                entityIds=entity_ids,
+            )
+            print(result.single())
             print("Data inserted into Neo4j successfully.")
 
 # Imports a single KG JSON built from a latex-dump-merge bundle of several
@@ -87,11 +114,11 @@ def export(URI, AUTH, DATABASE, kg_json_path, tex_path, provenance_json_path):
 # the merged dump). tex_paths/provenance_json_paths must be given in the same
 # order the files were passed to latex-dump-merge.
 def export_multi(URI, AUTH, DATABASE, kg_json_path, tex_paths, provenance_json_paths):
-    import_queries = []
+    with open(CYPHER_DIR / "latex" / "import" / ENTITY_CYPHER_FILE_MERGED, "r", encoding="utf-8") as f:
+        entity_query = f.read()
 
-    for file in IMPORT_CYPHER_FILES_MERGED:
-        with open(CYPHER_DIR / "latex" / "import" / file, "r", encoding="utf-8") as f:
-            import_queries.append(f.read())
+    with open(CYPHER_DIR / "latex" / "import" / RELATIONS_CYPHER_FILE_MERGED, "r", encoding="utf-8") as f:
+        relations_query = f.read()
 
     with open(kg_json_path, "r", encoding="utf-8") as f:
         parsed_data = json.load(f)
@@ -109,14 +136,32 @@ def export_multi(URI, AUTH, DATABASE, kg_json_path, tex_paths, provenance_json_p
         with open(tex_path, "r", encoding="utf-8") as f:
             tex_by_ns[ns] = f.read().splitlines()
 
+    entities = parsed_data.get("entities", [])
+    relations = parsed_data.get("relations", [])
+    dangling_refs = parsed_data.get("dangling_refs", [])
+    entity_ids = [e["id"] for e in entities]
+
     with GraphDatabase.driver(URI, auth=AUTH) as driver:
         with driver.session(database=DATABASE) as session:
             for constraint in CONSTRAINTS:
                 session.run(constraint).consume()
 
-            for query in import_queries:
-                result = session.run(query, doc=parsed_data, keepKinds=KEEP_KINDS, texByNs=tex_by_ns, provenance=provenance_list)
+            # RawEntity/Entity node creation, one batch of entities at a time.
+            for batch in _batches(entities, ENTITY_BATCH_SIZE):
+                result = session.run(entity_query, entities=batch, keepKinds=KEEP_KINDS, texByNs=tex_by_ns)
                 print(result.single())
+
+            # Relations/dangling-refs/ids are cheap even in full, so this
+            # runs once, after every entity node exists.
+            result = session.run(
+                relations_query,
+                relations=relations,
+                danglingRefs=dangling_refs,
+                keepKinds=KEEP_KINDS,
+                provenance=provenance_list,
+                entityIds=entity_ids,
+            )
+            print(result.single())
             print("Data inserted into Neo4j successfully.")
 
 def postprocess(URI, AUTH, DATABASE):

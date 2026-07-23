@@ -76,8 +76,17 @@ def extractCommand
     | some ci =>
       let did := makeDeclId dc
       dc := dc + 1
+      let (statementSource?, proofSource?) : Option String × Option String :=
+        match snap.range?, valueOf? ci, findDeclValNode? snap.stx with
+        | some cmdRange, some _, some valNode =>
+          match rangeOfSyntax srcCtx.fileMap valNode with
+          | some valRange =>
+            let statementRange : SourceRange := { start := cmdRange.start, stop := valRange.start }
+            (some (sliceSource srcCtx.source statementRange), some (sliceSource srcCtx.source valRange))
+          | none => (some snap.source, none)
+        | _, _, _ => (some snap.source, none)
       let decl ← extractDeclaration cmdId did name ci snap.envAfter includeValues includeInternalExprs
-        snap.range? (some snap.source)
+        snap.range? (some snap.source) statementSource? proofSource?
       decls := decls.push decl
     profileLog doProfile s!"{cmdId}: decl {name} done"
 

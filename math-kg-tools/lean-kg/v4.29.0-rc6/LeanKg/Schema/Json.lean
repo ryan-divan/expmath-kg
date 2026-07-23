@@ -249,6 +249,8 @@ instance : ToJson DeclarationRecord where
     fieldsToJson (base
       ++ optField "range"        (d.range?.map toJson)
       ++ optField "source"       (d.source?.map jstr)
+      ++ optField "statement"    (d.statementSource?.map jstr)
+      ++ optField "proof"        (d.proofSource?.map jstr)
       ++ optField "doc_string"   (d.docString?.map jstr)
       ++ optField "parent_name"  (d.parentName?.map jstr)
       ++ optField "type_syntax"  (d.typeSyntax?.map toJson)

@@ -53,6 +53,7 @@
           "reducibility": "abbrev",
           "safety": "safe",
           "source": "structure Point where\n  x : Nat\n  y : Nat",
+          "statement": "structure Point where\n  x : Nat\n  y : Nat",
           "type_pretty": "Sort.{u} -> Point -> Point -> Sort.{u}",
           "type_syntax": {
             "args": [
@@ -125,6 +126,7 @@
             }
           },
           "source": "structure Point where\n  x : Nat\n  y : Nat",
+          "statement": "structure Point where\n  x : Nat\n  y : Nat",
           "type_pretty": "(Nat \u2192 (Nat \u2192 Point))",
           "type_syntax": {
             "args": [
@@ -212,6 +214,7 @@
           "reducibility": "abbrev",
           "safety": "safe",
           "source": "structure Point where\n  x : Nat\n  y : Nat",
+          "statement": "structure Point where\n  x : Nat\n  y : Nat",
           "type_pretty": "forall {motive : Point -> Sort.{u}} (t : Point), (forall (x : Nat) (y : Nat), motive (Point.mk x y)) -> (motive t)",
           "type_syntax": {
             "binder_info": "implicit",
@@ -355,6 +358,7 @@
           "reducibility": "abbrev",
           "safety": "safe",
           "source": "structure Point where\n  x : Nat\n  y : Nat",
+          "statement": "structure Point where\n  x : Nat\n  y : Nat",
           "type_pretty": "(Point \u2192 Nat)",
           "type_syntax": {
             "args": [
@@ -462,6 +466,7 @@
             }
           },
           "source": "structure Point where\n  x : Nat\n  y : Nat",
+          "statement": "structure Point where\n  x : Nat\n  y : Nat",
           "type_pretty": "forall (x : Nat) (y : Nat) (x_1 : Nat) (y_1 : Nat), Eq.{1} Prop (Eq.{1} Point (Point.mk x y) (Point.mk x_1 y_1)) (And (Eq.{1} Nat x x_1) (Eq.{1} Nat y y_1))",
           "type_syntax": {
             "binder_info": "default",
@@ -632,6 +637,7 @@
           "reducibility": "regular(1)",
           "safety": "safe",
           "source": "structure Point where\n  x : Nat\n  y : Nat",
+          "statement": "structure Point where\n  x : Nat\n  y : Nat",
           "type_pretty": "Point -> Nat",
           "type_syntax": {
             "args": [
@@ -698,6 +704,7 @@
           "reducibility": "abbrev",
           "safety": "safe",
           "source": "structure Point where\n  x : Nat\n  y : Nat",
+          "statement": "structure Point where\n  x : Nat\n  y : Nat",
           "type_pretty": "SizeOf.{1} Point",
           "type_syntax": {
             "args": [
@@ -788,6 +795,7 @@
           "reducibility": "abbrev",
           "safety": "safe",
           "source": "structure Point where\n  x : Nat\n  y : Nat",
+          "statement": "structure Point where\n  x : Nat\n  y : Nat",
           "type_pretty": "forall {P : Sort.{u}} {x : Nat} {y : Nat} {x' : Nat} {y' : Nat}, (Eq.{1} Point (Point.mk x y) (Point.mk x' y')) -> ((Eq.{1} Nat x x') -> (Eq.{1} Nat y y') -> P) -> P",
           "type_syntax": {
             "binder_info": "implicit",
@@ -1024,6 +1032,7 @@
             }
           },
           "source": "structure Point where\n  x : Nat\n  y : Nat",
+          "statement": "structure Point where\n  x : Nat\n  y : Nat",
           "type_pretty": "forall {x : Nat} {y : Nat} {x_1 : Nat} {y_1 : Nat}, (Eq.{1} Point (Point.mk x y) (Point.mk x_1 y_1)) -> (And (Eq.{1} Nat x x_1) (Eq.{1} Nat y y_1))",
           "type_syntax": {
             "binder_info": "implicit",
@@ -1209,6 +1218,7 @@
           "reducibility": "abbrev",
           "safety": "safe",
           "source": "structure Point where\n  x : Nat\n  y : Nat",
+          "statement": "structure Point where\n  x : Nat\n  y : Nat",
           "type_pretty": "forall {motive : Point -> Sort.{u}} (t : Point), (forall (x : Nat) (y : Nat), motive (Point.mk x y)) -> (motive t)",
           "type_syntax": {
             "binder_info": "implicit",
@@ -1352,6 +1362,7 @@
           "reducibility": "abbrev",
           "safety": "safe",
           "source": "structure Point where\n  x : Nat\n  y : Nat",
+          "statement": "structure Point where\n  x : Nat\n  y : Nat",
           "type_pretty": "(Point \u2192 Nat)",
           "type_syntax": {
             "args": [
@@ -1411,6 +1422,7 @@
             }
           },
           "source": "structure Point where\n  x : Nat\n  y : Nat",
+          "statement": "structure Point where\n  x : Nat\n  y : Nat",
           "type_pretty": "forall {motive : Point -> Sort.{u}}, (forall (x : Nat) (y : Nat), motive (Point.mk x y)) -> (forall (t : Point), motive t)",
           "type_syntax": {
             "binder_info": "implicit",
@@ -1535,6 +1547,7 @@
             }
           },
           "source": "structure Point where\n  x : Nat\n  y : Nat",
+          "statement": "structure Point where\n  x : Nat\n  y : Nat",
           "type_pretty": "Type",
           "type_syntax": {
             "name": "Type",
@@ -1625,6 +1638,7 @@
           "reducibility": "abbrev",
           "safety": "safe",
           "source": "structure Point where\n  x : Nat\n  y : Nat",
+          "statement": "structure Point where\n  x : Nat\n  y : Nat",
           "type_pretty": "Point -> Nat",
           "type_syntax": {
             "args": [
@@ -1691,6 +1705,7 @@
           "reducibility": "abbrev",
           "safety": "safe",
           "source": "structure Point where\n  x : Nat\n  y : Nat",
+          "statement": "structure Point where\n  x : Nat\n  y : Nat",
           "type_pretty": "Nat -> Nat -> Point",
           "type_syntax": {
             "args": [
@@ -1850,6 +1865,7 @@
             }
           },
           "source": "structure Point where\n  x : Nat\n  y : Nat",
+          "statement": "structure Point where\n  x : Nat\n  y : Nat",
           "type_pretty": "forall (x : Nat) (y : Nat), Eq.{1} Nat (SizeOf.sizeOf.{1} Point Point._sizeOf_inst (Point.mk x y)) (HAdd.hAdd.{0, 0, 0} Nat Nat Nat (instHAdd.{0} Nat instAddNat) (HAdd.hAdd.{0, 0, 0} Nat Nat Nat (instHAdd.{0} Nat instAddNat) (OfNat.ofNat.{0} Nat 1 (instOfNatNat 1)) (SizeOf.sizeOf.{1} Nat instSizeOfNat x)) (SizeOf.sizeOf.{1} Nat instSizeOfNat y))",
           "type_syntax": {
             "binder_info": "default",
@@ -2073,6 +2089,7 @@
           "reducibility": "abbrev",
           "safety": "safe",
           "source": "structure Point where\n  x : Nat\n  y : Nat",
+          "statement": "structure Point where\n  x : Nat\n  y : Nat",
           "type_pretty": "forall {P : Sort.{u}} {t : Point} {t' : Point}, (Eq.{1} Point t t') -> (Point.noConfusionType.{u} P t t')",
           "type_syntax": {
             "binder_info": "implicit",
@@ -2216,6 +2233,7 @@
           "reducibility": "abbrev",
           "safety": "safe",
           "source": "structure Colored (\u03b1 : Type) where\n  value : \u03b1\n  color : String",
+          "statement": "structure Colored (\u03b1 : Type) where\n  value : \u03b1\n  color : String",
           "type_pretty": "forall {\u03b1 : Type}, \u03b1 -> String -> (Colored \u03b1)",
           "type_syntax": {
             "binder_info": "implicit",
@@ -2408,6 +2426,7 @@
             }
           },
           "source": "structure Colored (\u03b1 : Type) where\n  value : \u03b1\n  color : String",
+          "statement": "structure Colored (\u03b1 : Type) where\n  value : \u03b1\n  color : String",
           "type_pretty": "forall {\u03b1 : Type} [inst._@.tests.fixtures.struct_example.1395728575._hygCtx._hyg.10 : SizeOf.{1} \u03b1] (value : \u03b1) (color : String), Eq.{1} Nat (SizeOf.sizeOf.{1} (Colored \u03b1) (Colored._sizeOf_inst \u03b1 inst._@.tests.fixtures.struct_example.1395728575._hygCtx._hyg.10) (Colored.mk \u03b1 value color)) (HAdd.hAdd.{0, 0, 0} Nat Nat Nat (instHAdd.{0} Nat instAddNat) (HAdd.hAdd.{0, 0, 0} Nat Nat Nat (instHAdd.{0} Nat instAddNat) (OfNat.ofNat.{0} Nat 1 (instOfNatNat 1)) (SizeOf.sizeOf.{1} \u03b1 inst._@.tests.fixtures.struct_example.1395728575._hygCtx._hyg.10 value)) (SizeOf.sizeOf.{1} String String._sizeOf_inst color))",
           "type_syntax": {
             "binder_info": "implicit",
@@ -2709,6 +2728,7 @@
             }
           },
           "source": "structure Colored (\u03b1 : Type) where\n  value : \u03b1\n  color : String",
+          "statement": "structure Colored (\u03b1 : Type) where\n  value : \u03b1\n  color : String",
           "type_pretty": "forall {\u03b1 : Type} (value : \u03b1) (color : String) (value_1 : \u03b1) (color_1 : String), Eq.{1} Prop (Eq.{1} (Colored \u03b1) (Colored.mk \u03b1 value color) (Colored.mk \u03b1 value_1 color_1)) (And (Eq.{1} \u03b1 value value_1) (Eq.{1} String color color_1))",
           "type_syntax": {
             "binder_info": "implicit",
@@ -2945,6 +2965,7 @@
           "reducibility": "abbrev",
           "safety": "safe",
           "source": "structure Colored (\u03b1 : Type) where\n  value : \u03b1\n  color : String",
+          "statement": "structure Colored (\u03b1 : Type) where\n  value : \u03b1\n  color : String",
           "type_pretty": "forall {\u03b1 : Type} [inst._@.tests.fixtures.struct_example.1395728575._hygCtx._hyg.8 : SizeOf.{1} \u03b1], (Colored \u03b1) -> Nat",
           "type_syntax": {
             "binder_info": "implicit",
@@ -3043,6 +3064,7 @@
             }
           },
           "source": "structure Colored (\u03b1 : Type) where\n  value : \u03b1\n  color : String",
+          "statement": "structure Colored (\u03b1 : Type) where\n  value : \u03b1\n  color : String",
           "type_pretty": "forall {\u03b1 : Type} {motive : (Colored \u03b1) -> Sort.{u}}, (forall (value : \u03b1) (color : String), motive (Colored.mk \u03b1 value color)) -> (forall (t : Colored \u03b1), motive t)",
           "type_syntax": {
             "binder_info": "implicit",
@@ -3258,6 +3280,7 @@
           "reducibility": "abbrev",
           "safety": "safe",
           "source": "structure Colored (\u03b1 : Type) where\n  value : \u03b1\n  color : String",
+          "statement": "structure Colored (\u03b1 : Type) where\n  value : \u03b1\n  color : String",
           "type_pretty": "forall {P : Sort.{u}} {\u03b1 : Type} {t : Colored \u03b1} {\u03b1' : Type} {t' : Colored \u03b1'}, (Eq.{2} Type \u03b1 \u03b1') -> (HEq.{1} (Colored \u03b1) t (Colored \u03b1') t') -> (Colored.noConfusionType.{u} P \u03b1 t \u03b1' t')",
           "type_syntax": {
             "binder_info": "implicit",
@@ -3465,6 +3488,7 @@
           "reducibility": "abbrev",
           "safety": "safe",
           "source": "structure Colored (\u03b1 : Type) where\n  value : \u03b1\n  color : String",
+          "statement": "structure Colored (\u03b1 : Type) where\n  value : \u03b1\n  color : String",
           "type_pretty": "forall {\u03b1 : Type} {motive : (Colored \u03b1) -> Sort.{u}} (t : Colored \u03b1), (forall (value : \u03b1) (color : String), motive (Colored.mk \u03b1 value color)) -> (motive t)",
           "type_syntax": {
             "binder_info": "implicit",
@@ -3639,6 +3663,7 @@
           "reducibility": "regular(1)",
           "safety": "safe",
           "source": "structure Colored (\u03b1 : Type) where\n  value : \u03b1\n  color : String",
+          "statement": "structure Colored (\u03b1 : Type) where\n  value : \u03b1\n  color : String",
           "type_pretty": "forall {\u03b1 : Type}, (Colored \u03b1) -> Nat",
           "type_syntax": {
             "binder_info": "implicit",
@@ -3729,6 +3754,7 @@
           "reducibility": "abbrev",
           "safety": "safe",
           "source": "structure Colored (\u03b1 : Type) where\n  value : \u03b1\n  color : String",
+          "statement": "structure Colored (\u03b1 : Type) where\n  value : \u03b1\n  color : String",
           "type_pretty": "forall (\u03b1 : Type) [inst._@.tests.fixtures.struct_example.1395728575._hygCtx._hyg.9 : SizeOf.{1} \u03b1], SizeOf.{1} (Colored \u03b1)",
           "type_syntax": {
             "binder_info": "default",
@@ -3840,6 +3866,7 @@
           "reducibility": "abbrev",
           "safety": "safe",
           "source": "structure Colored (\u03b1 : Type) where\n  value : \u03b1\n  color : String",
+          "statement": "structure Colored (\u03b1 : Type) where\n  value : \u03b1\n  color : String",
           "type_pretty": "Sort.{u} -> (forall {\u03b1 : Type}, (Colored \u03b1) -> (forall {\u03b1' : Type}, (Colored \u03b1') -> Sort.{u}))",
           "type_syntax": {
             "args": [
@@ -3950,6 +3977,7 @@
             }
           },
           "source": "structure Colored (\u03b1 : Type) where\n  value : \u03b1\n  color : String",
+          "statement": "structure Colored (\u03b1 : Type) where\n  value : \u03b1\n  color : String",
           "type_pretty": "(forall \u03b1 : Type, (#0 \u2192 (String \u2192 (Colored #2))))",
           "type_syntax": {
             "binder_info": "implicit",
@@ -4040,6 +4068,7 @@
           "reducibility": "abbrev",
           "safety": "safe",
           "source": "structure Colored (\u03b1 : Type) where\n  value : \u03b1\n  color : String",
+          "statement": "structure Colored (\u03b1 : Type) where\n  value : \u03b1\n  color : String",
           "type_pretty": "(forall \u03b1 : Type, ((Colored #0) \u2192 String))",
           "type_syntax": {
             "binder_info": "implicit",
@@ -4115,6 +4144,7 @@
           "reducibility": "abbrev",
           "safety": "safe",
           "source": "structure Colored (\u03b1 : Type) where\n  value : \u03b1\n  color : String",
+          "statement": "structure Colored (\u03b1 : Type) where\n  value : \u03b1\n  color : String",
           "type_pretty": "(forall \u03b1 : Type, ((Colored #0) \u2192 #1))",
           "type_syntax": {
             "binder_info": "implicit",
@@ -4244,6 +4274,7 @@
           "reducibility": "abbrev",
           "safety": "safe",
           "source": "structure Colored (\u03b1 : Type) where\n  value : \u03b1\n  color : String",
+          "statement": "structure Colored (\u03b1 : Type) where\n  value : \u03b1\n  color : String",
           "type_pretty": "forall {\u03b1 : Type} {P : Sort.{u}} {value : \u03b1} {color : String} {value' : \u03b1} {color' : String}, (Eq.{1} (Colored \u03b1) (Colored.mk \u03b1 value color) (Colored.mk \u03b1 value' color')) -> ((HEq.{1} \u03b1 value \u03b1 value') -> (Eq.{1} String color color') -> P) -> P",
           "type_syntax": {
             "binder_info": "implicit",
@@ -4506,6 +4537,7 @@
             }
           },
           "source": "structure Colored (\u03b1 : Type) where\n  value : \u03b1\n  color : String",
+          "statement": "structure Colored (\u03b1 : Type) where\n  value : \u03b1\n  color : String",
           "type_pretty": "forall {\u03b1 : Type} {value : \u03b1} {color : String} {value_1 : \u03b1} {color_1 : String}, (Eq.{1} (Colored \u03b1) (Colored.mk \u03b1 value color) (Colored.mk \u03b1 value_1 color_1)) -> (And (Eq.{1} \u03b1 value value_1) (Eq.{1} String color color_1))",
           "type_syntax": {
             "binder_info": "implicit",
@@ -4673,6 +4705,7 @@
             }
           },
           "source": "structure Colored (\u03b1 : Type) where\n  value : \u03b1\n  color : String",
+          "statement": "structure Colored (\u03b1 : Type) where\n  value : \u03b1\n  color : String",
           "type_pretty": "(Type \u2192 Type)",
           "type_syntax": {
             "args": [
@@ -4748,6 +4781,7 @@
           "reducibility": "abbrev",
           "safety": "safe",
           "source": "structure Colored (\u03b1 : Type) where\n  value : \u03b1\n  color : String",
+          "statement": "structure Colored (\u03b1 : Type) where\n  value : \u03b1\n  color : String",
           "type_pretty": "forall {\u03b1 : Type} {motive : (Colored \u03b1) -> Sort.{u}} (t : Colored \u03b1), (forall (value : \u03b1) (color : String), motive (Colored.mk \u03b1 value color)) -> (motive t)",
           "type_syntax": {
             "binder_info": "implicit",

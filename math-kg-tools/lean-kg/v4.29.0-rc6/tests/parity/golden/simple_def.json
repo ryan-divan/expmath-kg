@@ -19,6 +19,7 @@
           "kind": "def",
           "level_params": [],
           "name": "myNat",
+          "proof": ":= 42",
           "proof_dependencies": [
             "instOfNatNat",
             "Nat",
@@ -53,6 +54,7 @@
           "reducibility": "regular(2)",
           "safety": "safe",
           "source": "def myNat : Nat := 42",
+          "statement": "def myNat : Nat ",
           "type_pretty": "Nat",
           "type_syntax": {
             "module": "Init.Prelude",
@@ -98,6 +100,7 @@
           "kind": "def",
           "level_params": [],
           "name": "double",
+          "proof": ":= n + n",
           "proof_dependencies": [
             "instHAdd",
             "HAdd.hAdd",
@@ -137,6 +140,7 @@
           "reducibility": "regular(3)",
           "safety": "safe",
           "source": "def double (n : Nat) : Nat := n + n",
+          "statement": "def double (n : Nat) : Nat ",
           "type_pretty": "(Nat \u2192 Nat)",
           "type_syntax": {
             "args": [
