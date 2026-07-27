@@ -92,7 +92,7 @@ CALL (sourceDeclarationId, refName, lookupModule, placeholderModule) {
       WHEN placeholderModule = "__unknown_module__" THEN 0
       ELSE 1
     END AS externalModuleLink
-} IN TRANSACTIONS OF 1000 ROWS
+} IN TRANSACTIONS OF $txRows ROWS
 
 // Return summary of the operations
 RETURN

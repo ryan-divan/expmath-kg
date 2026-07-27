@@ -49,6 +49,35 @@ DEPENDENCY_CYPHER_FILES = [
 # parameter buffering) bounded by batch size instead of by file size.
 BATCH_SIZE = 500
 
+# Cap on the total serialized size (bytes) of a single batch. A fixed
+# BATCH_SIZE alone isn't enough: declarations vary wildly in size (some
+# projects have individual declarations from a few KB up to tens/hundreds of
+# MB), so a batch of BATCH_SIZE declarations can still add up to more memory
+# than Neo4j's transaction memory pool allows. Batches split on whichever of
+# BATCH_SIZE / MAX_BATCH_BYTES is hit first.
+MAX_BATCH_BYTES = 50_000_000
+
+# Cap on the total dependency_refs + proof_dependency_refs count in a single
+# batch. 02_declaration_dependency.cypher / 03_external_declaration.cypher
+# UNWIND these refs into one row per ref, and Neo4j's planner inserts an Eager
+# operator (read/write conflict on DEPENDS_ON, and on the module/name
+# properties) that fully buffers those rows -- including the full matched
+# LeanDeclaration nodes -- before any write executes. That row count, not
+# declaration byte size, is what actually bounds memory here, so it needs its
+# own cap alongside MAX_BATCH_BYTES.
+MAX_BATCH_REFS = 20_000
+
+# IN TRANSACTIONS OF $txRows ROWS chunk size for the dependency-resolution
+# queries. The Eager buffering above applies per chunk (02) or per whole
+# batch (03), so a smaller chunk reduces peak memory at the cost of more
+# transaction overhead. Only batches that look risky (see
+# _tx_rows_for_batch) drop below DEFAULT_TX_ROWS, so ordinary runs are
+# unaffected.
+DEFAULT_TX_ROWS = 1000
+SAFE_TX_ROWS = 50
+TX_ROWS_BYTES_THRESHOLD = 5_000_000
+TX_ROWS_REFS_THRESHOLD = 2_000
+
 POSTPROCESS_CYPHER_FILES = [
     "01_resolve_external.cypher",
     "02_clean_external.cypher"
@@ -89,7 +118,49 @@ def _batches(items, batch_size):
     for i in range(0, len(items), batch_size):
         yield items[i:i + batch_size]
 
-def export(URI, AUTH, DATABASE, kg_json_path):
+def _size_batches(items, sizes, refs, max_count, max_bytes, max_refs):
+    """
+    Yield (batch, batch_bytes, batch_refs) tuples, splitting `items` whenever
+    max_count, max_bytes (summed over `sizes`), or max_refs (summed over
+    `refs`) -- all aligned by index with `items` -- would be exceeded. A
+    single item larger than max_bytes or max_refs on its own still gets its
+    own batch rather than being dropped or blocking progress. Totals are
+    yielded alongside each batch since recovering them afterwards (e.g. via
+    list.index) would be O(n) per batch and wrong for duplicate items.
+    """
+    batch = []
+    batch_bytes = 0
+    batch_refs = 0
+    for item, size, ref_count in zip(items, sizes, refs):
+        if batch and (
+            len(batch) >= max_count
+            or batch_bytes + size > max_bytes
+            or batch_refs + ref_count > max_refs
+        ):
+            yield batch, batch_bytes, batch_refs
+            batch = []
+            batch_bytes = 0
+            batch_refs = 0
+        batch.append(item)
+        batch_bytes += size
+        batch_refs += ref_count
+    if batch:
+        yield batch, batch_bytes, batch_refs
+
+def _tx_rows_for_batch(batch_bytes, batch_refs):
+    """
+    Chunk size for IN TRANSACTIONS OF $txRows ROWS in the dependency-
+    resolution queries. Batches that are large in bytes or ref count are the
+    ones likely to have Neo4j's Eager operator buffer unusually large matched
+    nodes per chunk (see MAX_BATCH_REFS), so only those get a smaller chunk
+    size; everything else keeps the faster DEFAULT_TX_ROWS.
+    """
+    if batch_bytes > TX_ROWS_BYTES_THRESHOLD or batch_refs > TX_ROWS_REFS_THRESHOLD:
+        return SAFE_TX_ROWS
+    return DEFAULT_TX_ROWS
+
+def export(URI, AUTH, DATABASE, kg_json_path, batch_size=BATCH_SIZE, max_batch_bytes=MAX_BATCH_BYTES,
+           max_batch_refs=MAX_BATCH_REFS):
     node_queries = []
     for cypher_file in NODE_CYPHER_FILES:
         with open(CYPHER_DIR / "lean" / "import" / "light" / cypher_file, "r", encoding="utf-8") as f:
@@ -126,23 +197,42 @@ def export(URI, AUTH, DATABASE, kg_json_path):
                     ref["name"] = ref_name[:MAX_INDEXED_NAME_LEN]
 
     moduleName = metadata.get("module_name", "__unknown_module__")
+    declaration_sizes = [len(json.dumps(d)) for d in declarations]
+    declaration_refs = [
+        len(d.get("dependency_refs") or []) + len(d.get("proof_dependency_refs") or [])
+        for d in declarations
+    ]
 
     with GraphDatabase.driver(URI, auth=AUTH) as driver:
         with driver.session(database=DATABASE) as session:
             for constraint in CONSTRAINTS:
                 session.run(constraint).consume()
 
-            # Create declaration nodes one batch at a time.
-            for batch in _batches(declarations, BATCH_SIZE):
+            # Create declaration nodes one batch at a time, splitting on
+            # whichever of batch_size / max_batch_bytes is hit first. Node
+            # creation doesn't unwind refs, so ref count isn't a memory
+            # driver here -- no ref cap needed.
+            node_batches = _size_batches(
+                declarations, declaration_sizes, declaration_refs, batch_size, max_batch_bytes, float("inf")
+            )
+            for batch, _batch_bytes, _batch_refs in node_batches:
                 for query in node_queries:
                     result = session.run(query, declarations=batch, moduleName=moduleName)
                     print(result.single())
 
             # Only once every declaration node for this file exists can
             # cross-batch dependency references resolve correctly.
-            for batch in _batches(declarations, BATCH_SIZE):
-                for query in dependency_queries:
-                    result = session.run(query, declarations=batch, moduleName=moduleName)
+            dependency_batches = _size_batches(
+                declarations, declaration_sizes, declaration_refs, batch_size, max_batch_bytes, max_batch_refs
+            )
+            for batch, batch_bytes, batch_refs in dependency_batches:
+                tx_rows = _tx_rows_for_batch(batch_bytes, batch_refs)
+                for cypher_file, query in zip(DEPENDENCY_CYPHER_FILES, dependency_queries):
+                    print(
+                        f"[dependency] file={cypher_file} batch_decls={len(batch)} "
+                        f"batch_bytes={batch_bytes} batch_refs={batch_refs} tx_rows={tx_rows}"
+                    )
+                    result = session.run(query, declarations=batch, moduleName=moduleName, txRows=tx_rows)
                     print(result.single())
 
             print("Data inserted into Neo4j successfully.")
