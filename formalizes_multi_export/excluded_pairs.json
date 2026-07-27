@@ -1,0 +1,42 @@
+[
+  {
+    "source_database": "ergodic-theory",
+    "fl_key": "ErgodicTheory.OperatorEntropy.Lieb.DataProcessingCPTP::ErgodicTheory.OperatorEntropy.no_stinespring_section_of_strict_relEntropy_drop",
+    "fl_labels": [
+      "ExternalDeclaration",
+      "FormalLanguageEntity"
+    ]
+  },
+  {
+    "source_database": "ergodic-theory",
+    "fl_key": "ErgodicTheory.Entropy.Ruelle.PosAtomCount::ErgodicTheory.Entropy.posAtomCount",
+    "fl_labels": [
+      "ExternalDeclaration",
+      "FormalLanguageEntity"
+    ]
+  },
+  {
+    "source_database": "ergodic-theory",
+    "fl_key": "ErgodicTheory.Ergodic.Kingman.Fekete::ErgodicTheory.IsSubadditiveCocycle",
+    "fl_labels": [
+      "ExternalDeclaration",
+      "FormalLanguageEntity"
+    ]
+  },
+  {
+    "source_database": "ergodic-theory",
+    "fl_key": "ErgodicTheory.Ergodic.Kingman.Core::ErgodicTheory.tendsto_kingman_ergodic",
+    "fl_labels": [
+      "ExternalDeclaration",
+      "FormalLanguageEntity"
+    ]
+  },
+  {
+    "source_database": "ergodic-theory",
+    "fl_key": "ErgodicTheory.Ergodic.Kingman.Core::ErgodicTheory.tendsto_kingman",
+    "fl_labels": [
+      "ExternalDeclaration",
+      "FormalLanguageEntity"
+    ]
+  }
+]

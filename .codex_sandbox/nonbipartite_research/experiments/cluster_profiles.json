@@ -1,0 +1,185 @@
+{
+  "selected": {
+    "representation": "multiview_relative",
+    "k": 2,
+    "n_features": 50,
+    "silhouette": 0.1618052203636067,
+    "seed_ari": 0.9606523132385113,
+    "subsample_ari": 0.8208652363851814,
+    "prediction_strength": 0.6562244418403096,
+    "algorithm_ari": 0.6553148548377363,
+    "cross_project_ari": 0.34513318230389267,
+    "cross_project_detail": "{\"brownian-motion\": -0.02301691137277705, \"ergodic-theory\": 0.34513318230389267, \"metriclearning\": 0.4572687224669604}",
+    "nmi_project": 0.0017780993048870824,
+    "nmi_group_size": 0.006230452586395254,
+    "nmi_topology": 0.013396632208647768,
+    "fraction_groups_split": 0.8444444444444444,
+    "selection_score": 0.6289545636597703
+  },
+  "profiles": [
+    {
+      "cluster": 0,
+      "n": 80,
+      "projects": {
+        "ergodic-theory": 40,
+        "metriclearning": 36,
+        "brownian-motion": 4
+      },
+      "topologies": {
+        "dependency_chain": 35,
+        "no_internal_dependencies": 31,
+        "disconnected_with_dependencies": 10,
+        "connected_dense_or_cyclic": 4
+      },
+      "group_sizes": {
+        "2": 44,
+        "3": 22,
+        "4": 7,
+        "6": 1,
+        "8": 1,
+        "16": 5
+      },
+      "declaration_kinds": {
+        "theorem": 75,
+        "def": 5
+      },
+      "raw_feature_means": {},
+      "strongest_standardized_features": [
+        {
+          "feature": "rel_rank__ast_depth",
+          "mean_z": 0.8964487672333483
+        },
+        {
+          "feature": "rel_z__length_logratio_rule",
+          "mean_z": 0.8960190423464487
+        },
+        {
+          "feature": "rel_rank__ast_nodes_log",
+          "mean_z": 0.8923355809877915
+        },
+        {
+          "feature": "rel_rank__length_logratio_rule",
+          "mean_z": 0.8916386626929441
+        },
+        {
+          "feature": "rel_rank__c_NL_to_FL",
+          "mean_z": 0.8828048795231378
+        },
+        {
+          "feature": "rel_rank__ast_binders_log",
+          "mean_z": 0.8730871569590283
+        },
+        {
+          "feature": "rel_z__c_NL_to_FL",
+          "mean_z": 0.847097886922246
+        },
+        {
+          "feature": "rel_rank__ast_globals_log",
+          "mean_z": 0.834742266960046
+        },
+        {
+          "feature": "rel_z__ast_nodes_log",
+          "mean_z": 0.8293905977480784
+        },
+        {
+          "feature": "rel_z__ast_depth",
+          "mean_z": 0.8198958561249334
+        }
+      ],
+      "mean_distance_from_global": 1.0150073229475491,
+      "medoid_instance_id": "5:c05ee139-0864-4e7d-bf75-6cf33431adcc:6922037025314985269"
+    },
+    {
+      "cluster": 1,
+      "n": 157,
+      "projects": {
+        "ergodic-theory": 68,
+        "metriclearning": 64,
+        "brownian-motion": 25
+      },
+      "topologies": {
+        "no_internal_dependencies": 86,
+        "dependency_chain": 43,
+        "disconnected_with_dependencies": 19,
+        "connected_dense_or_cyclic": 9
+      },
+      "group_sizes": {
+        "2": 80,
+        "3": 35,
+        "4": 9,
+        "5": 10,
+        "6": 5,
+        "8": 7,
+        "16": 11
+      },
+      "declaration_kinds": {
+        "theorem": 122,
+        "def": 34,
+        "inductive": 1
+      },
+      "raw_feature_means": {},
+      "strongest_standardized_features": [
+        {
+          "feature": "rel_rank__ast_depth",
+          "mean_z": -0.4567891807558462
+        },
+        {
+          "feature": "rel_z__length_logratio_rule",
+          "mean_z": -0.45657021266061065
+        },
+        {
+          "feature": "rel_rank__ast_nodes_log",
+          "mean_z": -0.45469328967530814
+        },
+        {
+          "feature": "rel_rank__length_logratio_rule",
+          "mean_z": -0.4543381720728374
+        },
+        {
+          "feature": "rel_rank__c_NL_to_FL",
+          "mean_z": -0.44983688128567606
+        },
+        {
+          "feature": "rel_rank__ast_binders_log",
+          "mean_z": -0.4448851755205246
+        },
+        {
+          "feature": "rel_z__c_NL_to_FL",
+          "mean_z": -0.43164223537439284
+        },
+        {
+          "feature": "rel_rank__ast_globals_log",
+          "mean_z": -0.42534637806881265
+        },
+        {
+          "feature": "rel_z__ast_nodes_log",
+          "mean_z": -0.42261941286526283
+        },
+        {
+          "feature": "rel_z__ast_depth",
+          "mean_z": -0.4177813279617495
+        }
+      ],
+      "mean_distance_from_global": 0.5172011836675409,
+      "medoid_instance_id": "5:603de6b1-e429-42d8-8f36-6e49003e70a0:6917533425687605429"
+    }
+  ],
+  "exemplars": [
+    {
+      "cluster": 0,
+      "instance_id": "5:c05ee139-0864-4e7d-bf75-6cf33431adcc:6922037025314985269",
+      "database": "metriclearning",
+      "topology": "no_internal_dependencies",
+      "nl": "Let $0<r<1$. Let $N$ be the smallest integer larger than $\\frac 1r$. There is a $2\\pi$-periodic continuous function ${L'}$ on $\\R$ that satisfies for all $0\\le x\\le 2\\pi$ and all $2\\pi$-periodic bounded measurable functions $f$ on $\\R$ L_Nf(x)=\\frac 1{2\\pi}\\int_{0}^{2\\pi}f(y) {L'}(x-y)\\, dy\\,. Moreover, for all $-\\pi \\le x \\le \\pi$, \\left|L'(x)-\\mathbf{1}_{\\{y:\\, r<|y|<1\\}} \\kappa(x)\\right|\\le 12 k_r(x)\\, .",
+      "fl": "/-- Lemma 11.3.5, part 3. -/ lemma approxHilbertTransform_eq_dirichletApprox {f : \u211d \u2192 \u2102} (hf : MemLp f \u221e volume) {n : \u2115} {x : \u211d} : approxHilbertTransform n f x = (2 * \u03c0)\u207b\u00b9 * \u222b y in (0)..2 * \u03c0, f y * dirichletApprox n (x - y) := by simp only [approxHilbertTransform, Finset.mul_sum, mul_inv_rev, ofReal_mul, ofReal_inv, ofReal_ofNat, dirichletApprox, ofReal_sub] rw [intervalIntegral.integral_finsetSum]; swap \u00b7 intro i hi apply IntervalIntegrable.mul_continuousOn ?_ (by fun_prop) rw [intervalIntegrable_iff_integrableOn_Ioc_of_le (by simp [Real.pi_nonneg])] exact (hf.restrict _).integrable le_top simp only [Finset.mul_sum] congr with i simp on ..."
+    },
+    {
+      "cluster": 1,
+      "instance_id": "5:603de6b1-e429-42d8-8f36-6e49003e70a0:6917533425687605429",
+      "database": "ergodic-theory",
+      "topology": "no_internal_dependencies",
+      "nl": "For each \\(j\\in n_B\\), the \\emph{right block-inclusion operator} \\(E_j\\in\\Matrix_{n_A,\\,n_A\\times n_B}(\\C)\\) is the co-isometry onto the \\(A\\)-factor picking out the \\(j\\)-th \\(B\\)-slice, \\[ (E_j)_{a,\\,(a',j')} \\;=\\; [\\,(a',j') = (a,j)\\,]. \\] The \\emph{left block-inclusion operator} \\(F_i\\in\\Matrix_{n_B,\\,n_A\\times n_B}(\\C)\\), \\((F_i)_{b,\\,(i',b')} = [\\,(i',b') = (i,b)\\,]\\), is defined symmetrically for the \\(A\\)-factor.",
+      "fl": "/-- Explicit block-inclusion Kraus matrix `E j : nA \u2192 (nA \u00d7 nB)`, `E j a p = [p = (a,j)]`. -/ def krausInclusionRight (j : nB) : Matrix nA (nA \u00d7 nB) \u2102"
+    }
+  ]
+}

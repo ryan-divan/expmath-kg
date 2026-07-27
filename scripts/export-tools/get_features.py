@@ -3,14 +3,21 @@ Family C + Family A feature construction for :FORMALIZES instances.
 
 Reads the pairs.json produced by get_pairs.py (one record per candidate
 :FORMALIZES edge), deduplicates into nl_nodes/fl_nodes/edges tables,
-informalizes each distinct FL node's type_syntax exactly once via the local
-`informalization` package, tokenizes both the NL LaTeX source and the FL
-informalized text into a comparable vocabulary, and computes:
+informalizes each distinct FL node exactly once, tokenizes both the NL LaTeX
+source and the FL informalized text into a comparable vocabulary, and
+computes:
 
   Family A -- directed textual containment (c_NL_to_FL, c_FL_to_NL, and
   derived sum/diff/jaccard columns).
   Family C -- structural degree features (multiplicity, dependency counts,
   percentile ranks, cross-side diffs).
+
+Two informalizers are available (--informalizer):
+  rules (default) -- the deterministic local `informalization` package,
+                      de-elaborating each FL node's `type_syntax`.
+  llm             -- scripts/lean/llm_informalize.py's Qwen3-4B + LoRA
+                      adapter (final_adapter/), translating each FL node's
+                      `content` (proof body stripped) into English.
 
 This phase produces raw, unnormalized features only -- no clustering, no
 metric learning, no z-scoring. See the companion metadata file written
@@ -18,6 +25,7 @@ alongside the feature table for caveats and the exact normalization
 conventions used.
 
 Usage: python get_features.py <pairs.json> [-o features.csv] [--cache-dir DIR]
+                               [--informalizer {rules,llm}]
 """
 
 from __future__ import annotations
@@ -127,32 +135,79 @@ def save_informalized_cache(cache_path, cache):
         json.dump(cache, f, indent=2, ensure_ascii=False)
 
 
-def informalize_fl_nodes(fl_nodes, cache):
+def render_rules(fl):
+    """Deterministic renderer: informalization.surface.render_syntax over
+    the FL node's type_syntax."""
+    raw_type_syntax = fl.get("type_syntax")
+    if not raw_type_syntax:
+        return "", "missing type_syntax property"
+    try:
+        parsed = json.loads(raw_type_syntax) if isinstance(raw_type_syntax, str) else raw_type_syntax
+        result = render_syntax(parsed, declaration_kind=fl.get("kind"))
+        return result.text, None
+    except Exception as exc:  # noqa: BLE001 -- any renderer failure is a data-quality flag, not a crash
+        return "", f"{type(exc).__name__}: {exc}"
+
+
+def render_rules_batch(fls):
+    return [render_rules(fl) for fl in fls]
+
+
+def make_llm_render_batch_fn():
+    """LLM renderer: scripts/lean/llm_informalize.py's fine-tuned Qwen3-4B
+    + LoRA adapter, over each FL node's raw `content` (statement only, proof
+    stripped). Imported lazily so the rules-only path never requires
+    torch/transformers/peft. Generates a whole chunk in one batched
+    model.generate() call -- ~10s/item sequentially on an M4 Max for this 4B
+    model, far more than GPU-batching amortizes the per-call overhead to."""
+    lean_scripts_dir = REPO_ROOT / "scripts" / "lean"
+    if str(lean_scripts_dir) not in sys.path:
+        sys.path.insert(0, str(lean_scripts_dir))
+    from llm_informalize import informalize_statements_batch  # noqa: E402
+
+    def render_llm_batch(fls):
+        valid = [(i, fl["content"]) for i, fl in enumerate(fls) if fl.get("content")]
+        results_by_idx = {}
+        if valid:
+            idxs, contents = zip(*valid)
+            try:
+                texts = informalize_statements_batch(list(contents))
+                for i, text in zip(idxs, texts):
+                    results_by_idx[i] = (text, None)
+            except Exception as exc:  # noqa: BLE001 -- any generation failure is a data-quality flag, not a crash
+                error = f"{type(exc).__name__}: {exc}"
+                for i in idxs:
+                    results_by_idx[i] = ("", error)
+        return [results_by_idx.get(i, ("", "missing content property")) for i in range(len(fls))]
+
+    return render_llm_batch
+
+
+def informalize_fl_nodes(fl_nodes, cache, render_batch_fn, cache_path, batch_size=8):
     failures = {}
+    pending = []
     for fl_id, fl in fl_nodes.items():
         if fl_id in cache:
             fl["informalized_text"] = cache[fl_id]["text"]
             if cache[fl_id].get("error"):
                 failures[fl_id] = cache[fl_id]["error"]
-            continue
-
-        raw_type_syntax = fl.get("type_syntax")
-        text = ""
-        error = None
-        if not raw_type_syntax:
-            error = "missing type_syntax property"
         else:
-            try:
-                parsed = json.loads(raw_type_syntax) if isinstance(raw_type_syntax, str) else raw_type_syntax
-                result = render_syntax(parsed, declaration_kind=fl.get("kind"))
-                text = result.text
-            except Exception as exc:  # noqa: BLE001 -- any renderer failure is a data-quality flag, not a crash
-                error = f"{type(exc).__name__}: {exc}"
+            pending.append((fl_id, fl))
 
-        fl["informalized_text"] = text
-        cache[fl_id] = {"text": text, "error": error}
-        if error:
-            failures[fl_id] = error
+    for start in range(0, len(pending), batch_size):
+        chunk = pending[start:start + batch_size]
+        results = render_batch_fn([fl for _, fl in chunk])
+        for (fl_id, fl), (text, error) in zip(chunk, results):
+            fl["informalized_text"] = text
+            cache[fl_id] = {"text": text, "error": error}
+            if error:
+                failures[fl_id] = error
+        if pending:
+            # Saved after every chunk, not just at the end, so a crash/interrupt
+            # partway through a long LLM run doesn't lose already-generated text.
+            save_informalized_cache(cache_path, cache)
+            print(f"informalized {min(start + batch_size, len(pending))}/{len(pending)}", file=sys.stderr)
+
     return failures
 
 
@@ -169,75 +224,10 @@ _BLUEPRINT_SCAFFOLD_RE = re.compile(
     r"|\\leanok\b"
 )
 
-_QUANTIFIER_PATTERNS = [
-    (re.compile(r"\\forall\b"), " \u2200 "),
-    (re.compile(r"\bfor all\b"), " \u2200 "),
-    (re.compile(r"\bfor every\b"), " \u2200 "),
-    (re.compile(r"\\exists\b"), " \u2203 "),
-    (re.compile(r"\bthere exists a unique\b"), " \u2203! "),
-    (re.compile(r"\bthere (?:exists|is some|are some)\b"), " \u2203 "),
-    (re.compile(r"\bif and only if\b"), " iff "),
-    (re.compile(r"\\iff\b"), " iff "),
-    (re.compile(r"\\Leftrightarrow\b"), " iff "),
-]
-
-# LaTeX macro -> canonical replacement, applied to both sides so overlap is
-# measured in a shared vocabulary. Chosen empirically from this dataset's
-# blueprint content and the informalizer's own CORE_OPERATORS/GREEK tables
-# (informalization/rules.py, informalization/latex.py) -- extend as new
-# macros show up. Word-valued replacements (and/or/not) match the literal
-# English words the informalizer emits for And/Or/Not.
-_MACRO_MAP = {
-    "le": "\u2264", "leq": "\u2264", "ge": "\u2265", "geq": "\u2265",
-    "ne": "\u2260", "neq": "\u2260",
-    "in": "\u2208", "notin": "\u2209",
-    "subset": "\u2286", "subseteq": "\u2286", "supset": "\u2287", "supseteq": "\u2287",
-    "cup": "\u222a", "bigcup": "\u222a", "cap": "\u2229", "bigcap": "\u2229",
-    "setminus": "\u2216",
-    "emptyset": "\u2205", "varnothing": "\u2205",
-    "to": "\u2192", "rightarrow": "\u2192", "implies": "\u2192",
-    "land": "and", "wedge": "and", "lor": "or", "vee": "or",
-    "lnot": "not", "neg": "not",
-    "cdot": "cdot", "times": "cdot", "mid": "\u2223", "vert": "\u2223",
-    "prime": "prime",
-}
-
-# Wrapper macros whose argument is kept, not discarded (e.g. \mathcal{D} ->
-# tokens "mathcal" and "d"). Applied in a bounded loop so one level of
-# nesting (e.g. \overline{\mathbb{R}}) resolves innermost-first.
-_WRAPPER_MACRO_RE = re.compile(
-    r"\\(mathbb|mathcal|mathfrak|mathbf|mathrm|mathsf|mathtt|overline|tilde|hat|bar|dot|text)\{([^{}]*)\}"
-)
-_FRAC_RE = re.compile(r"\\frac\{([^{}]*)\}\{([^{}]*)\}")
-_SQRT_RE = re.compile(r"\\sqrt(?:\[[^\]]*\])?\{([^{}]*)\}")
-
-# Fuse subscript/superscript/prime braces onto their base so they survive as
-# one token per Section 4.2 point 4/5 (e.g. \sigma_{1} -> \sigma_1, a^{3} ->
-# a^3) instead of being shattered by the final split. Content is restricted
-# to whitespace-free runs so this only fires on identifier-style subscripts,
-# not on a summation/product bound clause like \sum_{\fp\in \fP} (which
-# contains a space and must tokenize as separate words/symbols, not fuse
-# into one nonsense token). A trailing space is always emitted so dropping
-# the closing brace never glues the fused token onto whatever followed it
-# in the source (e.g. "T_{\fp} f(x)" with no space before "T").
-_SUBSUP_BRACE_RE = re.compile(r"([_^])\{([^{}\s]*)\}")
-_PRIME_RE = re.compile(r"([A-Za-z0-9}])'")
-
-_OPERATOR_CHARS = "=<>+\\-*/\u2264\u2265\u2260\u2208\u2209\u2286\u2287\u222a\u2229\u2216\u2205\u2200\u2203\u2192\u2194\u2223"
-# Fused subscript/superscript suffix content is alphanumeric (subscripts are
-# frequently numeric, e.g. \sigma_1, B_3), not letters-only.
-_SUBSCRIPT_SUFFIX = r"(?:[_^][^\W_]+)*"
-_FINAL_TOKEN_RE = re.compile(
-    r"\\[a-zA-Z!]+" + _SUBSCRIPT_SUFFIX +
-    r"|[^\W\d_]+" + _SUBSCRIPT_SUFFIX +
-    r"|\d+"
-    r"|[" + re.escape(_OPERATOR_CHARS) + r"]"
-)
-
 # Ordinary prepositions/articles/etc. Deliberately excludes logical
 # connectives (and/or/not), quantifier placeholders, and "if"/"then"/
-# "assuming" -- those are structurally load-bearing per the informalizer's
-# own phrasing and per spec Section 4.2 point 3.
+# "assuming" -- those are structurally load-bearing per spec Section 4.2
+# point 3.
 _STOPWORDS = {
     "a", "an", "the", "of", "in", "on", "at", "by", "with", "as", "to", "from",
     "into", "onto", "upon", "is", "are", "was", "were", "be", "been", "being",
@@ -245,24 +235,23 @@ _STOPWORDS = {
     "which", "who", "whom", "its", "it", "such", "then", "so",
 }
 
-
-def _unwrap_macros(text):
-    for _ in range(4):
-        new_text = _WRAPPER_MACRO_RE.sub(lambda m: f" {m.group(1)} {m.group(2)} ", text)
-        new_text = _FRAC_RE.sub(lambda m: f" frac {m.group(1)} {m.group(2)} ", new_text)
-        new_text = _SQRT_RE.sub(lambda m: f" sqrt {m.group(1)} ", new_text)
-        if new_text == text:
-            break
-        text = new_text
-    return text
+# Subword tokenization via the trained BPE tokenizer shipped with
+# final_adapter/ (Qwen3's byte-level BPE vocab) rather than a hand-rolled
+# word/regex tokenizer -- both sides land in the same learned subword
+# vocabulary, which degrades gracefully on LaTeX punctuation, Greek letters,
+# and unseen identifiers alike (byte-level BPE has no out-of-vocabulary
+# tokens) instead of requiring a hand-maintained macro table.
+_BPE_TOKENIZER_PATH = REPO_ROOT / "final_adapter" / "tokenizer.json"
+_bpe_tokenizer = None
 
 
-def _apply_macro_map(text):
-    def repl(m):
-        name = m.group(1)
-        return f" {_MACRO_MAP[name]} " if name in _MACRO_MAP else m.group(0)
+def _get_bpe_tokenizer():
+    global _bpe_tokenizer
+    if _bpe_tokenizer is None:
+        from tokenizers import Tokenizer
 
-    return re.sub(r"\\([a-zA-Z]+)", repl, text)
+        _bpe_tokenizer = Tokenizer.from_file(str(_BPE_TOKENIZER_PATH))
+    return _bpe_tokenizer
 
 
 def tokenize(text, source):
@@ -271,18 +260,13 @@ def tokenize(text, source):
     if source == "latex":
         text = _BLUEPRINT_SCAFFOLD_RE.sub(" ", text)
 
-    for pattern, replacement in _QUANTIFIER_PATTERNS:
-        text = pattern.sub(replacement, text)
-
-    text = _unwrap_macros(text)
-    text = _apply_macro_map(text)
-    text = _PRIME_RE.sub(r"\1_prime", text)
-    text = _SUBSUP_BRACE_RE.sub(lambda m: f"{m.group(1)}{m.group(2)} ", text)
-
-    tokens = _FINAL_TOKEN_RE.findall(text)
+    tokens = _get_bpe_tokenizer().encode(text).tokens
 
     if source == "informalized":
-        tokens = [t for t in tokens if t not in _STOPWORDS]
+        # "Ġ" is BPE's leading-space marker (byte-level BPE convention) --
+        # stripped only for the stopword-membership check, not from the
+        # token itself, so set overlap with the latex side stays exact.
+        tokens = [t for t in tokens if t.lstrip("Ġ") not in _STOPWORDS]
 
     return set(tokens)
 
@@ -414,7 +398,7 @@ OUTPUT_COLUMNS = [
 ]
 
 
-def build_feature_table(pairs, cache_path):
+def build_feature_table(pairs, cache_path, render_batch_fn, batch_size=8):
     (
         nl_nodes, fl_nodes, edges,
         nl_label_to_id, fl_name_to_id, fl_fqname_to_id,
@@ -422,7 +406,7 @@ def build_feature_table(pairs, cache_path):
     ) = build_tables(pairs)
 
     cache = load_informalized_cache(cache_path)
-    informalize_failures = informalize_fl_nodes(fl_nodes, cache)
+    informalize_failures = informalize_fl_nodes(fl_nodes, cache, render_batch_fn, cache_path, batch_size=batch_size)
     save_informalized_cache(cache_path, cache)
 
     nl_tokens = {nl_id: tokenize(nl["content"], "latex") for nl_id, nl in nl_nodes.items()}
@@ -474,54 +458,65 @@ def write_feature_table(rows, out_path):
             writer.writerow(row)
 
 
-def write_metadata(caveats, cache_path, out_path):
-    lines = [
-        "# Feature construction metadata\n",
-        "## Informalization tool\n",
-        "- Invocation: `informalization.surface.render_syntax(json.loads(fl.properties.type_syntax), "
-        "declaration_kind=fl.properties.kind)` -- an importable Python function, not a CLI/HTTP call.\n",
-        "- Input contract: a serialized `SurfaceExprRecord` JSON object (the `type_syntax` property on "
-        "each FL node in this export), NOT raw Lean source text.\n",
-        "- Output contract: a `RenderResult` with `.text` (str, stored as `fl_nodes.informalized_text`) "
-        "and `.tokens` (typed token list, not used here -- Family A tokenizes `.text` directly).\n",
-        "- The renderer is a deterministic static de-elaborator (no LLM call, no network, sub-millisecond "
-        "per declaration) -- caching exists for idempotent reruns/auditability, not for cost control.\n",
-        f"- Cache: single JSON file at `{cache_path}`, keyed by `fl_id`, storing `{{text, error}}`. A single "
-        "file was chosen over per-fl_id files to avoid sanitizing fl_id strings (they contain `::` and `.`) "
-        "into filesystem-safe names.\n",
-        f"- Informalize failures ({len(caveats['informalize_failures'])} of {caveats['num_fl_nodes']} FL nodes):\n",
-    ]
+def write_metadata(caveats, cache_path, out_path, informalizer):
+    if informalizer == "llm":
+        tool_lines = [
+            "# Feature construction metadata\n",
+            "## Informalization tool\n",
+            "- Invocation: `scripts/lean/llm_informalize.py:informalize_statement(fl.properties.content)` -- "
+            "a fine-tuned Qwen/Qwen3-4B-Instruct-2507 + LoRA adapter (`final_adapter/`, trained with trl/SFT), "
+            "not a deterministic renderer.\n",
+            "- Input contract: the FL node's raw `content` source text, with the proof body stripped at the "
+            "first top-level `:=` (see `strip_proof_body`) -- NOT `type_syntax`, which the rules informalizer "
+            "uses instead.\n",
+            "- Output contract: the model's raw decoded generation (str, stored as `fl_nodes.informalized_text`), "
+            "greedy-decoded (`do_sample=False`) for reproducibility across reruns given an unchanged prompt/model.\n",
+            "- Runs as local inference (MPS/CUDA/CPU, no external API call) but is orders of magnitude slower "
+            "than the rules renderer per declaration -- caching exists for both idempotency AND cost/latency "
+            "control here, unlike the rules path.\n",
+            f"- Cache: single JSON file at `{cache_path}`, keyed by `fl_id`, storing `{{text, error}}`. A single "
+            "file was chosen over per-fl_id files to avoid sanitizing fl_id strings (they contain `::` and `.`) "
+            "into filesystem-safe names.\n",
+            f"- Informalize failures ({len(caveats['informalize_failures'])} of {caveats['num_fl_nodes']} FL nodes):\n",
+        ]
+    else:
+        tool_lines = [
+            "# Feature construction metadata\n",
+            "## Informalization tool\n",
+            "- Invocation: `informalization.surface.render_syntax(json.loads(fl.properties.type_syntax), "
+            "declaration_kind=fl.properties.kind)` -- an importable Python function, not a CLI/HTTP call.\n",
+            "- Input contract: a serialized `SurfaceExprRecord` JSON object (the `type_syntax` property on "
+            "each FL node in this export), NOT raw Lean source text.\n",
+            "- Output contract: a `RenderResult` with `.text` (str, stored as `fl_nodes.informalized_text`) "
+            "and `.tokens` (typed token list, not used here -- Family A tokenizes `.text` directly).\n",
+            "- The renderer is a deterministic static de-elaborator (no LLM call, no network, sub-millisecond "
+            "per declaration) -- caching exists for idempotent reruns/auditability, not for cost control.\n",
+            f"- Cache: single JSON file at `{cache_path}`, keyed by `fl_id`, storing `{{text, error}}`. A single "
+            "file was chosen over per-fl_id files to avoid sanitizing fl_id strings (they contain `::` and `.`) "
+            "into filesystem-safe names.\n",
+            f"- Informalize failures ({len(caveats['informalize_failures'])} of {caveats['num_fl_nodes']} FL nodes):\n",
+        ]
+    lines = tool_lines
     for fl_id, error in caveats["informalize_failures"].items():
         lines.append(f"  - `{fl_id}`: {error}\n")
     if not caveats["informalize_failures"]:
         lines.append("  - none\n")
 
     lines += [
-        "\n## Macro-to-symbol normalization table\n",
-        "See `_MACRO_MAP`, `_WRAPPER_MACRO_RE`/`_FRAC_RE`/`_SQRT_RE`, and `_QUANTIFIER_PATTERNS` in "
-        "get_features.py. Built empirically from this dataset's blueprint LaTeX (Carleson project) and "
-        "from the informalizer's own CORE_OPERATORS/GREEK/STANDARD_CONSTANTS tables (informalization/"
-        "rules.py, informalization/latex.py), so both sides land in the same vocabulary. Project-specific "
-        "custom macros (e.g. `\\fp`, `\\mfa`, `\\scI` -- blueprint shorthand for fraktur/script letters with "
-        "no unicode-derivable meaning) are deliberately left un-mapped and kept as atomic `\\name` tokens; "
-        "since the FL informalizer never emits these, they correctly never overlap and are not treated as "
-        "noise to strip.\n",
-        "- Known limitation (Section 0's mandated lowercasing, step 1): case-distinguished custom macros "
-        "collapse together, e.g. this dataset's `\\fp` (a single tile) and `\\fP` (the set of all tiles) "
-        "become the same token after lowercasing. Kept as specified rather than deviating from the spec's "
-        "explicit lowercase-first instruction; flagged here since it is a real, observed loss of signal.\n",
-        "- Known limitation: `_{...}`/`^{...}` fusion (Section 4.2 point 4/5) only fires when the brace "
-        "content is whitespace-free, to avoid mis-fusing a summation/product bound clause (e.g. "
-        "`\\sum_{\\fp\\in \\fP}`, which must tokenize as separate words/symbols) into one token. This "
-        "correctly rules out clauses with a space, but a bound clause with no internal space, e.g. "
-        "`\\sum_{s=\\sigma_1(x)}`, still partially fuses (observed as a `\\sum_s` token) rather than staying "
-        "as plain `\\sum`. Harmless (no corrupted tokens) but means the same `\\sum` concept sometimes "
-        "tokenizes with its bound variable attached and sometimes without, depending on the source text.\n",
-        "\n## Numeric literals\n",
-        "Kept as bare-digit tokens. Subscript/superscript/prime braces are fused onto their base "
-        "(`\\sigma_{1}` -> `\\sigma_1`, `a^{3}` -> `a^3`) rather than shattered, so numeric instantiations "
-        "of a schema (e.g. distinguishing two FL nodes differing only in a wiggle-order constant) remain "
-        "distinguishable tokens.\n",
+        "\n## Tokenizer\n",
+        "`tokenize()` in get_features.py: lowercase, then subword-tokenize with the trained BPE tokenizer "
+        "shipped in `final_adapter/tokenizer.json` (Qwen3's byte-level BPE vocab, loaded via the `tokenizers` "
+        "library) -- no hand-rolled word/regex tokenizer or bespoke LaTeX-macro-to-symbol mapping. Byte-level "
+        "BPE has no out-of-vocabulary tokens, so LaTeX punctuation, Greek letters, and unseen identifiers all "
+        "degrade gracefully into learned subword pieces instead of requiring a hand-maintained macro table. "
+        "`\\begin{...}`/`\\end{...}`/`\\label{...}`/`\\lean{...}`/`\\uses{...}`/`\\leanok` scaffolding markup is "
+        "stripped first via `_BLUEPRINT_SCAFFOLD_RE` since it's structural, not content. Stopword filtering "
+        "(articles/prepositions/copulas, `_STOPWORDS`, matched after stripping BPE's leading-space marker "
+        "`Ġ`) is applied only to the `informalized` side.\n",
+        "- Known limitation: overlap is measured at the subword level, so a relation written as a LaTeX macro "
+        "on one side (`\\leq`) and as prose on the other only overlaps to the extent their BPE encodings "
+        "share subword pieces -- containment/jaccard scores are lower-bound estimates of semantic overlap, not "
+        "exact matches.\n",
         "\n## Empty token-set instances (Section 4.3 division guard)\n",
     ]
     if caveats["empty_token_instances"]:
@@ -571,20 +566,32 @@ def main():
     parser.add_argument("-o", "--output", help="Path to write the feature table CSV (default: features.csv next to input)")
     parser.add_argument("--metadata", help="Path to write the metadata/caveats file (default: features_metadata.md next to input)")
     parser.add_argument("--cache-dir", help="Directory for the informalized-text cache (default: cache/ next to input)")
+    parser.add_argument(
+        "--informalizer", choices=["rules", "llm"], default="rules",
+        help="rules (default): deterministic informalization/ package over type_syntax. "
+        "llm: scripts/lean/llm_informalize.py's fine-tuned Qwen3-4B + LoRA adapter over content.",
+    )
+    parser.add_argument(
+        "--batch-size", type=int, default=8,
+        help="Nodes generated per model.generate() call for --informalizer llm (default: 8). Ignored by rules.",
+    )
     args = parser.parse_args()
 
     input_path = Path(args.input)
     out_path = Path(args.output) if args.output else input_path.parent / "features.csv"
     metadata_path = Path(args.metadata) if args.metadata else input_path.parent / "features_metadata.md"
     cache_dir = Path(args.cache_dir) if args.cache_dir else input_path.parent / "cache"
-    cache_path = cache_dir / "informalized_cache.json"
+    cache_filename = "informalized_cache.json" if args.informalizer == "rules" else "informalized_cache_llm.json"
+    cache_path = cache_dir / cache_filename
+
+    render_batch_fn = render_rules_batch if args.informalizer == "rules" else make_llm_render_batch_fn()
 
     with open(input_path) as f:
         pairs = json.load(f)
 
-    rows, caveats = build_feature_table(pairs, cache_path)
+    rows, caveats = build_feature_table(pairs, cache_path, render_batch_fn, batch_size=args.batch_size)
     write_feature_table(rows, out_path)
-    write_metadata(caveats, cache_path, metadata_path)
+    write_metadata(caveats, cache_path, metadata_path, args.informalizer)
 
     print(f"Wrote {len(rows)} instance rows to {out_path}", file=sys.stderr)
     print(f"Wrote metadata to {metadata_path}", file=sys.stderr)

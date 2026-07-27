@@ -1,0 +1,13 @@
+{
+  "usable_triplets": 42,
+  "component_disjoint_splits": 16,
+  "unique_instances": 115,
+  "train_size_range": [
+    33,
+    34
+  ],
+  "test_size_range": [
+    8,
+    9
+  ]
+}

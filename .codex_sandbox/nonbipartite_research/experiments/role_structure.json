@@ -1,0 +1,22 @@
+{
+  "higher_relative_signal_cluster": 0,
+  "relative_signal_means_by_cluster": {
+    "0": 0.362109375,
+    "1": 0.032046178343949044
+  },
+  "total_groups": 90,
+  "mixed_groups": 68,
+  "mixed_group_fraction": 0.7555555555555555,
+  "mixed_groups_with_one_higher_candidate": 59,
+  "higher_candidate_count_distribution_mixed": {
+    "1": 59,
+    "2": 8,
+    "5": 1
+  },
+  "mixed_fraction_by_topology": {
+    "connected_dense_or_cyclic": 1.0,
+    "dependency_chain": 0.8857142857142857,
+    "disconnected_with_dependencies": 1.0,
+    "no_internal_dependencies": 0.6170212765957447
+  }
+}

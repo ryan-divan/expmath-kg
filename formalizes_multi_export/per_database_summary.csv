@@ -1,0 +1,5 @@
+source_database,instances,distinct_nl,distinct_fl,mean_c_NL_to_FL,mean_c_FL_to_NL,mean_fl_group_size,mean_nl_indeg
+brownian-motion,276,257,272,0.214,0.223,1.333,1.333
+ergodic-theory,406,346,402,0.21,0.266,1.36,1.36
+localic-caratheodory,30,30,28,0.146,0.253,1.0,1.0
+metriclearning,237,169,235,0.312,0.24,2.747,2.747

@@ -1,0 +1,54 @@
+[
+  {
+    "database": "brownian-motion",
+    "subgraphs": 257,
+    "raw_pairs": 276,
+    "excluded": 0,
+    "instances": 276,
+    "distinct_nl": 257,
+    "distinct_fl": 272,
+    "mean_c_nl_to_fl": 0.214,
+    "mean_c_fl_to_nl": 0.223,
+    "mean_fl_group_size": 1.333,
+    "max_fl_group_size": 8
+  },
+  {
+    "database": "metriclearning",
+    "subgraphs": 169,
+    "raw_pairs": 237,
+    "excluded": 0,
+    "instances": 237,
+    "distinct_nl": 169,
+    "distinct_fl": 235,
+    "mean_c_nl_to_fl": 0.312,
+    "mean_c_fl_to_nl": 0.24,
+    "mean_fl_group_size": 2.747,
+    "max_fl_group_size": 16
+  },
+  {
+    "database": "localic-caratheodory",
+    "subgraphs": 30,
+    "raw_pairs": 30,
+    "excluded": 0,
+    "instances": 30,
+    "distinct_nl": 30,
+    "distinct_fl": 28,
+    "mean_c_nl_to_fl": 0.146,
+    "mean_c_fl_to_nl": 0.253,
+    "mean_fl_group_size": 1.0,
+    "max_fl_group_size": 1
+  },
+  {
+    "database": "ergodic-theory",
+    "subgraphs": 351,
+    "raw_pairs": 411,
+    "excluded": 5,
+    "instances": 406,
+    "distinct_nl": 346,
+    "distinct_fl": 402,
+    "mean_c_nl_to_fl": 0.21,
+    "mean_c_fl_to_nl": 0.266,
+    "mean_fl_group_size": 1.36,
+    "max_fl_group_size": 4
+  }
+]

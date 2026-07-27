@@ -1,0 +1,281 @@
+expMath: Bipartite Mathematical Knowledge Graphs
+
+
+
+   Team Members: Eli Perman, Ryan Divan, Bockman Cheung
+
+                         Mentor: Dr. Justin Baker
+   Principal Investigators: Prof. Andrea Bertozzi and Prof. Terence Tao
+
+
+
+                              July 15th, 2026
+              AI for Formalizing Mathematics
+
+Background: There is significant potential for                                       Goal: Organize mathematical knowledge
+AI agents in research-level problem solving,                                         effectively and scalably to:
+auto-formalization, and automated theorem                                             - Assist in automated theorem proving and
+proving (ATP). However, AI models are prone to                                           auto-formalization of cutting edge research
+hallucination, sorrying, and axiomatizing.                                               areas such as PDEs
+                                                                                      - Archive developments in mathematics by
+                                                                                         documenting dependencies between papers
+                                                                                      - Develop consistent correspondence between
+
+
+
+
+                                                         Graph of lemma dependence
+                                                                                         natural and formal mathematical structures.
+
+
+
+
+       Figure: Example8 of a Lean project blueprint in
+                computer-assisted verification                                           Figure: Example of automated theorem proving
+                                                                                                  GPT-5.6 Sol Ultra, 7/10/2026
+
+                                                                                                                                        2
+           The Forefront of Auto-Formalization and ATP
+
+Few-pass solving:
+   Run the agent a few times directly on the problem to generate Lean code.
+
+Ralph loop:
+   Iterate until Lean compiles, using the codebase and error feedback as
+   persistent memory.
+Blueprinting:
+   Recursively break down the proof into subproblems, and then run an agent to incrementally translate
+   the logical structure into Lean. This may increase reward density in reinforcement learning techniques
+   and enhance training of agents.
+
+   The difficulty in blueprinting lies in predicting the structure the formalization will take.
+
+Knowledge Graphs :
+   Access to well-formed knowledge graphs between natural and formal language (usually Lean) is crucial
+   to blueprinting.
+
+                                                                                                            3
+              Knowledge Graphs in AI for Mathematics
+
+-   A knowledge graph (KG) G = (E, L, R) is a directed graph with vertices E (entities), labels for the
+    vertices L, and edges R (relations).
+-   A bipartite knowledge graph G = (A ∪ B, L, R) is a knowledge graph where the vertex set is split into
+    two disjoint sets A and B, where relations R are only considered between a vertex in A and a vertex in B.
+-   We are interested in generation and rectification of bipartite graphs linking formal language (FL) and
+    natural language (NL) information, i.e. G = (NL ∪ FL, L, R).
+
+
+
+
+                      Figure: Carleson’s Theorem node labels, relationship types, and KG
+
+                                                                                                                4
+            Existing Approaches to KG Generation and Analysis
+
+Knowledge graph construction:
+ -   MMLKG1: precedent in organizing papers (in the Mizar library) into a mathematical knowledge graph
+ -   AutoKG2: keyword entities from text to improve search
+ -   AutoMathKG3: combines rule-based and LLM extraction with vector embeddings
+ -   TheoremGraph4: links informal arXiv statements to formal Lean proofs via embedding similarity
+Graph embeddings and comparison:
+ -   BERT & SBERT5: splitting input text into token embedding and applying to sentence embeddings
+ -   AutoMathKG & LeanFinder9: vector databases to retrieve and fuse natural and formal language
+ -   AutoKG: weights relationships between keyword pairs and uses vector similarity with graph database.
+ -   Classical embeddings: factoring connection matrices, and random walks, and deep learning methods,
+     but they were designed assuming relatively homogeneous graphs
+ -   Graph embeddings: lower the computational effort to store and retrieve information
+ -   More recently, sentence embedding models (e.g., SBERT5) via LLM: give better cross-text semantic
+     similarity through developing and fine-tuning
+Entity comparison:
+ -   Automated provenance: verification of knowledge graphs against text sources6
+ -   Aligning analogous nodes: LLM assisted filtering and multi-step reasoning7
+
+
+                                                                                                           5
+           Datasets and Structural Data Extraction Tools
+
+We are able to build a database of knowledge graphs
+of Lean projects with NL and FL data:
+ - Tao Analysis I & II
+ - Carleson’s Theorem
+ - Equational Theories
+ - Polynomial Freiman-Ruzsa Conjecture
+ - Sphere Eversion
+ - De Giorgi-Nash-Moser Theory (auto-formalization)
+
+Matthew Sottile (LLNL) from the expMath group
+developed two tools that enabled us to extract high
+quality structured data from mathematical texts in
+JSON format: LaTeX KG and Lean KG. These tools deal
+with NL and FL sources completely independently.
+
+
+
+
+                                                           6
+           Constructing LaTeX KGs from Tree Grammars
+
+- Traverses the tree structure of a LaTeX file
+  to generate a KG in JSON format
+    -   Entities from LaTeX environments
+    -   “Follows” and “contains” relations from
+        document structuring
+    -   “Uses” and “refers to” from \uses{} and
+        \ref{}, respectively
+
+
+
+
+Figures: LaTeX KG generated from Tao’s Analysis I   Figure: LaTeX and JSON output from Tao’s Analysis I
+                                                                                                          7
+            Constructing Lean KGs from Dependency Relations
+
+
+-   Given a Lean project, decomposes the overall structure into
+    modules (.lean files), containing commands, containing
+    declarations (definitions and proofs; our primary subject of
+    interest)
+-   Declarations “depend on” each other via tactics, typeclasses,
+    etc. — this structure is quite dense
+
+
+
+
+Figures: Lean and JSON output from Carleson’s Theorem (right) and
+     declaration dependency graph from Sphere Eversion (left)
+                                                                    8
+            Our Work Towards Bipartite Data Resolution and Restructuring
+
+Lean processing:
+ - Extract dependencies found in the proofs of declarations, summarize tactics
+
+Regex:
+ - Filter LaTeX code into clean text while preserving inline math, for downstream semantic tasks
+
+Filtering environments:
+ - Subsume inline math and commands into environment nodes and omit unnecessary structural info
+
+LaTeX processing:
+ - Ingest uses/proves relations on the LaTeX side using the leanblueprint LaTeX tool
+
+Bipartite relations:
+ - Extract “formalizes” relationships found in the LaTeX blueprint
+
+Neo4j:
+ - Visualize and manipulate KGs via the Cypher query language
+                                                                                                   9
+         Visualizing Blueprints — Problematic Structures
+
+- User-authored blueprints are
+  useful, but often messy.
+- We see one FL entity
+  “formalizes” multiple NL
+  entity…
+   - Lean proves a generalized
+     theorem, or definition +
+     properties
+- …or vice versa.
+   - Statement comprises
+     multiple claims
+   - Proof in cases
+   - Proof utilizes internal
+     intermediate results
+
+
+
+                                         Figure: Blueprint graph for Carleson’s theorem
+                                                                                          10
+            Bipartite Matching Problem
+
+Consider the bipartite knowledge graph G = (NL ∪ FL, R) with candidate “formalizes” relations R from FL to
+NL.
+ - We are thinking about a maximum-cardinality matching on G, maximizing the connective structure of
+    the knowledge graph subject to some NL-FL matching criteria.
+ - If each NL vertex is sufficiently connected, this matching gives an injective mapping from NL to FL (Hall
+    1935).
+
+In practice, a more direct solution will involve editing
+the NL and FL node sets to further align before or
+while addressing relations.
+  - Refine NL vertices with multiple FL neighbors
+     into several “subclaim” nodes
+  - Delete edges to FL nodes which represent
+     proof-internal results
+  - Either consolidate NL vertices which share a sole FL
+     neighbor or augment with additional FL node             Figure: Spanning Bipartite subgraph from the
+                                                              cut (NL, FL) on the Carleson’s Theorem KG
+
+                                                                                                            11
+Work-in-Progress Pipeline: Agentic System for Decomposition
+
+
+                                           Multiple FL formalizations
+                                           of one NL statement
+
+
+                                           LLM Decomposer
+                                           Identiﬁes constituent claims
+
+
+                                           LLM Judge
+                                           Veriﬁes structure
+
+
+                                                                          No
+                                                     Sound?
+
+
+                                           Update knowledge graph
+                                           Incorporate subclaims
+
+
+
+
+                                                                               12
+             What’s Next?
+
+KG Generation:
+1.   For Lean projects lacking a natural language blueprint:
+      -   Lean Finder
+      -   Informalization for semantic search via embeddings
+
+
+2. Expand readable formats from TeX to PDF and Markdown
+
+3. Predicting non-trivial NL relations, such as “generalizes”
+
+4. Conceptual structure / integration of multiple sources
+
+5. Provenance tracking
+
+Bipartite Matching Problem:
+6. Develop useful classification for FL-to-many-NL case
+
+7. Improve handling accuracy for complex structures
+
+                                                                13
+Thank You!
+                 Works Cited
+
+1.   Dominik Tomaszuk, Lukasz Szeremeta, and Artur Korni lowicz. “MMLKG: knowledge graph for mathematical definitions, statements and proofs”. In:
+     Scientific Data 10.1 (2023), p. 791
+2.   Bohan Chen and Andrea L Bertozzi. “AutoKG: Efficient automated knowledge graph generation for language models”. In: 2023 IEEE International
+     conference on big data (BigData). IEEE. 2023, pp. 3117–3126
+3.   Rong Bian et al. “AutoMathKG: The automated mathematical knowledge graph based on LLM and vector database”. In: Computational Intelligence 41.4
+     (2025), e70096.
+4.   Simon Kurgan et al. “TheoremGraph: Bridging Formal and Informal Mathematics”. In: arXiv preprint arXiv:2606.25363 (2026).
+5.   Nils Reimers and Iryna Gurevych. “Sentence-bert: Sentence embeddings using siamese bert-networks”. In: Proceedings of the 2019 conference on
+     empirical methods in natural language processing and the 9th international joint conference on natural language processing (EMNLP-IJCNLP). 2019, pp.
+     3982–3992.
+6.   Gabriel Amaral, Odinaldo Rodrigues, and Elena Simperl. “ProVe: A pipeline for automated provenance verification of knowledge graphs against textual
+     sources”. In: Semantic Web 15.6 (2024), pp. 2159–2192.
+7.   Xuhui Jiang et al. “Unlocking the power of large language models for entity alignment”. In: Proceedings of the 62nd Annual Meeting of the Association for
+     Computational Linguistics (Volume 1: Long Papers). 2024, pp. 7566–7583
+8.   Wu, Y., Jiang, et al. (2022). Auto-formalization with large language models. Advances in Neural Information Processing Systems, 35, 32353-32368.
+9.   Jialin Lu et al. “Lean finder: Semantic search for mathlib that understands user intents”. In: arXiv preprint arXiv:2510.15940 (2025)
+
+
+
+
+                                                                                                                                                                 15
+

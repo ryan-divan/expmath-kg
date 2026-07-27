@@ -1,0 +1,511 @@
+{
+  "data": {
+    "pairs": 949,
+    "distinct_nl_groups": 802,
+    "distinct_fl": 937,
+    "single_pair_rows": 712,
+    "multi_pair_rows": 237,
+    "multi_nl_groups": 90,
+    "group_size_distribution": {
+      "1": 712,
+      "2": 62,
+      "3": 19,
+      "4": 4,
+      "5": 2,
+      "6": 1,
+      "8": 1,
+      "16": 1
+    },
+    "per_database": {
+      "brownian-motion": {
+        "pairs": 276,
+        "nl_groups": 257,
+        "multi_pairs": 29,
+        "multi_groups": 10
+      },
+      "ergodic-theory": {
+        "pairs": 406,
+        "nl_groups": 346,
+        "multi_pairs": 108,
+        "multi_groups": 48
+      },
+      "localic-caratheodory": {
+        "pairs": 30,
+        "nl_groups": 30,
+        "multi_pairs": 0,
+        "multi_groups": 0
+      },
+      "metriclearning": {
+        "pairs": 237,
+        "nl_groups": 169,
+        "multi_pairs": 100,
+        "multi_groups": 32
+      }
+    }
+  },
+  "integrity": {
+    "duplicate_instance_ids": 0,
+    "duplicate_nl_fl_pairs_ignoring_database": 0,
+    "rows_where_nl_indeg_differs_from_fl_group_size": 0,
+    "fl_nodes_used_by_multiple_nl_groups": 12,
+    "fl_indeg_distribution": {
+      "1": 925,
+      "2": 24
+    }
+  },
+  "topology": {
+    "n_multi_groups": 90,
+    "category_counts": {
+      "no_internal_dependencies": 47,
+      "dependency_chain": 35,
+      "connected_dense_or_cyclic": 4,
+      "disconnected_with_dependencies": 4
+    },
+    "groups_with_any_internal_dependency": 43,
+    "groups_weakly_connected": 39,
+    "median_internal_edge_count": 0.0,
+    "by_database": {
+      "brownian-motion": {
+        "groups": 10,
+        "with_dependency": 3,
+        "categories": {
+          "no_internal_dependencies": 7,
+          "dependency_chain": 3
+        }
+      },
+      "ergodic-theory": {
+        "groups": 48,
+        "with_dependency": 27,
+        "categories": {
+          "dependency_chain": 23,
+          "no_internal_dependencies": 21,
+          "connected_dense_or_cyclic": 4
+        }
+      },
+      "metriclearning": {
+        "groups": 32,
+        "with_dependency": 13,
+        "categories": {
+          "no_internal_dependencies": 19,
+          "dependency_chain": 9,
+          "disconnected_with_dependencies": 4
+        }
+      }
+    }
+  },
+  "feature_audit": {
+    "metric_matrix_columns": 14,
+    "standardized_matrix_rank": 13,
+    "condition_number": "infinite",
+    "high_spearman_pairs": [
+      {
+        "a": "nl_depcount",
+        "b": "nl_depcount_pct",
+        "spearman": 1.0
+      },
+      {
+        "a": "fl_depcount_project",
+        "b": "fl_depcount_project_pct",
+        "spearman": 1.0
+      },
+      {
+        "a": "nl_indeg",
+        "b": "indeg_ratio_raw",
+        "spearman": -0.9703923556565751
+      },
+      {
+        "a": "nl_indeg",
+        "b": "indeg_ratio",
+        "spearman": -0.9583673168436564
+      }
+    ],
+    "within_multi_group_variation": [
+      {
+        "feature": "nl_indeg",
+        "between_group_variance_fraction": 1.0,
+        "groups_with_within_variation": 0,
+        "multi_groups": 90
+      },
+      {
+        "feature": "fl_indeg",
+        "between_group_variance_fraction": 0.7774946351931329,
+        "groups_with_within_variation": 1,
+        "multi_groups": 90
+      },
+      {
+        "feature": "indeg_ratio",
+        "between_group_variance_fraction": 0.9973178671757383,
+        "groups_with_within_variation": 1,
+        "multi_groups": 90
+      },
+      {
+        "feature": "indeg_ratio_raw",
+        "between_group_variance_fraction": 0.9973178671757383,
+        "groups_with_within_variation": 1,
+        "multi_groups": 90
+      },
+      {
+        "feature": "nl_depcount",
+        "between_group_variance_fraction": 1.0,
+        "groups_with_within_variation": 0,
+        "multi_groups": 90
+      },
+      {
+        "feature": "fl_depcount_total",
+        "between_group_variance_fraction": 0.6486965672300063,
+        "groups_with_within_variation": 86,
+        "multi_groups": 90
+      },
+      {
+        "feature": "fl_depcount_project",
+        "between_group_variance_fraction": 0.6691842216454397,
+        "groups_with_within_variation": 26,
+        "multi_groups": 90
+      },
+      {
+        "feature": "nl_depcount_pct",
+        "between_group_variance_fraction": 1.0,
+        "groups_with_within_variation": 0,
+        "multi_groups": 90
+      },
+      {
+        "feature": "fl_depcount_project_pct",
+        "between_group_variance_fraction": 0.7516583114840397,
+        "groups_with_within_variation": 26,
+        "multi_groups": 90
+      },
+      {
+        "feature": "depcount_absdiff",
+        "between_group_variance_fraction": 0.7607801986539081,
+        "groups_with_within_variation": 26,
+        "multi_groups": 90
+      },
+      {
+        "feature": "c_NL_to_FL",
+        "between_group_variance_fraction": 0.8615515100045058,
+        "groups_with_within_variation": 68,
+        "multi_groups": 90
+      },
+      {
+        "feature": "c_FL_to_NL",
+        "between_group_variance_fraction": 0.8788293340509665,
+        "groups_with_within_variation": 82,
+        "multi_groups": 90
+      },
+      {
+        "feature": "sum_text",
+        "between_group_variance_fraction": 0.8265021098426423,
+        "groups_with_within_variation": 83,
+        "multi_groups": 90
+      },
+      {
+        "feature": "absdiff_text",
+        "between_group_variance_fraction": 0.8272197721175084,
+        "groups_with_within_variation": 83,
+        "multi_groups": 90
+      },
+      {
+        "feature": "fl_dependency_indegree",
+        "between_group_variance_fraction": 0.3488344856552081,
+        "groups_with_within_variation": 43,
+        "multi_groups": 90
+      },
+      {
+        "feature": "fl_dependency_outdegree",
+        "between_group_variance_fraction": 0.37159708838105726,
+        "groups_with_within_variation": 43,
+        "multi_groups": 90
+      }
+    ],
+    "lean_structure_variation": [
+      {
+        "feature": "lean_ast_nodes",
+        "between_group_variance_fraction": 0.6445616794337476,
+        "groups_with_within_variation": 83,
+        "multi_groups": 90
+      },
+      {
+        "feature": "lean_ast_depth",
+        "between_group_variance_fraction": 0.8629843442815217,
+        "groups_with_within_variation": 77,
+        "multi_groups": 90
+      },
+      {
+        "feature": "lean_binders",
+        "between_group_variance_fraction": 0.5904569581268692,
+        "groups_with_within_variation": 71,
+        "multi_groups": 90
+      },
+      {
+        "feature": "lean_foralls",
+        "between_group_variance_fraction": 0.991023575431561,
+        "groups_with_within_variation": 55,
+        "multi_groups": 90
+      },
+      {
+        "feature": "lean_exists",
+        "between_group_variance_fraction": 0.8252212389380529,
+        "groups_with_within_variation": 10,
+        "multi_groups": 90
+      },
+      {
+        "feature": "lean_logic_connectives",
+        "between_group_variance_fraction": 0.8118205191841706,
+        "groups_with_within_variation": 64,
+        "multi_groups": 90
+      },
+      {
+        "feature": "lean_relations",
+        "between_group_variance_fraction": 0.7657793569431499,
+        "groups_with_within_variation": 44,
+        "multi_groups": 90
+      },
+      {
+        "feature": "lean_distinct_globals",
+        "between_group_variance_fraction": 0.9123646126616394,
+        "groups_with_within_variation": 77,
+        "multi_groups": 90
+      }
+    ]
+  },
+  "informalizer_agreement": {
+    "correlations": {
+      "c_NL_to_FL": {
+        "all_spearman": 0.37540877887257806,
+        "multi_spearman": 0.3652151095215788
+      },
+      "c_FL_to_NL": {
+        "all_spearman": 0.497384904489847,
+        "multi_spearman": 0.5241579966739097
+      },
+      "sum_text": {
+        "all_spearman": 0.31259044143599996,
+        "multi_spearman": 0.3230520249930565
+      },
+      "absdiff_text": {
+        "all_spearman": 0.17478471684163766,
+        "multi_spearman": 0.23916159605848208
+      }
+    },
+    "within_multi_group": {
+      "c_NL_to_FL": {
+        "tie_aware_top_candidate_agreement": 0.7222222222222222,
+        "mean_within_group_spearman": 0.25484043454549943,
+        "rankable_groups": 66
+      },
+      "c_FL_to_NL": {
+        "tie_aware_top_candidate_agreement": 0.5,
+        "mean_within_group_spearman": 0.03761625255960957,
+        "rankable_groups": 82
+      },
+      "sum_text": {
+        "tie_aware_top_candidate_agreement": 0.5777777777777777,
+        "mean_within_group_spearman": 0.18221987184103475,
+        "rankable_groups": 83
+      }
+    }
+  },
+  "project_predictability": {
+    "all_current_metrics": {
+      "n_splits": 5,
+      "balanced_accuracy": 0.6090745314503688,
+      "ordinary_accuracy": 0.5763962065331928,
+      "majority_baseline_accuracy": 0.42781875658587987,
+      "group_counts_by_project": {
+        "brownian-motion": 257,
+        "ergodic-theory": 346,
+        "localic-caratheodory": 30,
+        "metriclearning": 169
+      }
+    },
+    "all_pair_features": {
+      "n_splits": 5,
+      "balanced_accuracy": 0.5568862042758006,
+      "ordinary_accuracy": 0.505795574288725,
+      "majority_baseline_accuracy": 0.42781875658587987,
+      "group_counts_by_project": {
+        "brownian-motion": 257,
+        "ergodic-theory": 346,
+        "localic-caratheodory": 30,
+        "metriclearning": 169
+      }
+    },
+    "multi_current_metrics": {
+      "n_splits": 5,
+      "balanced_accuracy": 0.5593614303959131,
+      "ordinary_accuracy": 0.6497890295358649,
+      "majority_baseline_accuracy": 0.45569620253164556,
+      "group_counts_by_project": {
+        "brownian-motion": 10,
+        "ergodic-theory": 48,
+        "metriclearning": 32
+      }
+    },
+    "multi_pair_features": {
+      "n_splits": 5,
+      "balanced_accuracy": 0.6101915708812261,
+      "ordinary_accuracy": 0.6371308016877637,
+      "majority_baseline_accuracy": 0.45569620253164556,
+      "group_counts_by_project": {
+        "brownian-motion": 10,
+        "ergodic-theory": 48,
+        "metriclearning": 32
+      }
+    }
+  },
+  "cluster_audit": {
+    "current_metrics": [
+      {
+        "k": 2,
+        "silhouette": 0.32418065122558337,
+        "seed_stability_ari": 1.0,
+        "nmi_source_database": 0.05879337243198926,
+        "nmi_group_size": 0.3503814351261759
+      },
+      {
+        "k": 3,
+        "silhouette": 0.19099741139527607,
+        "seed_stability_ari": 0.9809290424926225,
+        "nmi_source_database": 0.17665379083780125,
+        "nmi_group_size": 0.35474420740565277
+      },
+      {
+        "k": 4,
+        "silhouette": 0.21232978435119393,
+        "seed_stability_ari": 0.6461935311706276,
+        "nmi_source_database": 0.1520906051302527,
+        "nmi_group_size": 0.37064783091648024
+      },
+      {
+        "k": 5,
+        "silhouette": 0.22029923229537535,
+        "seed_stability_ari": 0.9466073732068647,
+        "nmi_source_database": 0.2534092655381464,
+        "nmi_group_size": 0.29517441688888146
+      },
+      {
+        "k": 6,
+        "silhouette": 0.24371706998378587,
+        "seed_stability_ari": 0.9122856997105837,
+        "nmi_source_database": 0.27387929372204245,
+        "nmi_group_size": 0.29037361332783185
+      },
+      {
+        "k": 7,
+        "silhouette": 0.2672816039697305,
+        "seed_stability_ari": 0.6452072116360771,
+        "nmi_source_database": 0.3137578036339485,
+        "nmi_group_size": 0.33777505543360203
+      },
+      {
+        "k": 8,
+        "silhouette": 0.2583561641898045,
+        "seed_stability_ari": 0.73435123262225,
+        "nmi_source_database": 0.27391255733877085,
+        "nmi_group_size": 0.3424133249371381
+      }
+    ],
+    "pair_only": [
+      {
+        "k": 2,
+        "silhouette": 0.19406388674822836,
+        "seed_stability_ari": 0.9981221454201944,
+        "nmi_source_database": 0.19555687701929075,
+        "nmi_group_size": 0.018338201917931087
+      },
+      {
+        "k": 3,
+        "silhouette": 0.2033639215334017,
+        "seed_stability_ari": 0.8601789482631693,
+        "nmi_source_database": 0.21687242034880344,
+        "nmi_group_size": 0.046129135508576564
+      },
+      {
+        "k": 4,
+        "silhouette": 0.22600757492370716,
+        "seed_stability_ari": 0.9239707930353424,
+        "nmi_source_database": 0.13362861074957738,
+        "nmi_group_size": 0.06835806610243814
+      },
+      {
+        "k": 5,
+        "silhouette": 0.24456245907502405,
+        "seed_stability_ari": 0.9987720356108467,
+        "nmi_source_database": 0.1631658685709658,
+        "nmi_group_size": 0.08588020179741772
+      },
+      {
+        "k": 6,
+        "silhouette": 0.25337382165893363,
+        "seed_stability_ari": 0.954891306009328,
+        "nmi_source_database": 0.1773774651921231,
+        "nmi_group_size": 0.12641038869185361
+      },
+      {
+        "k": 7,
+        "silhouette": 0.25754419258518385,
+        "seed_stability_ari": 0.904350378838291,
+        "nmi_source_database": 0.19146956719457417,
+        "nmi_group_size": 0.15493474593193673
+      },
+      {
+        "k": 8,
+        "silhouette": 0.26783705027852506,
+        "seed_stability_ari": 0.8642792255578287,
+        "nmi_source_database": 0.20081926280724452,
+        "nmi_group_size": 0.1611052007965323
+      }
+    ],
+    "within_group_relative": [
+      {
+        "k": 2,
+        "silhouette": 0.2598880588807427,
+        "seed_stability_ari": 1.0,
+        "nmi_source_database": 0.021746393902215767,
+        "nmi_group_size": 0.03758078541342626
+      },
+      {
+        "k": 3,
+        "silhouette": 0.2478168368120231,
+        "seed_stability_ari": 0.8419323393414343,
+        "nmi_source_database": 0.023589379536364193,
+        "nmi_group_size": 0.04620212265915319
+      },
+      {
+        "k": 4,
+        "silhouette": 0.12331540437718674,
+        "seed_stability_ari": 0.5738674127399868,
+        "nmi_source_database": 0.026697384282749252,
+        "nmi_group_size": 0.05754114992148004
+      },
+      {
+        "k": 5,
+        "silhouette": 0.13254840343055674,
+        "seed_stability_ari": 0.3868210830145314,
+        "nmi_source_database": 0.05404185188803289,
+        "nmi_group_size": 0.09873397473616255
+      },
+      {
+        "k": 6,
+        "silhouette": 0.1412190729830562,
+        "seed_stability_ari": 0.3644145272631224,
+        "nmi_source_database": 0.05823312561164828,
+        "nmi_group_size": 0.08249455660268945
+      },
+      {
+        "k": 7,
+        "silhouette": 0.15669496065119196,
+        "seed_stability_ari": 0.7724934711085302,
+        "nmi_source_database": 0.09177510947290349,
+        "nmi_group_size": 0.10028846781353197
+      },
+      {
+        "k": 8,
+        "silhouette": 0.15532727127703486,
+        "seed_stability_ari": 0.735033855559388,
+        "nmi_source_database": 0.08851044704690161,
+        "nmi_group_size": 0.09168981631034534
+      }
+    ]
+  }
+}

@@ -1,0 +1,317 @@
+{
+  "selection": {
+    "grid_index": 50,
+    "representation": "multiview_relative",
+    "pca_dim": 12,
+    "covariance": "full",
+    "k": 3,
+    "seed_ari": 0.9518967463279786,
+    "seed_ari_min": 0.6420842256733047,
+    "subsample_ari": 0.8268316164835683,
+    "subsample_ari_min": 0.44930507918193824,
+    "project_nmi": 0.12638581476505212,
+    "topology_nmi": 0.4119631789197047,
+    "group_size_nmi": 0.08015624463147898,
+    "mixed_group_fraction": 0.45555555555555555,
+    "component_sizes_refit": "[45, 118, 74]",
+    "min_component_size_refit": 45,
+    "mean_max_probability_refit": 0.9995352362677815,
+    "decisive_fraction_080_refit": 1.0,
+    "leave_project_loglik_per_dim": "{\"brownian-motion\": -0.007759887459440377, \"ergodic-theory\": -0.5777799164730962, \"metriclearning\": -0.4774342873666331}",
+    "leave_project_delta_vs_k1_per_dim": "{\"brownian-motion\": 0.3280160720681333, \"ergodic-theory\": 0.1437552553613516, \"metriclearning\": -0.036586610985822755}",
+    "mean_leave_project_delta_vs_k1_per_dim": 0.14506157214788737,
+    "actual_dim": 12,
+    "explained_variance": 0.8099936041796567,
+    "bic": 2319.7293138401965,
+    "aic": 1376.416955451441,
+    "icl": 2320.9483538317168,
+    "mean_loglik": -1.7561539144545169,
+    "cv_loglik": -3.7979367713652046,
+    "cv_loglik_std": 1.6554698506467262,
+    "cv_loglik_per_dim": -0.31649473094710034,
+    "cv_loglik_per_dim_std": 0.1379558208872272,
+    "mean_entropy": 0.002571814328102157,
+    "normalized_entropy": 0.0023409662850395266,
+    "mean_max_probability": 0.9995352362677815,
+    "decisive_fraction_080": 1.0,
+    "component_sizes": "[74, 45, 118]",
+    "min_component_size": 45,
+    "max_component_size": 118,
+    "effective_components_002": 3,
+    "converged": true,
+    "converged_folds": 5,
+    "bic_k1": 3189.8250485694243,
+    "icl_k1": 3189.8250485694243,
+    "cv_loglik_k1": -5.3571442064198616,
+    "cv_loglik_per_dim_k1": -0.44642868386832174,
+    "delta_bic_vs_k1": 870.0957347292278,
+    "delta_icl_vs_k1": 868.8766947377076,
+    "delta_cv_vs_k1": 1.559207435054657,
+    "delta_cv_per_dim_vs_k1": 0.1299339529212214,
+    "selection_score": 0.8392058702388508
+  },
+  "summary": {
+    "configuration": {
+      "representation": "multiview_relative",
+      "pca_dim": 12,
+      "explained_variance": 0.8099936041796567,
+      "covariance": "full",
+      "k": 3,
+      "reg_covar": 0.001
+    },
+    "weights": [
+      0.18955940512940345,
+      0.4977475353882829,
+      0.31269305948231363
+    ],
+    "component_sizes": [
+      45,
+      118,
+      74
+    ],
+    "mean_max_posterior": 0.9995352362677815,
+    "median_max_posterior": 0.9999966297783381,
+    "decisive_fraction_080": 1.0,
+    "ambiguous_fraction_060": 0.0,
+    "mixed_groups": 41,
+    "total_groups": 90,
+    "mixed_group_fraction": 0.45555555555555555,
+    "profiles": [
+      {
+        "component": 0,
+        "weight": 0.18955940512940345,
+        "n_hard_assignments": 45,
+        "mean_max_posterior": 0.9983309282484819,
+        "ambiguous_fraction_below_060": 0.0,
+        "projects": {
+          "ergodic-theory": 26,
+          "metriclearning": 16,
+          "brownian-motion": 3
+        },
+        "topologies": {
+          "dependency_chain": 36,
+          "disconnected_with_dependencies": 5,
+          "connected_dense_or_cyclic": 4
+        },
+        "declaration_kinds": {
+          "def": 23,
+          "theorem": 22
+        },
+        "strongest_features": [
+          {
+            "feature": "rel_rank__dep_in_norm",
+            "mean_z": 1.9473224005400998
+          },
+          {
+            "feature": "rel_z__dep_in_norm",
+            "mean_z": 1.5836251092099312
+          },
+          {
+            "feature": "rel_z__dep_out_norm",
+            "mean_z": -1.3187347220363668
+          },
+          {
+            "feature": "rel_z__fl_dep_project_log",
+            "mean_z": -0.7451050080104022
+          },
+          {
+            "feature": "rel_z__ast_binders_log",
+            "mean_z": -0.6665298712199617
+          },
+          {
+            "feature": "rel_z__ast_relations_log",
+            "mean_z": -0.6601158099283108
+          },
+          {
+            "feature": "rel_rank__dep_out_norm",
+            "mean_z": -0.6249957647660659
+          },
+          {
+            "feature": "rel_rank__ast_relations_log",
+            "mean_z": -0.5771136021784173
+          },
+          {
+            "feature": "rel_rank__ast_binders_log",
+            "mean_z": -0.5615279887932149
+          },
+          {
+            "feature": "rel_z__c_NL_to_FL",
+            "mean_z": -0.5570035651051733
+          },
+          {
+            "feature": "rel_z__length_logratio_rule",
+            "mean_z": -0.545413377217723
+          },
+          {
+            "feature": "rel_z__ast_foralls_log",
+            "mean_z": -0.5037929650452448
+          }
+        ],
+        "medoid": {
+          "instance_id": "5:603de6b1-e429-42d8-8f36-6e49003e70a0:1152925902653363568",
+          "database": "ergodic-theory",
+          "topology": "dependency_chain",
+          "nl": "Instantiating the suspension functor twice at time \\(1\\) yields two suspension-flow factor maps: the first ( ) is \\emph{injective} --- the conjugacy stage, cat suspension \\(\\cong\\) SFT\\(_5\\) suspension --- and the second ( ) is a genuine non-injective flow factor onto the two-symbol suspension with a \\emph{strict} flow-entropy drop \\(h(\\zeta^{(2)}_1)\\le\\log 2 < \\log\\!\\big((3+\\sqrt5)/2\\big) = h(\\zeta^{\\mathrm{cat}}_1)\\). All three levels are alive, with the merged level bracketed in \\([\\log\\lambda_+ - \\log 2, \\log 2]\\) by \\Cref{coarseAW_ksEntropyPartition_pos}.",
+          "fl": "/-- **Stage-1 suspension-flow factor map** (cat suspension \u2192 golden `SFT\u2085` suspension), the descent of the Adler\u2013Weiss coding to the mapping-torus flows (unit roofs). -/ noncomputable def flowFactor1 : SuspensionSpace catTorusEquiv measurable_catRoof \u2192 SuspensionSpace biShiftEquiv (measurable_oneRoof (\u03b1\u2080 := Fin 5))"
+        }
+      },
+      {
+        "component": 1,
+        "weight": 0.4977475353882829,
+        "n_hard_assignments": 118,
+        "mean_max_posterior": 0.999711553265186,
+        "ambiguous_fraction_below_060": 0.0,
+        "projects": {
+          "metriclearning": 69,
+          "ergodic-theory": 26,
+          "brownian-motion": 23
+        },
+        "topologies": {
+          "no_internal_dependencies": 98,
+          "disconnected_with_dependencies": 20
+        },
+        "declaration_kinds": {
+          "theorem": 109,
+          "def": 8,
+          "inductive": 1
+        },
+        "strongest_features": [
+          {
+            "feature": "rel_rank__dep_in_norm",
+            "mean_z": -0.47157510878611497
+          },
+          {
+            "feature": "rel_rank__dep_out_norm",
+            "mean_z": -0.4639811259629154
+          },
+          {
+            "feature": "rel_rank__fl_dep_project_log",
+            "mean_z": -0.3510309798510179
+          },
+          {
+            "feature": "rel_rank__ast_exists_log",
+            "mean_z": -0.20988774008055694
+          },
+          {
+            "feature": "rel_rank__ast_foralls_log",
+            "mean_z": -0.18335384217962364
+          },
+          {
+            "feature": "rel_rank__ast_logic_log",
+            "mean_z": -0.14675841538386342
+          },
+          {
+            "feature": "rel_rank__ast_depth",
+            "mean_z": -0.13661376641977532
+          },
+          {
+            "feature": "rel_rank__statement_words_log",
+            "mean_z": -0.13186882472842518
+          },
+          {
+            "feature": "rel_rank__ast_nodes_log",
+            "mean_z": -0.13112299603292016
+          },
+          {
+            "feature": "rel_rank__fl_dep_total_log",
+            "mean_z": -0.12629381275406049
+          },
+          {
+            "feature": "rel_rank__ast_globals_log",
+            "mean_z": -0.12399381231306883
+          },
+          {
+            "feature": "rel_rank__tfidf_char_rule",
+            "mean_z": -0.12256039790492071
+          }
+        ],
+        "medoid": {
+          "instance_id": "5:c05ee139-0864-4e7d-bf75-6cf33431adcc:1152925902653365796",
+          "database": "metriclearning",
+          "topology": "no_internal_dependencies",
+          "nl": "Each of the sets $\\fL_1(k,n,j,l)$ and $\\fL_3(k,n,j,l)$ is an antichain.",
+          "fl": "/-- Part of Lemma 5.5.4 -/ lemma antichain_L3 : IsAntichain (\u00b7 \u2264 \u00b7) (\ud835\udd0f\u2083 (X := X) k n j l) := isAntichain_maxLayer"
+        }
+      },
+      {
+        "component": 2,
+        "weight": 0.31269305948231363,
+        "n_hard_assignments": 74,
+        "mean_max_posterior": 0.999986431607981,
+        "ambiguous_fraction_below_060": 0.0,
+        "projects": {
+          "ergodic-theory": 56,
+          "metriclearning": 15,
+          "brownian-motion": 3
+        },
+        "topologies": {
+          "dependency_chain": 42,
+          "no_internal_dependencies": 19,
+          "connected_dense_or_cyclic": 9,
+          "disconnected_with_dependencies": 4
+        },
+        "declaration_kinds": {
+          "theorem": 66,
+          "def": 8
+        },
+        "strongest_features": [
+          {
+            "feature": "rel_rank__dep_out_norm",
+            "mean_z": 1.119926787541851
+          },
+          {
+            "feature": "rel_z__dep_out_norm",
+            "mean_z": 0.9473551613480351
+          },
+          {
+            "feature": "rel_z__dep_in_norm",
+            "mean_z": -0.8001352647945471
+          },
+          {
+            "feature": "rel_rank__fl_dep_project_log",
+            "mean_z": 0.7660101709482848
+          },
+          {
+            "feature": "rel_rank__ast_binders_log",
+            "mean_z": 0.48936802490712833
+          },
+          {
+            "feature": "rel_rank__ast_foralls_log",
+            "mean_z": 0.48277848746857743
+          },
+          {
+            "feature": "rel_rank__ast_exists_log",
+            "mean_z": 0.46232029233960453
+          },
+          {
+            "feature": "rel_z__fl_dep_project_log",
+            "mean_z": 0.4531043967630825
+          },
+          {
+            "feature": "rel_rank__ast_relations_log",
+            "mean_z": 0.4509111337927612
+          },
+          {
+            "feature": "rel_rank__ast_nodes_log",
+            "mean_z": 0.43977261540789475
+          },
+          {
+            "feature": "rel_rank__ast_globals_log",
+            "mean_z": 0.4346214739016577
+          },
+          {
+            "feature": "rel_rank__dep_in_norm",
+            "mean_z": -0.4322114214532797
+          }
+        ],
+        "medoid": {
+          "instance_id": "5:c05ee139-0864-4e7d-bf75-6cf33431adcc:1152925902653369525",
+          "database": "metriclearning",
+          "topology": "dependency_chain",
+          "nl": "Let $-S\\le s_1\\le s_2\\le S$ and let $x_1,x_2\\in X$. Define \\varphi(y) := \\overline{K_{s_1}(x_1, y)} K_{s_2}(x_2, y) \\, . If $\\varphi(y)\\neq 0$, then y\\in B(x_1, D^{s_1})\\, . Moreover, we have with $\\tau = 1/a$ \\|\\varphi\\|_{C^\\tau(B(x_1, 2 D^{s_1}))}\\le \\frac{2^{231 a^3}}{\\mu(B(x_1, D^{s_1}))\\mu(B(x_2, D^{s_2}))} \\, .",
+          "fl": "/-- First part of Lemma 6.2.1 (eq. 6.2.2). -/ lemma mem_ball_of_correlation_ne_zero {s\u2081 s\u2082 : \u2124} {x\u2081 x\u2082 y : X} (hy : correlation s\u2081 s\u2082 x\u2081 x\u2082 y \u2260 0) : y \u2208 ball x\u2081 (D ^ s\u2081) := by have hKs : Ks s\u2081 x\u2081 y \u2260 0 := by simp only [correlation, ne_eq, mul_eq_zero, map_eq_zero, not_or] at hy exact hy.1 rw [mem_ball, dist_comm] exact (dist_mem_Icc_of_Ks_ne_zero hKs).2.trans_lt (half_lt_self_iff.mpr (defaultD_pow_pos a s\u2081))"
+        }
+      }
+    ]
+  }
+}

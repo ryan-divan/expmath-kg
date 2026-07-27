@@ -1,0 +1,380 @@
+[
+  {
+    "feature": "fl_indeg",
+    "metric_facing": true,
+    "best_k": 2,
+    "silhouette": 1.0,
+    "cluster_sizes": [
+      925,
+      24
+    ],
+    "cluster_centers": [
+      1.0,
+      2.0
+    ],
+    "n": 949
+  },
+  {
+    "feature": "fl_dependency_outdegree",
+    "metric_facing": false,
+    "best_k": 3,
+    "silhouette": 1.0,
+    "cluster_sizes": [
+      896,
+      45,
+      8
+    ],
+    "cluster_centers": [
+      -0.0,
+      1.0,
+      2.0
+    ],
+    "n": 949
+  },
+  {
+    "feature": "fl_dependency_indegree",
+    "metric_facing": false,
+    "best_k": 4,
+    "silhouette": 0.9989,
+    "cluster_sizes": [
+      897,
+      44,
+      1,
+      7
+    ],
+    "cluster_centers": [
+      -0.0,
+      1.0,
+      2.0,
+      3.0
+    ],
+    "n": 949
+  },
+  {
+    "feature": "fl_depcount_project_pct",
+    "metric_facing": true,
+    "best_k": 4,
+    "silhouette": 0.9951,
+    "cluster_sizes": [
+      643,
+      192,
+      31,
+      83
+    ],
+    "cluster_centers": [
+      0.3393,
+      0.7792,
+      0.9241,
+      0.9842
+    ],
+    "n": 949
+  },
+  {
+    "feature": "fl_depcount_project",
+    "metric_facing": true,
+    "best_k": 4,
+    "silhouette": 0.9705,
+    "cluster_sizes": [
+      643,
+      100,
+      192,
+      14
+    ],
+    "cluster_centers": [
+      0.0,
+      1.0,
+      2.17,
+      4.4286
+    ],
+    "n": 949
+  },
+  {
+    "feature": "nl_depcount_pct",
+    "metric_facing": true,
+    "best_k": 4,
+    "silhouette": 0.965,
+    "cluster_sizes": [
+      209,
+      277,
+      306,
+      157
+    ],
+    "cluster_centers": [
+      0.1465,
+      0.4536,
+      0.725,
+      0.9178
+    ],
+    "n": 949
+  },
+  {
+    "feature": "indeg_ratio",
+    "metric_facing": true,
+    "best_k": 4,
+    "silhouette": 0.9635,
+    "cluster_sizes": [
+      147,
+      692,
+      39,
+      71
+    ],
+    "cluster_centers": [
+      0.125,
+      0.3134,
+      0.5034,
+      1.0
+    ],
+    "n": 949
+  },
+  {
+    "feature": "nl_contains_outdegree",
+    "metric_facing": false,
+    "best_k": 4,
+    "silhouette": 0.9544,
+    "cluster_sizes": [
+      144,
+      21,
+      699,
+      85
+    ],
+    "cluster_centers": [
+      -0.0,
+      1.0,
+      2.5176,
+      8.0952
+    ],
+    "n": 949
+  },
+  {
+    "feature": "nl_contains_node_count",
+    "metric_facing": false,
+    "best_k": 4,
+    "silhouette": 0.9537,
+    "cluster_sizes": [
+      699,
+      21,
+      85,
+      144
+    ],
+    "cluster_centers": [
+      -0.0,
+      1.0,
+      2.5176,
+      8.2381
+    ],
+    "n": 949
+  },
+  {
+    "feature": "indeg_ratio_raw",
+    "metric_facing": true,
+    "best_k": 4,
+    "silhouette": 0.9456,
+    "cluster_sizes": [
+      692,
+      110,
+      20,
+      127
+    ],
+    "cluster_centers": [
+      0.2466,
+      0.5039,
+      1.0,
+      2.0
+    ],
+    "n": 949
+  },
+  {
+    "feature": "nl_indeg",
+    "metric_facing": true,
+    "best_k": 2,
+    "silhouette": 0.9321,
+    "cluster_sizes": [
+      24,
+      925
+    ],
+    "cluster_centers": [
+      1.3849,
+      13.3333
+    ],
+    "n": 949
+  },
+  {
+    "feature": "fl_group_size",
+    "metric_facing": false,
+    "best_k": 2,
+    "silhouette": 0.9321,
+    "cluster_sizes": [
+      24,
+      925
+    ],
+    "cluster_centers": [
+      1.3849,
+      13.3333
+    ],
+    "n": 949
+  },
+  {
+    "feature": "nl_depcount",
+    "metric_facing": true,
+    "best_k": 4,
+    "silhouette": 0.8647,
+    "cluster_sizes": [
+      306,
+      306,
+      60,
+      277
+    ],
+    "cluster_centers": [
+      0.0,
+      1.0,
+      2.317,
+      4.65
+    ],
+    "n": 949
+  },
+  {
+    "feature": "depcount_absdiff",
+    "metric_facing": true,
+    "best_k": 4,
+    "silhouette": 0.7891,
+    "cluster_sizes": [
+      211,
+      330,
+      117,
+      291
+    ],
+    "cluster_centers": [
+      0.092,
+      0.1955,
+      0.3669,
+      0.5934
+    ],
+    "n": 949
+  },
+  {
+    "feature": "depcount_signeddiff",
+    "metric_facing": false,
+    "best_k": 4,
+    "silhouette": 0.7476,
+    "cluster_sizes": [
+      382,
+      194,
+      326,
+      47
+    ],
+    "cluster_centers": [
+      -0.589,
+      -0.2231,
+      0.0676,
+      0.4683
+    ],
+    "n": 949
+  },
+  {
+    "feature": "fl_depcount_total",
+    "metric_facing": true,
+    "best_k": 2,
+    "silhouette": 0.647,
+    "cluster_sizes": [
+      668,
+      281
+    ],
+    "cluster_centers": [
+      98.3308,
+      371.7473
+    ],
+    "n": 949
+  },
+  {
+    "feature": "absdiff_text",
+    "metric_facing": true,
+    "best_k": 2,
+    "silhouette": 0.6228,
+    "cluster_sizes": [
+      265,
+      684
+    ],
+    "cluster_centers": [
+      0.0711,
+      0.2669
+    ],
+    "n": 949
+  },
+  {
+    "feature": "c_FL_to_NL",
+    "metric_facing": true,
+    "best_k": 2,
+    "silhouette": 0.5875,
+    "cluster_sizes": [
+      359,
+      590
+    ],
+    "cluster_centers": [
+      0.1607,
+      0.3879
+    ],
+    "n": 949
+  },
+  {
+    "feature": "c_NL_to_FL",
+    "metric_facing": true,
+    "best_k": 2,
+    "silhouette": 0.5861,
+    "cluster_sizes": [
+      526,
+      423
+    ],
+    "cluster_centers": [
+      0.1328,
+      0.3611
+    ],
+    "n": 949
+  },
+  {
+    "feature": "jaccard_text",
+    "metric_facing": false,
+    "best_k": 2,
+    "silhouette": 0.554,
+    "cluster_sizes": [
+      406,
+      543
+    ],
+    "cluster_centers": [
+      0.0761,
+      0.1891
+    ],
+    "n": 949
+  },
+  {
+    "feature": "sum_text",
+    "metric_facing": true,
+    "best_k": 2,
+    "silhouette": 0.55,
+    "cluster_sizes": [
+      480,
+      469
+    ],
+    "cluster_centers": [
+      0.3102,
+      0.6563
+    ],
+    "n": 949
+  },
+  {
+    "feature": "diff_text",
+    "metric_facing": false,
+    "best_k": 3,
+    "silhouette": 0.5335,
+    "cluster_sizes": [
+      512,
+      247,
+      190
+    ],
+    "cluster_centers": [
+      -0.2459,
+      -0.0227,
+      0.188
+    ],
+    "n": 949
+  }
+]
