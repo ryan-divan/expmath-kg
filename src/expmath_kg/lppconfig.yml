@@ -3,16 +3,10 @@
 # This is YAML syntax -- google "YAML tutorial" to get a quick intro.
 # Be careful with spaces since indentation is important.
 #
-# `fname`/`output_dir`/`output_fname` below are placeholders for standalone
-# use (e.g. `python -m latexpp -c lppconfig.yml some_file.tex`). When driven
-# through preprocess.py, `fname`/`output_fname` are set per input file and
-# never touch this file, but `output_dir` IS rewritten here by preprocess.py
-# on every run (via --outdir), so this line always reflects the output
-# directory used the last time preprocess.py ran.
-
-fname: 'MyDocument.tex'
-output_dir: '_latexpp_output'
-output_fname: 'main.tex'
+# Only the `fixes` list below is read (by expmath_kg.preprocess). Edit it to
+# change which latexpp fixes the pipeline applies; see
+# https://github.com/phfaist/latexpp for the ones available. Input and output
+# paths are always supplied by the caller, never by this file.
 
 # Specify the list of fixes to apply, in the given order. Order matters: a
 # fix only sees the output of the fixes that ran before it.
