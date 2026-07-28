@@ -1,2 +1,15 @@
 neo4j
-dotenv
+python-dotenv
+
+# scripts/export-tools/get_features.py, metric_learning.py
+tokenizers
+pandas
+numpy
+matplotlib
+scipy
+metric-learn
+
+# scripts/export-tools/get_features.py --informalizer llm (optional; heavy)
+torch
+transformers
+peft

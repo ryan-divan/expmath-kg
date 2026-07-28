@@ -63,9 +63,9 @@ def _dedupe_by_id(items, exclude_id=None):
     return deduped
 
 
-def fetch_subgraphs(driver):
+def fetch_subgraphs(driver, database=None):
     subgraphs = []
-    with driver.session(database=DATABASE) as session:
+    with driver.session(database=database or DATABASE) as session:
         result = session.run(QUERY)
         for record in result:
             nle = record["nle"]
@@ -85,7 +85,7 @@ def fetch_subgraphs(driver):
 def main():
     driver = GraphDatabase.driver(URI, auth=(USER, PASSWORD))
     try:
-        subgraphs = fetch_subgraphs(driver)
+        subgraphs = fetch_subgraphs(driver, DATABASE)
     finally:
         driver.close()
 
@@ -93,7 +93,7 @@ def main():
     os.makedirs(out_dir, exist_ok=True)
     out_path = os.path.join(out_dir, "subgraphs.json")
 
-    with open(out_path, "w") as f:
+    with open(out_path, "w", encoding="utf-8") as f:
         json.dump(subgraphs, f, indent=2, default=str)
 
     print(f"Wrote {len(subgraphs)} subgraphs to {out_path}")

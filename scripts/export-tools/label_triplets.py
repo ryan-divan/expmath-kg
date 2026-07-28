@@ -8,7 +8,7 @@ which candidate is more similar to the anchor. Choices are appended as JSON
 lines to an output file, one label per line, so labeling can be paused and
 resumed across sessions.
 
-Usage: python label_triplets.py [--pairs PATH] [--cache-dir DIR] [--output PATH] [--port N]
+Usage: python label_triplets.py [--pairs PATH] [--output PATH] [--port N]
 """
 
 import argparse
@@ -24,11 +24,8 @@ from urllib.parse import urlparse, parse_qs
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_PAIRS = REPO_ROOT / "formalizes_multi_export" / "combined_pairs.json"
-DEFAULT_CACHE_DIR = REPO_ROOT / "formalizes_multi_export" / "cache"
-DEFAULT_OUTPUT = REPO_ROOT / "formalizes_multi_export" / "triplet_labels.jsonl"
+DEFAULT_OUTPUT = REPO_ROOT / "formalizes_labels" / "triplet_labels.jsonl"
 DEFAULT_SUBGRAPHS_DIR = REPO_ROOT / "formalizes_multi_export"
-
-DATABASES = ["brownian-motion", "metriclearning", "localic-caratheodory", "ergodic-theory"]
 
 # Same scaffold-macro pattern as get_features.py's _BLUEPRINT_SCAFFOLD_RE, so
 # the blueprint text shown here reads the same way it does downstream.
@@ -46,12 +43,14 @@ def clean_blueprint_text(text):
     return _BLUEPRINT_SCAFFOLD_RE.sub(" ", text or "").strip()
 
 
-def load_group_structure(subgraphs_dir, databases):
+def load_group_structure(subgraphs_dir):
     """
-    Load each database's subgraphs.json (export_subgraphs.py's raw output --
-    one NLE plus its FORMALIZES group of FLEs and the DEPENDS_ON edges among
-    them) and index by NLE domain id, so the labeling GUI can recreate that
-    cluster instead of only showing flat text.
+    Load every <subgraphs_dir>/*/subgraphs.json (export_subgraphs.py's raw
+    output -- one NLE plus its FORMALIZES group of FLEs and the DEPENDS_ON
+    edges among them) and index by NLE domain id, so the labeling GUI can
+    recreate that cluster instead of only showing flat text. Subdirectories
+    are discovered rather than named explicitly, so newly exported datasets
+    show up with no code change.
 
     export_subgraphs.py's node/edge ids are Neo4j elementId()s, a different
     namespace from the "properties.id" domain ids used everywhere else in
@@ -60,8 +59,8 @@ def load_group_structure(subgraphs_dir, databases):
     those domain ids.
     """
     by_nl_id = {}
-    for db in databases:
-        path = Path(subgraphs_dir) / db / "subgraphs.json"
+    for entry in sorted(Path(subgraphs_dir).iterdir()):
+        path = entry / "subgraphs.json"
         if not path.exists():
             continue
         with open(path, encoding="utf-8") as f:
@@ -89,44 +88,40 @@ def load_group_structure(subgraphs_dir, databases):
 
 
 class TripletStore:
-    def __init__(self, pairs_path, cache_dir, output_path, subgraphs_dir=None):
+    def __init__(self, pairs_path, output_path, subgraphs_dir=None):
         self.output_path = Path(output_path)
         self.lock = Lock()
 
         with open(pairs_path, encoding="utf-8") as f:
             pairs = json.load(f)
-        cache_path = Path(cache_dir) / "informalized_cache.json"
-        with open(cache_path, encoding="utf-8") as f:
-            informalized_cache = json.load(f)
 
         group_by_nl_id = {}
         if subgraphs_dir:
-            group_by_nl_id = load_group_structure(subgraphs_dir, DATABASES)
+            group_by_nl_id = load_group_structure(subgraphs_dir)
 
         self.by_id = {}
-        self.ids_by_db = {db: [] for db in DATABASES}
+        self.ids_by_db = {}
         for pair in pairs:
+            db = pair.get("source_database", "unknown")
             instance_id = pair["formalizes_edge"]["id"]
             nl = pair["natural_language_entity"]["properties"]
             fl = pair["formal_language_entity"]["properties"]
-            db = pair.get("source_database", "unknown")
             group = group_by_nl_id.get(nl.get("id"), {"fles": [], "edges": []})
             self.by_id[instance_id] = {
                 "instance_id": instance_id,
                 "source_database": db,
                 "nl_title": nl.get("title"),
                 "nl_subkind": nl.get("subkind") or nl.get("kind"),
-                "nl_content": clean_blueprint_text(nl.get("content", "")),
+                "nl_content_raw": nl.get("content", ""),
+                "nl_content_rendered": clean_blueprint_text(nl.get("content", "")),
                 "nl_labels": nl.get("labels", []),
                 "nl_uses_count": len(nl.get("uses", []) or []),
                 "fl_name": fl.get("name"),
                 "fl_fqname": fl.get("fqname"),
                 "fl_module": fl.get("module"),
                 "fl_kind": fl.get("kind"),
-                "fl_statement": fl.get("statement") or fl.get("content", ""),
                 "fl_content": fl.get("content", ""),
                 "fl_dependency_count": fl.get("dependency_count", 0),
-                "fl_informalized_text": informalized_cache.get(fl.get("id"), {}).get("text", ""),
                 "cluster": {
                     "focus_fl_id": fl.get("id"),
                     "fles": group["fles"],
@@ -136,9 +131,10 @@ class TripletStore:
             self.ids_by_db.setdefault(db, []).append(instance_id)
 
         self.all_ids = list(self.by_id.keys())
+        self.databases_present = sorted(self.ids_by_db)
 
         self.total_labeled = 0
-        self.count_by_db = {db: 0 for db in DATABASES}
+        self.count_by_db = {db: 0 for db in self.databases_present}
         if self.output_path.exists():
             with open(self.output_path, encoding="utf-8") as f:
                 for line in f:
@@ -153,8 +149,7 @@ class TripletStore:
                         self.count_by_db[db] = self.count_by_db.get(db, 0) + 1
 
     def sample_triple(self, database=None):
-        pool = self.ids_by_db.get(database) if database else self.all_ids
-        pool = pool or self.all_ids
+        pool = self.ids_by_db.get(database, []) if database else self.all_ids
         if len(pool) < 3:
             pool = self.all_ids
         ids = random.sample(pool, 3)
@@ -224,6 +219,8 @@ def make_handler(store):
                 self._send_json(store.sample_triple(database))
             elif parsed.path == "/api/stats":
                 self._send_json(store.stats())
+            elif parsed.path == "/api/meta":
+                self._send_json({"databases": store.databases_present})
             else:
                 self._send_json({"error": "not found"}, status=404)
 
@@ -251,19 +248,24 @@ INDEX_HTML = """<!doctype html>
 <head>
 <meta charset="utf-8">
 <title>Triplet labeling</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <style>
 :root{
   --bg:#eef2f0; --surface:#ffffff; --surface-2:#e2e9e8; --ink:#172422; --muted:#56655f;
   --accent:#0e7c66; --accent-soft:#d8ece6; --line:#ccd8d3; --warn:#a1521b; --warn-soft:#f3e1d2;
   --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
   --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
-  --db-brownian-motion:#2a78d6; --db-metriclearning:#eb6834; --db-localic-caratheodory:#1baf7a; --db-ergodic-theory:#eda100;
+  --db-brownian-motion:#2a78d6; --db-ergodic-theory:#eda100; --db-localic-caratheodory-extensions:#1baf7a;
+  --db-carleson:#8759c9; --db-equational-theories:#c9477a; --db-pfr:#3aa8a1; --db-sphere-eversion:#b08c1f;
 }
 @media (prefers-color-scheme: dark){
   :root{
     --bg:#0c1412; --surface:#121c19; --surface-2:#182521; --ink:#e6efec; --muted:#93a29c;
     --accent:#3fd6ae; --accent-soft:#163a30; --line:#253531; --warn:#e2934f; --warn-soft:#3a2413;
-    --db-brownian-motion:#3987e5; --db-metriclearning:#d95926; --db-localic-caratheodory:#199e70; --db-ergodic-theory:#c98500;
+    --db-brownian-motion:#3987e5; --db-ergodic-theory:#c98500; --db-localic-caratheodory-extensions:#199e70;
+    --db-carleson:#a685dd; --db-equational-theories:#de6c96; --db-pfr:#4fc2ba; --db-sphere-eversion:#d1ab3f;
   }
 }
 *{box-sizing:border-box;}
@@ -283,13 +285,13 @@ select{font-family:var(--mono); font-size:0.82rem; padding:0.35rem 0.5rem; borde
 .dbdot{width:0.55rem; height:0.55rem; border-radius:2px;}
 .nl-title{font-weight:700; font-size:1.05rem; margin:0 0 0.3rem;}
 .nl-subkind{font-family:var(--mono); font-size:0.72rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.04em;}
-.nl-content{margin:0.5rem 0 0.8rem; font-size:0.95rem;}
+.nl-rendered{margin:0.4rem 0 0.4rem; font-size:0.95rem;}
+.section-label{font-family:var(--mono); font-size:0.68rem; text-transform:uppercase; letter-spacing:0.04em; color:var(--muted); margin:0.6rem 0 0.15rem;}
 .fl-line{font-family:var(--mono); font-size:0.82rem; color:var(--muted); margin-bottom:0.15rem;}
 .fl-line b{color:var(--ink);}
-.fl-informalized{background:var(--surface-2); border-radius:6px; padding:0.7rem 0.9rem; margin:0.6rem 0; font-size:0.92rem;}
 details{margin-top:0.5rem;}
 summary{font-family:var(--mono); font-size:0.72rem; color:var(--accent); cursor:pointer;}
-pre{white-space:pre-wrap; font-family:var(--mono); font-size:0.78rem; background:var(--surface-2); padding:0.6rem 0.8rem; border-radius:5px; margin:0.4rem 0 0;}
+pre{white-space:pre-wrap; font-family:var(--mono); font-size:0.78rem; background:var(--surface-2); padding:0.6rem 0.8rem; border-radius:5px; margin:0.4rem 0 0; max-height:260px; overflow:auto;}
 .stats-line{font-family:var(--mono); font-size:0.72rem; color:var(--muted); margin-top:0.6rem;}
 .cluster-box{margin:0.7rem 0 0.3rem;}
 .cluster-title{font-family:var(--mono); font-size:0.68rem; text-transform:uppercase; letter-spacing:0.04em; color:var(--muted); margin-bottom:0.3rem;}
@@ -342,11 +344,23 @@ pre{white-space:pre-wrap; font-family:var(--mono); font-size:0.78rem; background
 </div>
 
 <script>
-const DB_ORDER = ["brownian-motion", "metriclearning", "localic-caratheodory", "ergodic-theory"];
 let current = null;
 
 function dbChip(db) {
-  return `<span class="dbchip"><span class="dbdot" style="background:var(--db-${db})"></span>${db}</span>`;
+  return `<span class="dbchip"><span class="dbdot" style="background:var(--db-${db}, var(--muted))"></span>${escapeHtml(db)}</span>`;
+}
+
+const KATEX_DELIMITERS = [
+  {left: "$$", right: "$$", display: true},
+  {left: "\\[", right: "\\]", display: true},
+  {left: "\\(", right: "\\)", display: false},
+  {left: "$", right: "$", display: false},
+];
+
+function renderMathIn(el) {
+  if (window.renderMathInElement) {
+    window.renderMathInElement(el, {delimiters: KATEX_DELIMITERS, throwOnError: false});
+  }
 }
 
 function renderEntity(e, idSuffix) {
@@ -355,15 +369,17 @@ function renderEntity(e, idSuffix) {
     ${dbChip(e.source_database)}
     <div class="nl-subkind">${escapeHtml(e.nl_subkind || '')}</div>
     ${title}
-    <div class="nl-content">${escapeHtml(e.nl_content)}</div>
+    <div class="section-label">NL statement (rendered)</div>
+    <div class="nl-rendered" id="nlRendered-${idSuffix}">${escapeHtml(e.nl_content_rendered)}</div>
+    <details>
+      <summary>Show raw TeX</summary>
+      <pre>${escapeHtml(e.nl_content_raw)}</pre>
+    </details>
     <div class="fl-line"><b>${escapeHtml(e.fl_fqname || e.fl_name || '')}</b></div>
     <div class="fl-line">${escapeHtml(e.fl_module || '')} &middot; ${escapeHtml(e.fl_kind || '')} &middot; ${e.fl_dependency_count} deps &middot; ${e.nl_uses_count} uses</div>
-    <div class="fl-informalized">${escapeHtml(e.fl_informalized_text || '(no informalized text)')}</div>
     ${renderClusterSVG(e.cluster || {fles: [], edges: []}, idSuffix)}
-    <details>
-      <summary>Show raw Lean source</summary>
-      <pre>${escapeHtml(e.fl_content || '')}</pre>
-    </details>
+    <div class="section-label">FL declaration (raw Lean)</div>
+    <pre>${escapeHtml(e.fl_content || '')}</pre>
   `;
 }
 
@@ -431,9 +447,15 @@ async function loadNext() {
     <div class="cand-card" id="candC"><span class="tag">Option 2</span>${renderEntity(current.c, 'c')}<button class="pick-btn" data-choice="C">This one is closer &rarr;/2</button></div>
   `;
   document.querySelectorAll('.pick-btn').forEach(btn => btn.addEventListener('click', e => { e.stopPropagation(); choose(btn.dataset.choice); }));
-  document.querySelectorAll('.cand-card details').forEach(d => d.addEventListener('click', e => e.stopPropagation()));
+  // Scrolling/selecting the raw Lean block or toggling the raw-TeX dropdown
+  // shouldn't register as picking that candidate.
+  document.querySelectorAll('.cand-card pre, .cand-card details').forEach(d => d.addEventListener('click', e => e.stopPropagation()));
   document.getElementById('candB').addEventListener('click', () => choose('B'));
   document.getElementById('candC').addEventListener('click', () => choose('C'));
+  ['nlRendered-anchor', 'nlRendered-b', 'nlRendered-c'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) renderMathIn(el);
+  });
 }
 
 async function choose(choice) {
@@ -462,17 +484,21 @@ document.addEventListener('keydown', e => {
   else if (e.key.toLowerCase() === 's') choose('skip');
 });
 
-(function initDbFilter() {
+async function initDbFilter() {
   const sel = document.getElementById('dbFilter');
-  DB_ORDER.forEach(db => {
+  const meta = await (await fetch('/api/meta')).json();
+  meta.databases.forEach(db => {
     const opt = document.createElement('option');
     opt.value = db; opt.textContent = db;
     sel.appendChild(opt);
   });
-})();
+}
 
-loadStats();
-loadNext();
+(async function init() {
+  await initDbFilter();
+  await loadStats();
+  await loadNext();
+})();
 </script>
 </body>
 </html>
@@ -482,7 +508,6 @@ loadNext();
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--pairs", default=str(DEFAULT_PAIRS), help="Path to combined_pairs.json (or any get_pairs.py-style pairs file)")
-    parser.add_argument("--cache-dir", default=str(DEFAULT_CACHE_DIR), help="Directory containing informalized_cache.json")
     parser.add_argument("--output", default=str(DEFAULT_OUTPUT), help="Path to append labeled triplets (JSONL)")
     parser.add_argument(
         "--subgraphs-dir", default=str(DEFAULT_SUBGRAPHS_DIR),
@@ -494,7 +519,7 @@ def main():
     parser.add_argument("--no-browser", action="store_true", help="Don't auto-open a browser tab")
     args = parser.parse_args()
 
-    store = TripletStore(args.pairs, args.cache_dir, args.output, subgraphs_dir=args.subgraphs_dir or None)
+    store = TripletStore(args.pairs, args.output, subgraphs_dir=args.subgraphs_dir or None)
     print(f"Loaded {len(store.all_ids)} instances; {store.total_labeled} already labeled in {args.output}")
 
     server = http.server.ThreadingHTTPServer(("127.0.0.1", args.port), make_handler(store))

@@ -105,13 +105,13 @@ def main():
     parser.add_argument("-o", "--output", help="Path to write pairs JSON (default: stdout)")
     args = parser.parse_args()
 
-    with open(args.input) as f:
+    with open(args.input, encoding="utf-8") as f:
         subgraphs = json.load(f)
 
     pairs = extract_pairs(subgraphs)
 
     if args.output:
-        with open(args.output, "w") as f:
+        with open(args.output, "w", encoding="utf-8") as f:
             json.dump(pairs, f, indent=2)
         print(f"Wrote {len(pairs)} pairs to {args.output}", file=sys.stderr)
     else:

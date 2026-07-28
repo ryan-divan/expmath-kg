@@ -67,7 +67,7 @@ This repo contains a Python module and accompanying scripts for bipartite knowle
 
 5. Create a Neo4J instance on the site or locally. Ensure that APOC is installed on your instance. Please make sure to allocate enough memory to Neo4J using the `neo4j.conf` file; we assume a dedicated device with at least 16GB of RAM.
 
-6. Populate a .env file in the root folder with the fields `NEO4J_URI`, `NEO4J_USER`, `NEO4J_PASSWORD`, `NEO4J_DATABASE` populated.
+6. Populate a .env file in the root folder with the fields `NEO4J_URI`, `NEO4J_USER`, `NEO4J_PASSWORD`, `NEO4J_DATABASE` populated. If you'll be using the `:FORMALIZES` review/classification tools in `scripts/export-tools/`, also set `NEO4J_DATABASES` (a comma-separated list of database names) -- see [scripts/export-tools/README.md](scripts/export-tools/README.md).
 
 7. Get started with pre-built code in `scripts` or create your own using the `expmath_kg` module.
 

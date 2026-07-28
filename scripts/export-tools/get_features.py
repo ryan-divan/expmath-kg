@@ -124,14 +124,14 @@ def build_tables(pairs):
 
 def load_informalized_cache(cache_path):
     if cache_path.exists():
-        with open(cache_path) as f:
+        with open(cache_path, encoding="utf-8") as f:
             return json.load(f)
     return {}
 
 
 def save_informalized_cache(cache_path, cache):
     cache_path.parent.mkdir(parents=True, exist_ok=True)
-    with open(cache_path, "w") as f:
+    with open(cache_path, "w", encoding="utf-8") as f:
         json.dump(cache, f, indent=2, ensure_ascii=False)
 
 
@@ -451,7 +451,7 @@ def build_feature_table(pairs, cache_path, render_batch_fn, batch_size=8):
 
 
 def write_feature_table(rows, out_path):
-    with open(out_path, "w", newline="") as f:
+    with open(out_path, "w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=OUTPUT_COLUMNS)
         writer.writeheader()
         for row in rows:
@@ -556,7 +556,7 @@ def write_metadata(caveats, cache_path, out_path, informalizer):
         "not be fed into any distance computation in this or the next phase.\n",
     ]
 
-    with open(out_path, "w") as f:
+    with open(out_path, "w", encoding="utf-8") as f:
         f.writelines(lines)
 
 
@@ -586,7 +586,7 @@ def main():
 
     render_batch_fn = render_rules_batch if args.informalizer == "rules" else make_llm_render_batch_fn()
 
-    with open(input_path) as f:
+    with open(input_path, encoding="utf-8") as f:
         pairs = json.load(f)
 
     rows, caveats = build_feature_table(pairs, cache_path, render_batch_fn, batch_size=args.batch_size)

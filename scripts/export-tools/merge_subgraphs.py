@@ -33,7 +33,7 @@ def resolve_input_path(raw_path):
 
 
 def load_subgraphs(path):
-    with open(path) as f:
+    with open(path, encoding="utf-8") as f:
         subgraphs = json.load(f)
     if not isinstance(subgraphs, list):
         raise ValueError(f"{path}: expected a JSON list of subgraphs")
@@ -74,7 +74,7 @@ def main():
 
     out_path = Path(args.output)
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    with open(out_path, "w") as f:
+    with open(out_path, "w", encoding="utf-8") as f:
         json.dump(merged, f, indent=2, default=str)
 
     print(f"Wrote {len(merged)} merged subgraphs ({duplicate_count} duplicate(s) skipped) to {out_path}")

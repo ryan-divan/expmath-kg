@@ -42,3 +42,10 @@ math-kg-tools/latex-tree-dump/target/*
 # Python package files
 src/expmath_kg.egg-info/*
 src/expmath_kg/__pycache__/*
+__pycache__/
+
+# scripts/export-tools/README.md: derived data rebuilt from Neo4j via
+# sync_formalizes_export.py -- not tracked since it's local-DB-dependent
+# and quick to regenerate. Human-labeled output lives in formalizes_labels/
+# instead, which IS tracked.
+formalizes_multi_export/
