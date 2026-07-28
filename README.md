@@ -10,10 +10,13 @@ This repo contains a Python module and accompanying scripts for bipartite knowle
 │   ├── latex-tree-dump/
 │   ├── lean-kg/
 ├── scripts
-│   ├── latex_kg_from_json.py
-│   ├── latex_kg_from_src.py
-│   ├── lean_kg_from_json.py
-│   ├── lean_kg_from_src.py
+│   ├── latex/
+│   │   ├── latex_kg_from_json.py
+│   │   ├── latex_kg_from_src.py
+│   │   └── light_latex_kg_from_src.py
+│   ├── lean/
+│   ├── preprocess/
+│   │   └── preprocess.py
 │   └── resolve_blueprint.py
 ├── src/expmath_kg
 │   ├── cypher/
@@ -23,7 +26,9 @@ This repo contains a Python module and accompanying scripts for bipartite knowle
 │   ├── __init__.py
 │   ├── bipartite.py
 │   ├── latex_kg.py
-│   └── lean_kg.py
+│   ├── lean_kg.py
+│   ├── lppconfig.yml
+│   └── preprocess.py
 ├── .gitignore
 ├── pyproject.toml
 ├── README.md
@@ -70,6 +75,47 @@ This repo contains a Python module and accompanying scripts for bipartite knowle
 6. Populate a .env file in the root folder with the fields `NEO4J_URI`, `NEO4J_USER`, `NEO4J_PASSWORD`, `NEO4J_DATABASE` populated.
 
 7. Get started with pre-built code in `scripts` or create your own using the `expmath_kg` module.
+
+### Building a LaTeX KG
+
+Point the pipeline at a project's root `.tex` file:
+
+```
+python scripts/latex/latex_kg_from_src.py projects/carleson-master/blueprint/src/print.tex
+```
+
+The sources are preprocessed with [latexpp](https://github.com/phfaist/latexpp)
+first: `\input`/`\include` are resolved and `\newcommand`/`\newenvironment`
+macros are expanded, so the whole project is dumped as one flat document.
+This is not an optional tidy-up — `latex-tree-dump` parses a single file and
+does not follow `\input`, so without it a blueprint root imports as little
+more than its wrapper (on `carleson-master`, 89 entities instead of 13,729).
+
+Because preprocessing flattens the project, passing the root file on its own
+is usually all you need; passing the root *and* the files it includes imports
+their contents twice.
+
+The flattened document is written to `<project>/cleantex/<name>.tex` and kept,
+because it — not the original source — is the file entity line/column spans
+are measured against. Useful flags:
+
+| Flag | Effect |
+|------|--------|
+| `--no-preprocess`   | Dump the sources exactly as they are (the pre-integration behaviour) |
+| `--preprocess-dir`  | Write the flattened LaTeX somewhere other than `<project>/cleantex` |
+
+If a project can't be preprocessed, the run stops before anything reaches
+Neo4j rather than quietly importing the unflattened source.
+
+To preprocess without building a KG — to inspect the flattened document, or to
+check whether a project preprocesses at all — run the step on its own:
+
+```
+python scripts/preprocess/preprocess.py projects/carleson-master/blueprint/src/print.tex
+```
+
+Which latexpp fixes run, and in what order, is set in
+`src/expmath_kg/lppconfig.yml`.
 
 ### Acknowledgments
 

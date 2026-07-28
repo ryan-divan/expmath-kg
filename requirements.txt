@@ -1,2 +1,14 @@
 neo4j
 dotenv
+
+# LaTeX preprocessing (expmath_kg.preprocess), run as the first step of the
+# LaTeX KG pipelines. Both are pinned to exact versions on purpose:
+#   - latexpp is published only as a pre-release, so an unpinned `latexpp`
+#     resolves to nothing and the install fails.
+#   - latexpp asks for pylatexenc>=3.0a15, which floats up to 3.0b2. The
+#     preprocessed bytes decide the sha256 that latex-kg namespaces every
+#     entity ID with, so letting the parser drift would silently renumber a
+#     whole graph on the next import.
+latexpp==0.2.0a1
+pylatexenc==3.0a33
+PyYAML

@@ -42,3 +42,6 @@ math-kg-tools/latex-tree-dump/target/*
 # Python package files
 src/expmath_kg.egg-info/*
 src/expmath_kg/__pycache__/*
+# Python bytecode and build output
+__pycache__/
+build/
