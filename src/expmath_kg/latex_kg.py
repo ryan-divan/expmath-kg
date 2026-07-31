@@ -1,4 +1,5 @@
 import json
+import hashlib
 from pathlib import Path
 from neo4j import GraphDatabase
 
@@ -51,6 +52,30 @@ def _batches(items, batch_size):
     for i in range(0, len(items), batch_size):
         yield items[i:i + batch_size]
 
+# Guards the one assumption the whole import rests on: that `tex_path` is the
+# very file latex-tree-dump measured. Entity spans are (line, col) offsets
+# into that file and the import cypher slices n.content straight out of it, so
+# handing over a different revision -- the raw source when the dump was of the
+# preprocessed copy, or a .tex edited since the dump -- yields plausible but
+# wrong content on every node, or silently drops it, without raising anything.
+# latex-tree-dump records a sha256 of the exact bytes it read, so comparing it
+# turns that whole class of mistake into an immediate error.
+def check_source_matches_provenance(tex_path, provenance_data):
+    expected = (provenance_data or {}).get("hash")
+    if not expected or (provenance_data or {}).get("hash_algo") != "sha256":
+        return
+
+    actual = hashlib.sha256(Path(tex_path).read_bytes()).hexdigest()
+
+    if actual != expected:
+        raise ValueError(
+            f"{tex_path} is not the file this dump was made from "
+            f"(sha256 {actual[:12]}... != provenance {expected[:12]}...). "
+            f"Entity spans would not line up with it. Pass the .tex that was "
+            f"dumped -- for a preprocessed project that is the copy under "
+            f"cleantex/, not the original source."
+        )
+
 # TODO: Add provenance tracking, expecting an input provenance of the form:
 # "provenance": 
 # {
@@ -80,6 +105,8 @@ def export(URI, AUTH, DATABASE, kg_json_path, tex_path, provenance_json_path):
 
     with open(provenance_json_path, "r", encoding="utf-8") as f:
         provenance_data = json.load(f)
+
+    check_source_matches_provenance(tex_path, provenance_data)
 
     entities = parsed_data.get("entities", [])
     relations = parsed_data.get("relations", [])
@@ -132,6 +159,8 @@ def export_multi(URI, AUTH, DATABASE, kg_json_path, tex_paths, provenance_json_p
         ns = provenance_data["hash"][:12]
         provenance_data["ns"] = ns
         provenance_list.append(provenance_data)
+
+        check_source_matches_provenance(tex_path, provenance_data)
 
         with open(tex_path, "r", encoding="utf-8") as f:
             tex_by_ns[ns] = f.read().splitlines()

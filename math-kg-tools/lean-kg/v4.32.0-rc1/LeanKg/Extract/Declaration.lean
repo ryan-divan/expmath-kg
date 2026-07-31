@@ -158,6 +158,30 @@ def constantKind : ConstantInfo → String
 private def ppExprIO (_ : Environment) (e : Expr) : IO String :=
   pure (safeExprStr e)
 
+/-- Fully-explicit pretty-printed type, emitted as `typeFull`.
+
+`Meta.ppExpr` with `pp.notation := false`: the delaborator supplies real binder
+names instead of de Bruijn indices and suppresses instance plumbing, while
+disabling notation prints constants by name (`LE.le`, `HMul.hMul`) rather than
+as `≤` / `*`.  Compare, for the same declaration:
+
+    type_pretty       (forall a : Nat, (((OfNat.ofNat Nat 4 (instOfNatNat 4)) ≤ #0) → …
+    typeFull          ∀ {a : Nat}, LE.le 4 a → LE.le (HMul.hMul 16 a) (HPow.hPow a 3)
+
+The type is already elaborated in the environment, so this is a printing pass
+rather than a second elaboration.  It is run through CoreM per the file header,
+and it FALLS BACK to `safeExprStr` on any exception because the delaborator is
+documented to crash on some structure types (see `Extract/Expr.lean`); a crash
+here must degrade one declaration, never abort a module. -/
+private def ppExprFullIO (env : Environment) (e : Expr) : IO String := do
+  let opts : Options := ({} : Options).setBool `pp.notation false
+  let coreCtx : Core.Context :=
+    { fileName := "<leankg>", fileMap := default, options := opts }
+  let coreState : Core.State := { env := env }
+  match ← (((Meta.ppExpr e).run {} {}).run coreCtx coreState).toBaseIO with
+  | .ok ((fmt, _), _) => pure (toString fmt)
+  | .error _          => pure (safeExprStr e)
+
 -- ---------------------------------------------------------------------------
 -- Extract DeclarationRecord
 -- ---------------------------------------------------------------------------
@@ -177,6 +201,7 @@ def extractDeclaration
   let typePretty ←
     if isGenerated name then pure (toString ci.type)
     else pure (surfaceExprStr typeSyntax)
+  let typeFull ← ppExprFullIO env ci.type
   let typeExpr? := if includeExprs then some (toExprRecord ci.type) else none
   let valueExpr? : Option ExprRecord :=
     if includeValues then
@@ -214,6 +239,7 @@ def extractDeclaration
     isGenerated   := isGenerated name
     parentName?   := none
     typePretty    := typePretty
+    typeFull := typeFull
     typeSyntax?   := some typeSyntax
     typeExpr?     := typeExpr?
     valueExpr?    := valueExpr?

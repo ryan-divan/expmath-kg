@@ -25,15 +25,9 @@ math-kg-tools/**/mutants.out*/
 # Environment variables file
 .env
 
-# Old files
-old/*
 
 # Lean projects
-carleson-master/*
-analysis-main/*
-pnt-main/*
-equational_theories-main/*
-DeGiorgi-main/*
+projects/*
 
 # Rust executables
 math-kg-tools/lean-kg/.lake/*
@@ -42,3 +36,10 @@ math-kg-tools/latex-tree-dump/target/*
 # Python package files
 src/expmath_kg.egg-info/*
 src/expmath_kg/__pycache__/*
+# Python bytecode and build output
+__pycache__/
+build/
+
+
+# Exploratory scratch, superseded work, and one-off outputs
+old/

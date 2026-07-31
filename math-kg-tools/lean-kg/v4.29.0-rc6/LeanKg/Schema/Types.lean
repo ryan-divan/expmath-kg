@@ -186,6 +186,10 @@ structure DeclarationRecord where
   isGenerated  : Bool
   parentName?  : Option String
   typePretty   : String
+  -- `Meta.ppExpr` with `pp.notation := false` - real binder names, no de Bruijn
+  -- indices, instance plumbing suppressed, constants printed by name. This is
+  -- the field the KG pipeline embeds; see `Extract/Declaration.ppExprFullIO`.
+  typeFull : String := ""
   typeSyntax?  : Option SurfaceExprRecord := none
   typeExpr?    : Option ExprRecord := none
   valueExpr?   : Option ExprRecord

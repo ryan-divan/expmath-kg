@@ -2,6 +2,10 @@ import json
 from pathlib import Path
 from neo4j import GraphDatabase
 
+# Shared with the full KG rather than duplicated (as with the entity cypher
+# below); see expmath_kg.latex_kg for why the check exists.
+from expmath_kg.latex_kg import check_source_matches_provenance
+
 KEEP_KINDS = ["environment", "math_environment", "section", "document"]
 
 CONSTRAINTS = [
@@ -78,6 +82,8 @@ def export(URI, AUTH, DATABASE, kg_json_path, tex_path, provenance_json_path):
     with open(provenance_json_path, "r", encoding="utf-8") as f:
         provenance_data = json.load(f)
 
+    check_source_matches_provenance(tex_path, provenance_data)
+
     entities = parsed_data.get("entities", [])
     relations = parsed_data.get("relations", [])
     dangling_refs = parsed_data.get("dangling_refs", [])
@@ -129,6 +135,8 @@ def export_multi(URI, AUTH, DATABASE, kg_json_path, tex_paths, provenance_json_p
         ns = provenance_data["hash"][:12]
         provenance_data["ns"] = ns
         provenance_list.append(provenance_data)
+
+        check_source_matches_provenance(tex_path, provenance_data)
 
         with open(tex_path, "r", encoding="utf-8") as f:
             tex_by_ns[ns] = f.read().splitlines()

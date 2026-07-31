@@ -1,2 +1,33 @@
 neo4j
 dotenv
+latexpp==0.2.0a1
+pylatexenc==3.0a33
+PyYAML
+tokenizers
+torch
+transformers
+peft
+accelerate
+
+# --- lean-finder (../lean-finder) -------------------------------------------
+# Merged from its own requirements.txt, which has been removed so there is one
+# dependency list rather than two that drift.
+#
+# Upstream pinned torch==2.9.0, transformers==4.57.5, peft==0.18.1. Those pins
+# are NOT carried over, because adopting them would downgrade this project. The
+# newer stack is verified equivalent rather than assumed to be: vectors produced
+# here on torch 2.13.0 / transformers 5.14.1 reproduce the published
+# data/carleson.index -- built upstream on 2.9.0 / 4.57.5 -- at cosine 0.999884
+# mean over all 3,420 declarations (min 0.999231), the residual being bf16
+# non-determinism, against a mismatched control of 0.19.
+# `python search.py <corpus> --verify` re-runs that check, and is the thing to
+# run after any transformers upgrade.
+faiss-cpu
+numpy
+huggingface_hub
+tqdm
+
+# server.py only. search.py is deliberately serverless and imports none of these.
+fastapi
+uvicorn
+pydantic

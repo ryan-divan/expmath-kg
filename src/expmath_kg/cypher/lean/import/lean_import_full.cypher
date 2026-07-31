@@ -126,11 +126,11 @@ CALL (doc, m, moduleName) {
     decl.name = d.name,
     decl.kind = d.kind,
     decl.module = moduleName,
-    decl.type_syntax =
-      CASE
-        WHEN d.type_syntax IS NULL THEN null
-        ELSE apoc.convert.toJson(d.type_syntax)
-      END,
+    decl.doc_string = d.doc_string,
+    // The extractor no longer emits type_syntax or type_pretty; it emits typeFull
+    // (Meta.ppExpr with pp.notation := false) under LeanFinder's own field name.
+    // Property kept snake_case to match its siblings (doc_string, local_id, ...).
+    decl.type_full = d.typeFull,
 
     // fully qualified name, including module prefix if not already present
     decl.fqname =
@@ -152,12 +152,30 @@ CALL (doc, m, moduleName) {
        WHERE x IS NOT NULL
        | toString(x)],
 
+    // Both halves. `d.dependencies` are the constants in the declaration's TYPE;
+    // `d.proof_dependencies` are those in its VALUE. They overlap on common
+    // constants (Nat, LE.le, instances), so the union is de-duplicated.
     decl.dependencies =
+      coll.distinct(
+        [x IN coalesce(d.dependencies, []) + coalesce(d.proof_dependencies, [])
+         WHERE x IS NOT NULL
+         | toString(x)]),
+
+    // Kept separately so callers that need one half are not forced to re-derive it.
+    decl.statement_dependencies =
       [x IN coalesce(d.dependencies, [])
        WHERE x IS NOT NULL
        | toString(x)],
 
-    decl.dependency_count = size(coalesce(d.dependency_refs, [])),
+    decl.proof_dependencies =
+      [x IN coalesce(d.proof_dependencies, [])
+       WHERE x IS NOT NULL
+       | toString(x)],
+
+    decl.dependency_count = size(coalesce(d.dependency_refs, [])) + size(coalesce(d.proof_dependency_refs, [])),
+    decl.content = d.source,
+    decl.statement = coalesce(d.statement, d.source),
+    decl.proof = d.proof,
 
     // Approximate declaration range by containing command range.
     decl.start_line = c.range.start.line,
