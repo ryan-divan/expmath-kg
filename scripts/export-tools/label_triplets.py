@@ -103,9 +103,14 @@ class TripletStore:
         self.ids_by_db = {}
         for pair in pairs:
             db = pair.get("source_database", "unknown")
-            instance_id = pair["formalizes_edge"]["id"]
             nl = pair["natural_language_entity"]["properties"]
             fl = pair["formal_language_entity"]["properties"]
+            # Derived from (nl_id, fl_id) rather than the FORMALIZES relationship's
+            # own Neo4j elementId -- see get_features.py's matching comment: elementId
+            # embeds the database's internal UUID, which changes on every
+            # drop/recreate (re-import), silently orphaning previously-labeled
+            # instance_ids. nl/fl "id" properties are stable content-derived keys.
+            instance_id = f"{nl.get('id')}::{fl.get('id')}"
             group = group_by_nl_id.get(nl.get("id"), {"fles": [], "edges": []})
             self.by_id[instance_id] = {
                 "instance_id": instance_id,

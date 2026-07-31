@@ -37,7 +37,14 @@ from typing import Any, Mapping, Sequence
 import numpy as np
 from sklearn.decomposition import PCA
 from sklearn.impute import SimpleImputer
-from sklearn.metrics import adjusted_rand_score, roc_auc_score, silhouette_score
+from sklearn.metrics import (
+    adjusted_rand_score,
+    calinski_harabasz_score,
+    davies_bouldin_score,
+    normalized_mutual_info_score,
+    roc_auc_score,
+    silhouette_score,
+)
 from sklearn.mixture import BayesianGaussianMixture, GaussianMixture
 from sklearn.model_selection import GroupKFold
 from sklearn.pipeline import Pipeline
@@ -55,6 +62,12 @@ SEEDS = (0, 1, 2, 3, 4)
 # covariance in the raw space would estimate parameters for directions that carry
 # no independent information.
 PCA_VARIANCE = 0.90
+
+
+def _fmt_or_na(value: float | None) -> str:
+    if value is None or value != value:
+        return "n/a"
+    return f"{value:.3f}"
 
 
 def _number(value: Any) -> float:
@@ -144,6 +157,8 @@ class MixtureFit:
     heldout_loglik: float
     stability: float
     silhouette: float
+    davies_bouldin: float
+    calinski_harabasz: float
     sizes: tuple[int, ...]
 
     def to_dict(self) -> dict[str, Any]:
@@ -156,6 +171,10 @@ class MixtureFit:
             "stability_ari": round(self.stability, 4),
             "silhouette": round(self.silhouette, 4)
             if self.silhouette == self.silhouette else None,
+            "davies_bouldin": round(self.davies_bouldin, 4)
+            if self.davies_bouldin == self.davies_bouldin else None,
+            "calinski_harabasz": round(self.calinski_harabasz, 2)
+            if self.calinski_harabasz == self.calinski_harabasz else None,
             "sizes": list(self.sizes),
         }
 
@@ -248,8 +267,18 @@ def sweep_mixtures(X: np.ndarray, groups: np.ndarray, *,
                                       covariance_type=covariance_type)
             if n_components > 1 and len(set(assignments)) > 1:
                 silhouette = float(silhouette_score(X, assignments))
+                # Davies-Bouldin is lower-is-better (average similarity of each
+                # component to its closest neighbour); Calinski-Harabasz is
+                # higher-is-better (between/within dispersion ratio). Both are
+                # geometric checks independent of BIC's likelihood accounting,
+                # so a partition all three agree on is separated by more than
+                # one criterion's assumptions.
+                davies_bouldin = float(davies_bouldin_score(X, assignments))
+                calinski_harabasz = float(calinski_harabasz_score(X, assignments))
             else:
                 silhouette = NAN
+                davies_bouldin = NAN
+                calinski_harabasz = NAN
             fits.append(MixtureFit(
                 n_components=n_components,
                 covariance_type=covariance_type,
@@ -260,6 +289,8 @@ def sweep_mixtures(X: np.ndarray, groups: np.ndarray, *,
                     covariance_type=covariance_type),
                 stability=stability,
                 silhouette=silhouette,
+                davies_bouldin=davies_bouldin,
+                calinski_harabasz=calinski_harabasz,
                 sizes=sizes,
             ))
     return fits
@@ -317,6 +348,39 @@ def characterize(dataset: Dataset, assignments: np.ndarray, *,
     return summaries
 
 
+def label_alignment(assignments: np.ndarray, categories: Sequence[Any]) -> dict[str, Any]:
+    """How well cluster assignments line up with an independent categorical field
+    (corpus/database, fl_kind, ...) that played no part in fitting the mixture.
+
+    Not a validation of the clustering -- the category can be confounded with
+    whatever features drove the partition, so agreement doesn't confirm the
+    clusters are "right" and disagreement doesn't refute them. It is reported as
+    an interpretability check: a mixture whose components turn out to mostly
+    separate by corpus is describing corpus, not the relationship structure
+    the clustering was meant to find, and that is worth knowing either way.
+
+    ``purity`` is the size-weighted fraction of each cluster occupied by its
+    single most common category (1.0 = every cluster is category-homogeneous).
+    ``nmi`` is normalized mutual information (0 = independent, 1 = one field
+    determines the other), which purity alone can't distinguish from "many
+    small clusters, each trivially pure by chance."
+    """
+    assignments = np.asarray(assignments)
+    categories = np.asarray([str(c) for c in categories], dtype=object)
+    if len(assignments) == 0 or len(set(assignments.tolist())) < 2:
+        return {"purity": NAN, "nmi": NAN, "n_categories": 0}
+    purity_count = 0
+    for label in set(assignments.tolist()):
+        mask = assignments == label
+        _, counts = np.unique(categories[mask], return_counts=True)
+        purity_count += int(counts.max())
+    return {
+        "purity": round(purity_count / len(assignments), 4),
+        "nmi": round(float(normalized_mutual_info_score(categories, assignments)), 4),
+        "n_categories": int(len(set(categories.tolist()))),
+    }
+
+
 def _tally(rows: Sequence[Mapping[str, Any]], key: str) -> dict[str, int]:
     counts: dict[str, int] = {}
     for row in rows:
@@ -372,6 +436,7 @@ class MetricResult:
     test_satisfaction: float
     knn_auc_hard: float
     knn_auc_easy: float
+    precision_at_k: float
     paired_ranking: float
     n_train: int
     n_test: int
@@ -388,6 +453,8 @@ class MetricResult:
             if self.knn_auc_hard == self.knn_auc_hard else None,
             "knn_auc_easy": round(self.knn_auc_easy, 4)
             if self.knn_auc_easy == self.knn_auc_easy else None,
+            "precision_at_k": round(self.precision_at_k, 4)
+            if self.precision_at_k == self.precision_at_k else None,
             "paired_ranking": round(self.paired_ranking, 4)
             if self.paired_ranking == self.paired_ranking else None,
             "n_train": self.n_train,
@@ -496,7 +563,7 @@ def same_statement_ranking(metric, dataset: Dataset, *,
 
 
 def load_human_triplets(dataset: Dataset,
-                        path: str | Path = "formalizes_multi_export/triplet_labels.jsonl",
+                        path: str | Path = "formalizes_labels/triplet_labels.jsonl",
                         ) -> tuple[np.ndarray, np.ndarray]:
     """Triplets from the existing human labelling interface, if any are usable.
 
@@ -602,16 +669,63 @@ def _knn_auc(metric, dataset: Dataset, *, neighbours: int = 15,
     return float(roc_auc_score(binary, scores))
 
 
-def learn_metrics(dataset: Dataset, *, seed: int = 0) -> list[MetricResult]:
+def _precision_at_k(metric, dataset: Dataset, *, k: int = 15, folds: int = 5,
+                    negative_label: str = "hard_negative") -> float:
+    """Of a point's k nearest neighbours under the learned metric, what fraction
+    share its label -- the retrieval-facing complement to kNN AUC. AUC answers
+    "can a classifier separate the classes under this metric"; this answers the
+    more concrete question a downstream lookup actually depends on: "if I look up
+    this pair's neighbours, how many of them are genuine formalizations too."
+
+    Folds are grouped by statement, same as :func:`_knn_auc`, so a pair's own
+    siblings and negatives can never be among the neighbours scoring it.
+    """
+    from sklearn.neighbors import NearestNeighbors
+
+    if is_degenerate(metric):
+        return NAN
+    keep = (dataset.labels == "positive") | (dataset.labels == negative_label)
+    working = dataset.subset(keep)
+    scaled = standardized(working)
+    try:
+        embedded = metric.transform(scaled)
+    except Exception:
+        return NAN
+    binary = (working.labels == "positive").astype(int)
+    if len(set(binary.tolist())) < 2:
+        return NAN
+    splitter = GroupKFold(n_splits=folds)
+    precisions: list[float] = []
+    for train, test in splitter.split(embedded, groups=working.groups):
+        if len(train) < 2:
+            continue
+        neighbours = min(k, len(train))
+        nn = NearestNeighbors(n_neighbors=neighbours).fit(embedded[train])
+        _, indices = nn.kneighbors(embedded[test])
+        neighbour_labels = binary[train][indices]
+        matches = (neighbour_labels == binary[test][:, None]).mean(axis=1)
+        precisions.extend(matches.tolist())
+    return float(np.mean(precisions)) if precisions else NAN
+
+
+def learn_metrics(dataset: Dataset, *, seed: int = 0,
+                  ) -> tuple[list[MetricResult], dict[str, Any]]:
     """Fit the unsupervised and weakly-supervised metrics and score each.
 
-    Every metric is judged on three things: held-out triplet satisfaction (does
-    the learned geometry respect the class structure), k-NN AUC (do neighbours
-    share a class), and the paired same-statement ranking (the hard test, where
-    topic gives no help).
+    Every metric is judged on: held-out triplet satisfaction (does the learned
+    geometry respect the class structure), k-NN AUC and precision@k (do
+    neighbours share a class), and the paired same-statement ranking (the hard
+    test, where topic gives no help).
+
+    Returns ``(results, fitted)`` -- ``fitted`` maps each result's ``name`` to
+    the fitted metric object itself (skipped for results with no successful
+    fit, e.g. a degenerate SCML), so a caller that wants to reuse the winning
+    metric elsewhere (see :func:`metric_space_clustering_gain`) doesn't have to
+    refit it.
     """
     from metric_learn import ITML, SCML, Covariance
 
+    fitted: dict[str, Any] = {}
     scaled = standardized(dataset)
     triplets, anchors = build_triplets(dataset, seed=seed)
 
@@ -634,6 +748,7 @@ def learn_metrics(dataset: Dataset, *, seed: int = 0) -> list[MetricResult]:
             _satisfaction(metric, test),
             _knn_auc(metric, dataset, negative_label="hard_negative"),
             _knn_auc(metric, dataset, negative_label="easy_negative"),
+            _precision_at_k(metric, dataset, negative_label="hard_negative"),
             same_statement_ranking(metric, dataset),
             len(train), len(test), note,
         )
@@ -653,6 +768,7 @@ def learn_metrics(dataset: Dataset, *, seed: int = 0) -> list[MetricResult]:
     covariance.fit(scaled)
     results.append(score(covariance, "Covariance (unsupervised)",
                          "Mahalanobis whitening; labels unused"))
+    fitted["Covariance (unsupervised)"] = covariance
 
     # SCML's L1 penalty on basis weights zeroes them all at its default beta on
     # this feature set, leaving a rank-0 transform. Sweeping beta downward finds
@@ -675,7 +791,7 @@ def learn_metrics(dataset: Dataset, *, seed: int = 0) -> list[MetricResult]:
                 chosen = (candidate, beta, rank)
         if chosen is None:
             results.append(MetricResult(
-                "SCML (corpus triplets)", NAN, NAN, NAN, NAN, NAN,
+                "SCML (corpus triplets)", NAN, NAN, NAN, NAN, NAN, NAN,
                 len(train), len(test),
                 "degenerate at every beta tried: " + ", ".join(ranks)))
         else:
@@ -684,6 +800,7 @@ def learn_metrics(dataset: Dataset, *, seed: int = 0) -> list[MetricResult]:
                 candidate, "SCML (corpus triplets)",
                 f"beta={beta:g}, learned rank {rank} of "
                 f"{dataset.features.shape[1]}; {', '.join(ranks)}"))
+            fitted["SCML (corpus triplets)"] = candidate
 
     # ITML learns from similar/dissimilar pairs. The `covariance` prior fails on
     # this feature set -- the empirical covariance is singular because several
@@ -706,8 +823,9 @@ def learn_metrics(dataset: Dataset, *, seed: int = 0) -> list[MetricResult]:
         itml.fit(pairs, pair_labels)
         results.append(score(itml, "ITML (corpus pairs)",
                              f"{len(similar)} similar / {len(dissimilar)} dissimilar"))
+        fitted["ITML (corpus pairs)"] = itml
     except Exception as error:
-        results.append(MetricResult("ITML (corpus pairs)", NAN, NAN, NAN, NAN, NAN,
+        results.append(MetricResult("ITML (corpus pairs)", NAN, NAN, NAN, NAN, NAN, NAN,
                                     len(train), len(test),
                                     f"failed: {type(error).__name__}"))
 
@@ -719,14 +837,44 @@ def learn_metrics(dataset: Dataset, *, seed: int = 0) -> list[MetricResult]:
         best = max((r for r in results if r.test_satisfaction == r.test_satisfaction),
                    key=lambda r: r.test_satisfaction, default=None)
         if best is not None:
-            fitted = {"Covariance (unsupervised)": covariance}.get(best.name)
-            reference = fitted if fitted is not None else _Identity()
+            reference = fitted.get(best.name, _Identity())
             results.append(MetricResult(
                 f"human triplets under {best.name}",
-                NAN, _satisfaction(reference, human), NAN, NAN, NAN, 0, len(human),
+                NAN, _satisfaction(reference, human), NAN, NAN, NAN, NAN, 0, len(human),
                 f"{len(human)} usable human labels; independent check only",
             ))
-    return results
+    return results, fitted
+
+
+def metric_space_clustering_gain(dataset: Dataset, metric, *,
+                                 groups: np.ndarray, raw_selected: MixtureFit | None,
+                                 max_components: int = 8, seed: int = 0,
+                                 ) -> dict[str, Any]:
+    """Does clustering in the learned metric's space find better-separated
+    structure than clustering in the raw (PCA-reduced) feature space?
+
+    The two analyses in this module are usually read as answering separate
+    questions, but they consume the same features, so it's a fair check on
+    whether the metric is actually capturing structure the clustering can
+    exploit: refit the same GMM sweep inside the metric-transformed space and
+    compare BIC/silhouette against the sweep already run on raw features. An
+    improvement doesn't retroactively validate either analysis on its own --
+    it says the two are at least consistent with each other.
+    """
+    try:
+        transformed = metric.transform(standardized(dataset))
+    except Exception:
+        return {}
+    reduced = PCA(n_components=PCA_VARIANCE, random_state=seed).fit_transform(transformed)
+    fits = sweep_mixtures(reduced, groups, max_components=max_components)
+    selected = select_mixture(fits)
+    return {
+        "metric": metric.__class__.__name__,
+        "raw_best_bic": raw_selected.bic if raw_selected else NAN,
+        "metric_best_bic": selected.bic if selected else None,
+        "raw_silhouette": raw_selected.silhouette if raw_selected else NAN,
+        "metric_silhouette": selected.silhouette if selected else None,
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -750,6 +898,8 @@ class ClusterRun:
     metrics: list[MetricResult] = field(default_factory=list)
     assignments: list[int] = field(default_factory=list)
     embedding: list[list[float]] = field(default_factory=list)
+    alignment: dict[str, dict[str, Any]] = field(default_factory=dict)
+    metric_space_gain: dict[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -765,6 +915,8 @@ class ClusterRun:
             "metrics": [m.to_dict() for m in self.metrics],
             "assignments": self.assignments,
             "embedding": self.embedding,
+            "alignment": self.alignment,
+            "metric_space_gain": self.metric_space_gain,
         }
 
     def summary(self) -> str:
@@ -784,6 +936,12 @@ class ClusterRun:
                 f"  BIC                  {best.bic:.0f}",
                 f"  held-out loglik      {best.heldout_loglik:.3f}",
                 f"  seed stability (ARI) {best.stability:.3f}",
+                f"  silhouette           {best.silhouette:.3f}"
+                if best.silhouette == best.silhouette else "  silhouette           n/a",
+                f"  Davies-Bouldin       {best.davies_bouldin:.3f} (lower better)"
+                if best.davies_bouldin == best.davies_bouldin else "  Davies-Bouldin       n/a",
+                f"  Calinski-Harabasz    {best.calinski_harabasz:.1f} (higher better)"
+                if best.calinski_harabasz == best.calinski_harabasz else "  Calinski-Harabasz    n/a",
                 f"  sizes                {list(best.sizes)}",
                 "",
             ]
@@ -802,7 +960,7 @@ class ClusterRun:
             lines.append("")
         if self.metrics:
             lines.append(f"{'metric':<30} {'trip':>6} {'kNN-h':>6} "
-                         f"{'kNN-e':>6} {'paired':>7}")
+                         f"{'kNN-e':>6} {'prec@k':>7} {'paired':>7}")
             for metric in self.metrics:
                 def fmt(value: float) -> str:
                     return f"{value:.3f}" if value == value else "   n/a"
@@ -810,7 +968,24 @@ class ClusterRun:
                              f"{fmt(metric.test_satisfaction):>6} "
                              f"{fmt(metric.knn_auc_hard):>6} "
                              f"{fmt(metric.knn_auc_easy):>6} "
+                             f"{fmt(metric.precision_at_k):>7} "
                              f"{fmt(metric.paired_ranking):>7}")
+        if self.alignment:
+            lines.append("")
+            for field_name, scores in self.alignment.items():
+                lines.append(
+                    f"alignment vs {field_name:<20} purity {scores['purity']:.3f}  "
+                    f"NMI {scores['nmi']:.3f}  ({scores['n_categories']} categories)")
+        if self.metric_space_gain:
+            gain = self.metric_space_gain
+            lines.append("")
+            lines.append(f"clustering in {gain['metric']}-transformed space vs. raw features:")
+            lines.append(
+                f"  BIC       raw {gain['raw_best_bic']:.0f}  ->  "
+                f"metric-space {_fmt_or_na(gain['metric_best_bic'])}")
+            lines.append(
+                f"  silhouette raw {_fmt_or_na(gain['raw_silhouette'])}  ->  "
+                f"metric-space {_fmt_or_na(gain['metric_silhouette'])}")
         return "\n".join(lines)
 
 
@@ -838,8 +1013,31 @@ def run(path: str | Path, *, max_components: int = 8,
         clusters = characterize(positives, labels)
         assignments = [int(a) for a in labels]
 
+    # Alignment against fields that took no part in fitting the mixture -- an
+    # interpretability check, not a validation (see label_alignment's docstring).
+    alignment: dict[str, dict[str, Any]] = {}
+    if selected is not None:
+        assignment_array = np.array(assignments)
+        for field_name in ("source_database", "fl_kind"):
+            values = [r.get(field_name, "") for r in positives.rows]
+            if len(set(values)) > 1:
+                alignment[field_name] = label_alignment(assignment_array, values)
+
     # Two dimensions for the report's scatter, from the same reduction.
     embedding = reduced[:, :2].tolist() if reduced.shape[1] >= 2 else []
+
+    metrics, fitted = learn_metrics(dataset, seed=seed)
+
+    # Cross-check: does the best-scoring learned metric's space cluster better
+    # than the raw feature space it was fit alongside?
+    metric_space_gain: dict[str, Any] = {}
+    best_metric = max(
+        (r for r in metrics if r.name in fitted and r.test_satisfaction == r.test_satisfaction),
+        key=lambda r: r.test_satisfaction, default=None)
+    if best_metric is not None:
+        metric_space_gain = metric_space_clustering_gain(
+            positives, fitted[best_metric.name], groups=positives.groups,
+            raw_selected=selected, max_components=max_components, seed=seed)
 
     result = ClusterRun(
         n_pairs=int(positives.features.shape[0]),
@@ -851,8 +1049,10 @@ def run(path: str | Path, *, max_components: int = 8,
         selected=selected,
         clusters=clusters,
         dirichlet=dirichlet_process(reduced, seed=seed),
-        metrics=learn_metrics(dataset, seed=seed),
+        metrics=metrics,
         assignments=assignments,
         embedding=embedding,
+        alignment=alignment,
+        metric_space_gain=metric_space_gain,
     )
     return result, dataset

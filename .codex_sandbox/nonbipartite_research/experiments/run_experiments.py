@@ -47,6 +47,7 @@ warnings.filterwarnings("ignore", message="The number of bases with nonzero weig
 HERE = Path(__file__).resolve().parent
 ROOT = Path(__file__).resolve().parents[3]
 EXPORT = ROOT / "formalizes_multi_export"
+LABELS = ROOT / "formalizes_labels"
 AUDIT = ROOT / ".codex_sandbox" / "nonbipartite_research"
 RNG_SEED = 20260723
 np.random.seed(RNG_SEED)
@@ -560,7 +561,7 @@ def cluster_profiles(
 
 def load_triplets() -> list[dict]:
     records = []
-    with (EXPORT / "triplet_labels.jsonl").open(encoding="utf-8") as handle:
+    with (LABELS / "triplet_labels.jsonl").open(encoding="utf-8") as handle:
         for line in handle:
             item = json.loads(line)
             if item["choice"] == "skip":

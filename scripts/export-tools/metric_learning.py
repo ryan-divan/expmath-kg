@@ -7,7 +7,12 @@ depcount_signeddiff (directional, reserved for a future direction-analysis
 step) and jaccard_text (diagnostic-only), per the conventions documented in
 metriclearning/features_metadata.md. Also excludes the raw, unnormalized
 get_pairs.py bonus columns (fl_dependency_*, fl_group_size, nl_contains_*)
-since those haven't been normalized yet.
+since those haven't been normalized yet. Additionally includes every
+nl_subkind_*/fl_kind_* one-hot column present in the input CSV (see
+get_features.py's discover_categorical_columns()) -- these are detected by
+column-name prefix rather than named literally, since the discovered
+kind/subkind vocabulary (and thus the exact column names) varies with
+whatever datasets are currently configured.
 
 Usage: python metric_learning.py [features.csv] [-o metric_learning.png]
        python metric_learning.py [features.csv] --triplets triplet_labels.jsonl
@@ -23,46 +28,98 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 import metric_learn
+import metric_learn._util as _metric_learn_util
 import numpy as np
 import pandas as pd
 from scipy.spatial.distance import pdist, squareform
+from sklearn.utils.validation import check_array as _sklearn_check_array
 
+# Compatibility shim: metric_learn 0.7.0 (its latest release) calls
+# check_array(force_all_finite=...), a kwarg current scikit-learn renamed to
+# ensure_all_finite -- metric_learn otherwise raises TypeError on any fit()
+# call. Patching metric_learn._util.check_array (not sklearn's own function)
+# since metric_learn imported it by reference at its own module-load time;
+# patching sklearn.utils.check_array after that point wouldn't reach
+# metric_learn's already-bound copy. Local to this script only -- doesn't
+# touch the shared scikit-learn install. Remove once metric_learn ships a
+# release using the new kwarg name itself.
+def _check_array_compat(*args, **kwargs):
+    if "force_all_finite" in kwargs:
+        kwargs["ensure_all_finite"] = kwargs.pop("force_all_finite")
+    return _sklearn_check_array(*args, **kwargs)
+
+
+_metric_learn_util.check_array = _check_array_compat
+
+# Reference: every column get_features.py can produce (BASE_OUTPUT_COLUMNS
+# there, plus the dynamically-discovered nl_subkind_*/fl_kind_* dummy
+# columns), for whoever is editing the list below. Keep in sync with
+# get_features.py if columns are added/renamed there.
+#
+#   identifiers (not features):
+#     instance_id, nl_id, fl_id
+#   already in METRIC_FACING_COLUMNS below:
+#     nl_indeg, fl_indeg, indeg_ratio, indeg_ratio_raw, nl_depcount,
+#     fl_depcount_total, fl_depcount_project, nl_depcount_pct,
+#     fl_depcount_project_pct, depcount_absdiff, c_NL_to_FL, c_FL_to_NL,
+#     sum_text, absdiff_text
+#   excluded on purpose (see module docstring above):
+#     depcount_signeddiff, diff_text  -- directional, reserved for a future
+#       direction-analysis step
+#     jaccard_text  -- diagnostic-only
+#     fl_dependency_indegree, fl_dependency_outdegree, fl_group_size,
+#     nl_contains_indegree, nl_contains_outdegree, nl_contains_node_count
+#       -- raw get_pairs.py bonus columns, not yet normalized
+#   included dynamically, not listed here (see metric_facing_columns()):
+#     nl_subkind_*, fl_kind_*  -- one-hot kind/subkind dummy columns;
+#       exact names vary per corpus, so they're detected by prefix instead
+#       of being enumerable ahead of time
 METRIC_FACING_COLUMNS = [
-    "nl_indeg", "fl_indeg", "indeg_ratio", "indeg_ratio_raw",
-    "nl_depcount", "fl_depcount_total", "fl_depcount_project",
-    "nl_depcount_pct", "fl_depcount_project_pct", "depcount_absdiff",
-    "c_NL_to_FL", "c_FL_to_NL", "sum_text", "absdiff_text",
+    "nl_indeg", "fl_indeg",
+    "nl_depcount", "fl_depcount_project",
+    "c_NL_to_FL", "c_FL_to_NL",
+    "fl_dependency_indegree", "fl_dependency_outdegree",
 ]
+
+
+def metric_facing_columns(df):
+    """METRIC_FACING_COLUMNS plus every discovered nl_subkind_*/fl_kind_*
+    one-hot column -- detected by prefix since get_features.py's discovered
+    kind/subkind vocabulary (and thus the exact column names) varies with
+    whatever datasets are currently configured, see discover_categorical_columns()."""
+    dummy_columns = sorted(c for c in df.columns if c.startswith("nl_subkind_") or c.startswith("fl_kind_"))
+    return METRIC_FACING_COLUMNS + dummy_columns
 
 
 def load_features(path):
     df = pd.read_csv(path)
+    columns = metric_facing_columns(df)
     before = len(df)
-    df = df.dropna(subset=METRIC_FACING_COLUMNS).reset_index(drop=True)
+    df = df.dropna(subset=columns).reset_index(drop=True)
     dropped = before - len(df)
     if dropped:
         print(f"Dropped {dropped} row(s) with NaN in metric-facing columns (empty token-set instances).")
-    return df
+    return df, columns
 
 
-def fit_metric(df):
-    X = df[METRIC_FACING_COLUMNS].to_numpy(dtype=float)
+def fit_metric(df, columns):
+    X = df[columns].to_numpy(dtype=float)
     cov = metric_learn.Covariance().fit(X)
     return cov, cov.transform(X)
 
 
-def load_triplets(path, df):
+def load_triplets(path, df, columns):
     """
     Read label_triplets.py's JSONL output (one {anchor_instance_id,
     b_instance_id, c_instance_id, choice} record per line) and map each
     non-skipped label onto rows of df by instance_id, in metric_learn's
     native triplet order: (anchor, closer/positive, farther/negative).
 
-    Returns an (n, 3, len(METRIC_FACING_COLUMNS)) array -- metric_learn.SCML's
-    direct fit(triplets) input, no preprocessor/index indirection needed.
+    Returns an (n, 3, len(columns)) array -- metric_learn.SCML's direct
+    fit(triplets) input, no preprocessor/index indirection needed.
     """
     id_to_row = {instance_id: i for i, instance_id in enumerate(df["instance_id"])}
-    X = df[METRIC_FACING_COLUMNS].to_numpy(dtype=float)
+    X = df[columns].to_numpy(dtype=float)
 
     row_triples = []
     skipped_unknown = 0
@@ -225,8 +282,8 @@ def main():
     input_path = Path(args.input)
     out_path = Path(args.output) if args.output else input_path.parent / "metric_learning.png"
 
-    df = load_features(input_path)
-    cov, X_transformed = fit_metric(df)
+    df, columns = load_features(input_path)
+    cov, X_transformed = fit_metric(df, columns)
     dist = squareform(pdist(X_transformed, metric="euclidean"))
     nl_ids = df["nl_id"].to_numpy()
 
@@ -234,14 +291,14 @@ def main():
         save_baseline_figure(df, dist, nl_ids, out_path)
         return
 
-    triplets = load_triplets(Path(args.triplets), df)
+    triplets = load_triplets(Path(args.triplets), df, columns)
     n_triplets = len(triplets)
     print(f"Loaded {n_triplets} usable (anchor, closer, farther) triplets from {args.triplets}")
 
     # metric_learn.SCML's default 'triplet_diffs' basis needs at least as many
     # triplets as features to generate a basis at all (it raises otherwise);
     # this also covers the n_triplets == 0 case.
-    min_triplets = len(METRIC_FACING_COLUMNS)
+    min_triplets = len(columns)
     if n_triplets < min_triplets:
         print(
             f"Need at least {min_triplets} usable triplets to fit SCML (have {n_triplets}) -- "
@@ -260,7 +317,7 @@ def main():
         print(f"Only {n_triplets} usable triplets (< 20) -- fitting SCML in-sample only; label more for a held-out split.")
 
     scml = fit_scml(train_triplets)
-    X_scml = scml.transform(df[METRIC_FACING_COLUMNS].to_numpy(dtype=float))
+    X_scml = scml.transform(df[columns].to_numpy(dtype=float))
     dist_scml = squareform(pdist(X_scml, metric="euclidean"))
 
     cov_train_acc = triplet_satisfaction(cov.transform, train_triplets)

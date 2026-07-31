@@ -11,6 +11,9 @@ computes:
   derived sum/diff/jaccard columns).
   Family C -- structural degree features (multiplicity, dependency counts,
   percentile ranks, cross-side diffs).
+  nl_subkind / fl_kind one-hot columns -- dummy-coded from whichever values
+  are actually present in the corpus (see discover_categorical_columns()),
+  one dropped reference level per group.
 
 Two informalizers are available (--informalizer):
   rules (default) -- the deterministic local `informalization` package,
@@ -64,6 +67,7 @@ def build_tables(pairs):
                 "content": nl_props.get("content", ""),
                 "labels": nl_props.get("labels", []),
                 "uses": nl_props.get("uses", []),
+                "subkind": nl_props.get("subkind") or nl_props.get("kind"),
             }
 
         fl_props = pair["formal_language_entity"]["properties"]
@@ -81,7 +85,14 @@ def build_tables(pairs):
                 "dependencies": fl_props.get("dependencies", []),
             }
 
-        edge_id = pair["formalizes_edge"]["id"]
+        # Derived from (nl_id, fl_id) rather than the FORMALIZES relationship's
+        # own Neo4j elementId: elementId embeds the database's internal UUID,
+        # which is reassigned whenever a database is dropped/recreated (e.g. a
+        # re-import), silently orphaning every instance_id recorded elsewhere
+        # (label_triplets.py's/classify_formalizes.py's output). nl_id/fl_id
+        # are already stable content-derived properties (see nl_props["id"]/
+        # fl_props["id"] above), so this pairing is stable across re-imports.
+        edge_id = f"{nl_id}::{fl_id}"
         if edge_id in edges:
             duplicate_edge_ids.append(edge_id)
         edges[edge_id] = {
@@ -229,11 +240,20 @@ _BLUEPRINT_SCAFFOLD_RE = re.compile(
 # "assuming" -- those are structurally load-bearing per spec Section 4.2
 # point 3.
 _STOPWORDS = {
-    "a", "an", "the", "of", "in", "on", "at", "by", "with", "as", "to", "from",
-    "into", "onto", "upon", "is", "are", "was", "were", "be", "been", "being",
+    "a", "an", "the", "of", "on", "at", "by", "with", "as", "to", "from",
+    "into", "upon", "is", "are", "was", "were", "be", "been", "being",
     "has", "have", "had", "let", "we", "this", "that", "these", "those",
-    "which", "who", "whom", "its", "it", "such", "then", "so",
+    "which", "who", "whom", "its", "it", "so",
 }
+
+# Whole-word match on _STOPWORDS -- \b boundaries so "the" doesn't also
+# strip the "the" inside e.g. "theorem". Applied to both NL and FL text in
+# tokenize() below (not gated on `source`), before BPE encoding, since
+# stopwords are ordinary words on both sides of the informalized/latex
+# divide.
+_STOPWORD_RE = re.compile(
+    r"\b(?:" + "|".join(sorted(_STOPWORDS, key=len, reverse=True)) + r")\b"
+)
 
 # Subword tokenization via the trained BPE tokenizer shipped with
 # final_adapter/ (Qwen3's byte-level BPE vocab) rather than a hand-rolled
@@ -260,13 +280,9 @@ def tokenize(text, source):
     if source == "latex":
         text = _BLUEPRINT_SCAFFOLD_RE.sub(" ", text)
 
-    tokens = _get_bpe_tokenizer().encode(text).tokens
+    text = _STOPWORD_RE.sub(" ", text)
 
-    if source == "informalized":
-        # "Ġ" is BPE's leading-space marker (byte-level BPE convention) --
-        # stripped only for the stopword-membership check, not from the
-        # token itself, so set overlap with the latex side stays exact.
-        tokens = [t for t in tokens if t.lstrip("Ġ") not in _STOPWORDS]
+    tokens = _get_bpe_tokenizer().encode(text).tokens
 
     return set(tokens)
 
@@ -382,10 +398,45 @@ def compute_structural_features(edges, nl_nodes, fl_nodes, fl_name_to_id, fl_fqn
 
 
 # ---------------------------------------------------------------------------
+# Section 5.5: kind/subkind one-hot columns
+# ---------------------------------------------------------------------------
+#
+# nl_subkind and fl_kind are low-cardinality categoricals (Lean's elaborator
+# only emits a handful of `kind` values; blueprint environments similarly
+# come from a small controlled vocabulary), so they're one-hot encoded
+# directly into the feature table rather than pre-learning an embedding for
+# them -- a linear Mahalanobis metric over one-hot columns already lets
+# metric_learning.py's full (non-diagonal) M learn a per-(nl_subkind,
+# fl_kind) interaction weight, which is exactly the signal that matters
+# (e.g. nl_subkind=definition paired with fl_kind=theorem is a very
+# different situation than nl_subkind=corollary paired with fl_kind=theorem,
+# even though neither pair is textually "equal").
+#
+# The vocabulary is discovered from the corpus at hand, not hardcoded, so a
+# newly-added dataset's kinds show up with no code change here. One value
+# per group (the alphabetically-first) is left as the dropped reference
+# level, standard dummy-coding practice to keep the design matrix full rank.
+
+def discover_categorical_columns(nl_nodes, fl_nodes):
+    nl_subkind_values = sorted({nl["subkind"] for nl in nl_nodes.values() if nl.get("subkind") is not None})
+    fl_kind_values = sorted({fl["kind"] for fl in fl_nodes.values() if fl.get("kind") is not None})
+
+    reference_levels = {
+        "nl_subkind": nl_subkind_values[0] if nl_subkind_values else None,
+        "fl_kind": fl_kind_values[0] if fl_kind_values else None,
+    }
+    # drop the reference level from each group -- it's implicitly represented
+    # by all of that group's dummy columns being 0.
+    nl_subkind_dummy_values = nl_subkind_values[1:]
+    fl_kind_dummy_values = fl_kind_values[1:]
+    return nl_subkind_dummy_values, fl_kind_dummy_values, reference_levels
+
+
+# ---------------------------------------------------------------------------
 # Orchestration
 # ---------------------------------------------------------------------------
 
-OUTPUT_COLUMNS = [
+BASE_OUTPUT_COLUMNS = [
     "instance_id", "nl_id", "fl_id",
     "nl_indeg", "fl_indeg", "indeg_ratio", "indeg_ratio_raw",
     "nl_depcount", "fl_depcount_total", "fl_depcount_project",
@@ -416,12 +467,25 @@ def build_feature_table(pairs, cache_path, render_batch_fn, batch_size=8):
         edges, nl_nodes, fl_nodes, fl_name_to_id, fl_fqname_to_id
     )
 
+    nl_subkind_values, fl_kind_values, categorical_reference_levels = discover_categorical_columns(nl_nodes, fl_nodes)
+    nl_subkind_columns = [f"nl_subkind_{v}" for v in nl_subkind_values]
+    fl_kind_columns = [f"fl_kind_{v}" for v in fl_kind_values]
+
     rows = []
     empty_token_instances = []
+    missing_nl_subkind = 0
+    missing_fl_kind = 0
     for instance_id, edge in edges.items():
         text_features, is_empty = containment_features(nl_tokens[edge["nl_id"]], fl_tokens[edge["fl_id"]])
         if is_empty:
             empty_token_instances.append(instance_id)
+
+        nl_subkind = nl_nodes[edge["nl_id"]].get("subkind")
+        fl_kind = fl_nodes[edge["fl_id"]].get("kind")
+        if nl_subkind is None:
+            missing_nl_subkind += 1
+        if fl_kind is None:
+            missing_fl_kind += 1
 
         row = {
             "instance_id": instance_id,
@@ -435,6 +499,8 @@ def build_feature_table(pairs, cache_path, render_batch_fn, batch_size=8):
             "nl_contains_indegree": edge["nl_contains_indegree"],
             "nl_contains_outdegree": edge["nl_contains_outdegree"],
             "nl_contains_node_count": edge["nl_contains_node_count"],
+            **{col: int(nl_subkind == v) for v, col in zip(nl_subkind_values, nl_subkind_columns)},
+            **{col: int(fl_kind == v) for v, col in zip(fl_kind_values, fl_kind_columns)},
         }
         rows.append(row)
 
@@ -446,13 +512,19 @@ def build_feature_table(pairs, cache_path, render_batch_fn, batch_size=8):
         "num_nl_nodes": len(nl_nodes),
         "num_fl_nodes": len(fl_nodes),
         "num_instances": len(edges),
+        "categorical_reference_levels": categorical_reference_levels,
+        "nl_subkind_columns": nl_subkind_columns,
+        "fl_kind_columns": fl_kind_columns,
+        "missing_nl_subkind_count": missing_nl_subkind,
+        "missing_fl_kind_count": missing_fl_kind,
     }
-    return rows, caveats
+    columns = BASE_OUTPUT_COLUMNS + nl_subkind_columns + fl_kind_columns
+    return rows, caveats, columns
 
 
-def write_feature_table(rows, out_path):
+def write_feature_table(rows, out_path, columns):
     with open(out_path, "w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=OUTPUT_COLUMNS)
+        writer = csv.DictWriter(f, fieldnames=columns)
         writer.writeheader()
         for row in rows:
             writer.writerow(row)
@@ -510,9 +582,10 @@ def write_metadata(caveats, cache_path, out_path, informalizer):
         "BPE has no out-of-vocabulary tokens, so LaTeX punctuation, Greek letters, and unseen identifiers all "
         "degrade gracefully into learned subword pieces instead of requiring a hand-maintained macro table. "
         "`\\begin{...}`/`\\end{...}`/`\\label{...}`/`\\lean{...}`/`\\uses{...}`/`\\leanok` scaffolding markup is "
-        "stripped first via `_BLUEPRINT_SCAFFOLD_RE` since it's structural, not content. Stopword filtering "
-        "(articles/prepositions/copulas, `_STOPWORDS`, matched after stripping BPE's leading-space marker "
-        "`Ġ`) is applied only to the `informalized` side.\n",
+        "stripped first via `_BLUEPRINT_SCAFFOLD_RE` since it's structural, not content. A whole-word stopword "
+        "list (`_STOPWORDS`/`_STOPWORD_RE`) is then stripped from both the NL and FL text before BPE encoding -- "
+        "ordinary prepositions/articles/etc. only; logical connectives (and/or/not), quantifier placeholders, "
+        "and if/then/assuming are deliberately kept since they're structurally load-bearing.\n",
         "- Known limitation: overlap is measured at the subword level, so a relation written as a LaTeX macro "
         "on one side (`\\leq`) and as prose on the other only overlaps to the extent their BPE encodings "
         "share subword pieces -- containment/jaccard scores are lower-bound estimates of semantic overlap, not "
@@ -554,6 +627,20 @@ def write_metadata(caveats, cache_path, out_path, informalizer):
         "\n## Directed-only columns (Section 8 non-goal)\n",
         "- `diff_text` and `depcount_signeddiff` are stored for a later direction-analysis step and must "
         "not be fed into any distance computation in this or the next phase.\n",
+        "\n## nl_subkind / fl_kind one-hot columns\n",
+        "- Discovered dynamically from this corpus (`discover_categorical_columns()`), not hardcoded -- a "
+        "newly-added dataset's kinds/subkinds appear as new columns with no code change.\n",
+        f"- `nl_subkind` dummy columns ({len(caveats['nl_subkind_columns'])}): "
+        f"{', '.join(caveats['nl_subkind_columns']) or 'none'}\n",
+        f"- `fl_kind` dummy columns ({len(caveats['fl_kind_columns'])}): "
+        f"{', '.join(caveats['fl_kind_columns']) or 'none'}\n",
+        f"- Dropped reference level (implicitly all-zero across that group's dummy columns): "
+        f"nl_subkind=`{caveats['categorical_reference_levels']['nl_subkind']}`, "
+        f"fl_kind=`{caveats['categorical_reference_levels']['fl_kind']}`\n",
+        f"- Instances with no nl_subkind property (encoded as all-zero, indistinguishable from the "
+        f"reference level): {caveats['missing_nl_subkind_count']}\n",
+        f"- Instances with no fl_kind property (encoded as all-zero, indistinguishable from the "
+        f"reference level): {caveats['missing_fl_kind_count']}\n",
     ]
 
     with open(out_path, "w", encoding="utf-8") as f:
@@ -589,8 +676,8 @@ def main():
     with open(input_path, encoding="utf-8") as f:
         pairs = json.load(f)
 
-    rows, caveats = build_feature_table(pairs, cache_path, render_batch_fn, batch_size=args.batch_size)
-    write_feature_table(rows, out_path)
+    rows, caveats, columns = build_feature_table(pairs, cache_path, render_batch_fn, batch_size=args.batch_size)
+    write_feature_table(rows, out_path, columns)
     write_metadata(caveats, cache_path, metadata_path, args.informalizer)
 
     print(f"Wrote {len(rows)} instance rows to {out_path}", file=sys.stderr)

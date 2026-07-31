@@ -18,8 +18,9 @@ combined_features_llm.csv (needs torch/transformers/peft + final_adapter/
 and is much slower; pass --with-llm-features to include it anyway).
 
 To add a database: add its name to NEO4J_DATABASES and rerun. To remove
-one: delete its name from NEO4J_DATABASES and rerun -- its folder is left
-on disk (untouched) but dropped from combined_pairs.json.
+one: delete its name from NEO4J_DATABASES and rerun -- its
+formalizes_multi_export/<name>/ folder is deleted (this runs even with
+--offline or --only) and it's dropped from combined_pairs.json.
 
 Usage:
     python sync_formalizes_export.py [--offline] [--only DB [DB ...]]
@@ -58,6 +59,7 @@ Requires: pip install neo4j python-dotenv tokenizers
 import argparse
 import json
 import os
+import shutil
 from pathlib import Path
 
 import dotenv
@@ -78,6 +80,19 @@ def get_configured_databases():
     if not names:
         raise SystemExit("NEO4J_DATABASES is not set in .env (comma-separated list of database names)")
     return names
+
+
+def remove_stale_databases(configured):
+    """Delete any formalizes_multi_export/<name>/ folder whose name isn't in
+    NEO4J_DATABASES anymore -- keeps the export directory in sync with .env
+    instead of accumulating folders for databases that were removed."""
+    if not EXPORT_DIR.exists():
+        return
+    keep = set(configured) | {"cache"}
+    for entry in EXPORT_DIR.iterdir():
+        if entry.is_dir() and entry.name not in keep:
+            print(f"Removing stale export folder for database no longer in NEO4J_DATABASES: {entry.name}")
+            shutil.rmtree(entry)
 
 
 def export_one(driver, name):
@@ -122,11 +137,11 @@ def build_features(pairs, informalizer="rules"):
         get_features.render_rules_batch if informalizer == "rules" else get_features.make_llm_render_batch_fn()
     )
 
-    rows, caveats = get_features.build_feature_table(pairs, cache_path, render_batch_fn)
+    rows, caveats, columns = get_features.build_feature_table(pairs, cache_path, render_batch_fn)
 
     features_path = EXPORT_DIR / f"combined_features{suffix}.csv"
     metadata_path = EXPORT_DIR / f"combined_features{suffix}_metadata.md"
-    get_features.write_feature_table(rows, features_path)
+    get_features.write_feature_table(rows, features_path, columns)
     get_features.write_metadata(caveats, cache_path, metadata_path, informalizer)
     print(f"Wrote {len(rows)} feature rows to {features_path}")
 
@@ -141,6 +156,7 @@ def main():
 
     dotenv.load_dotenv()
     configured = get_configured_databases()
+    remove_stale_databases(configured)
 
     export_names = configured
     if args.only:

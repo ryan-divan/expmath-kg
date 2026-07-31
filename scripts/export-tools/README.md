@@ -35,6 +35,34 @@ formalizes_multi_export/combined_metric_learning.png
 `sync_formalizes_export.py` runs everything from the second box down in one
 command.
 
+## Feature columns (`combined_features.csv`)
+
+Family A (textual containment) and Family C (structural degree) columns are
+documented inline in `get_features.py`. In addition, `nl_subkind`/`fl_kind`
+(the NL blueprint environment and the Lean declaration kind) are one-hot
+encoded into `nl_subkind_*`/`fl_kind_*` dummy columns -- the vocabulary is
+discovered from whichever values are actually present in the corpus each run
+(`discover_categorical_columns()` in `get_features.py`), not hardcoded, so a
+newly-added dataset's kinds/subkinds appear as new columns automatically. One
+value per group (alphabetically first) is dropped as the reference level
+(standard dummy-coding, keeps the design matrix full rank); see
+`combined_features_metadata.md`'s "nl_subkind / fl_kind one-hot columns"
+section for which value that was on any given run. `metric_learning.py`
+picks these columns up automatically by name prefix
+(`metric_facing_columns()`), so no changes are needed there when the
+vocabulary changes.
+
+These were added as one-hot columns rather than a pre-trained embedding
+deliberately: kind/subkind cardinality is small (a handful of Lean
+elaboration kinds, a handful of blueprint environments), and a linear
+Mahalanobis metric over one-hot columns already lets the learned metric
+(`Covariance`/`SCML`) pick up a per-(nl_subkind, fl_kind) interaction weight
+via the off-diagonal terms of its metric matrix -- exactly the signal that
+matters (e.g. nl_subkind=definition paired with fl_kind=theorem is very
+different from nl_subkind=corollary paired with fl_kind=theorem, even though
+neither pair is textually "equal"), without needing a separately-trained
+embedding.
+
 ## `formalizes_multi_export/` is local-only; labels live in `formalizes_labels/`
 
 Everything under `formalizes_multi_export/` is derived -- rebuildable from
@@ -89,10 +117,9 @@ discover which databases are actually present by scanning the data itself
 2. Run `python sync_formalizes_export.py --offline` -- no Neo4j needed,
    this just regenerates `combined_pairs.json`/`combined_features.csv` from
    whichever databases are still configured.
-3. Its `formalizes_multi_export/<name>/` folder is left on disk untouched
-   (harmless, just unreferenced -- and gitignored anyway). Delete it
-   yourself with `rm -r formalizes_multi_export/<name>` if you want it gone
-   entirely.
+3. Its `formalizes_multi_export/<name>/` folder is deleted automatically
+   (this cleanup runs before the Neo4j/offline branch, so it happens
+   regardless of `--offline`/`--only`).
 4. Restart the GUIs.
 
 ## What gets updated, and what doesn't

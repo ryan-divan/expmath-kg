@@ -29,15 +29,22 @@ math-kg-tools/**/mutants.out*/
 old/*
 
 # Lean projects
-carleson-master/*
-analysis-main/*
-pnt-main/*
-equational_theories-main/*
-DeGiorgi-main/*
+lean-projects/carleson-master/*
+lean-projects/analysis-main/*
+lean-projects/pnt-main/*
+lean-projects/equational_theories-main/*
+lean-projects/DeGiorgi-main/*
+lean-projects/FLT-main/*
+lean-projects/pfr-master/*
+lean-projects/brownian-motion-master/*
+lean-projects/lean4-ergodic-theory-main/*
+lean-projects/sphere-eversion-master/*
+lean-projects/Localic-Caratheodory-Extensions-main/*
 
 # Rust executables
 math-kg-tools/lean-kg/.lake/*
 math-kg-tools/latex-tree-dump/target/*
+math-kg-tools/lean-kg/*/outputDir/*
 
 # Python package files
 src/expmath_kg.egg-info/*
@@ -49,3 +56,8 @@ __pycache__/
 # and quick to regenerate. Human-labeled output lives in formalizes_labels/
 # instead, which IS tracked.
 formalizes_multi_export/
+
+# formalizes_rules/: rebuildable from Neo4j (read-only) + a deterministic
+# render pass -- same rationale as formalizes_multi_export/ above.
+formalizes_rules/cache/
+formalizes_rules_output/
