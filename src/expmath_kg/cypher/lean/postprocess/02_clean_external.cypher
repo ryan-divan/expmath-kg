@@ -1,10 +1,21 @@
 // Lean KG post-processing Cypher script
 
-// Delete ExternalDeclaration nodes with no incoming DEPENDS_ON edges.
+// Delete ExternalDeclaration nodes that nothing points at any more.
+//
+// The guard used to be "no incoming DEPENDS_ON from a LeanDeclaration", which
+// was right when the dependency import was the only thing creating these nodes.
+// bipartite/resolve_blueprint.cypher now also stands one up for a \lean{...}
+// naming an un-ingested declaration, and that node's only edge is an OUTGOING
+// (ext)-[:FORMALIZES]->(:NaturalLanguageEntity) -- so the old guard deleted it,
+// silently taking the blueprint's reference with it. Require the node to be
+// genuinely isolated instead, in either direction.
 
 MATCH (ext:ExternalDeclaration)
 WHERE NOT EXISTS {
   MATCH (:LeanDeclaration)-[:DEPENDS_ON]->(ext)
+}
+AND NOT EXISTS {
+  MATCH (ext)-[:FORMALIZES]->(:NaturalLanguageEntity)
 }
 
 WITH elementId(ext) AS extElementId

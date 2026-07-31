@@ -88,10 +88,14 @@ CALL (sourceDeclarationId, refName, lookupModule, placeholderModule) {
 
   RETURN
     1 AS unresolved,
-    CASE
-      WHEN placeholderModule = "__unknown_module__" THEN 0
-      ELSE 1
-    END AS externalModuleLink
+    // Always 0 on the light path. The full import also does
+    //   MERGE (depModule:LeanModule {name: placeholderModule})
+    //   MERGE (depModule)-[:CONTAINS]->(ext)
+    // but the light schema has NO LeanModule nodes at all - module is a property
+    // on the declaration (see the lean_declaration_module_name index), not a node.
+    // Omitting the block is correct here; reporting links that were never created
+    // was not, so this counts what actually happened.
+    0 AS externalModuleLink
 } IN TRANSACTIONS OF 1000 ROWS
 
 // Return summary of the operations

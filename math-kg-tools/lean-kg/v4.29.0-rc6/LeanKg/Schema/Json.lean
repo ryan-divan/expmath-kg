@@ -239,7 +239,8 @@ instance : ToJson DeclarationRecord where
       ("kind",         jstr d.kind),
       ("is_generated", jbool d.isGenerated),
       ("attributes",   toJson d.attributes),
-      ("type_pretty",  jstr d.typePretty),
+      -- ("type_pretty",  jstr d.typePretty),   -- superseded by typeFull
+      ("typeFull", jstr d.typeFull),
       ("level_params", toJson d.levelParams),
       ("dependencies", toJson d.dependencies),
       ("dependency_refs", toJson d.dependencyRefs),
@@ -253,7 +254,7 @@ instance : ToJson DeclarationRecord where
       ++ optField "proof"        (d.proofSource?.map jstr)
       ++ optField "doc_string"   (d.docString?.map jstr)
       ++ optField "parent_name"  (d.parentName?.map jstr)
-      ++ optField "type_syntax"  (d.typeSyntax?.map toJson)
+      -- ++ optField "type_syntax"  (d.typeSyntax?.map toJson)  -- superseded by typeFull
       ++ optField "type_expr"    (d.typeExpr?.map toJson)
       ++ optField "value_expr"   (d.valueExpr?.map toJson)
       ++ optField "reducibility" (d.reducibility?.map jstr)

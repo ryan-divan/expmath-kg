@@ -12,6 +12,7 @@ Usage:
 
 import sys
 import argparse
+import os
 import subprocess
 import dotenv
 import tempfile
@@ -21,11 +22,6 @@ from pathlib import Path
 import expmath_kg.latex_kg_light as latex_kg
 from expmath_kg.preprocess import PreprocessError, preprocess_paths
 
-dotenv.load_dotenv()
-
-AUTH = (dotenv.get_key(dotenv.find_dotenv(), "NEO4J_USER"), dotenv.get_key(dotenv.find_dotenv(), "NEO4J_PASSWORD"))
-URI = dotenv.get_key(dotenv.find_dotenv(), "NEO4J_URI")
-DATABASE = dotenv.get_key(dotenv.find_dotenv(), "NEO4J_DATABASE")
 
 # Anchored on the repo root rather than the working directory: preprocessing
 # chdir()s the process while latexpp runs (see expmath_kg.preprocess), and
@@ -64,6 +60,8 @@ def parse_args():
     parser.add_argument("--preprocess-dir", default=None,
                         help="Directory to write preprocessed LaTeX into "
                              "(default: <project root>/cleantex)")
+    parser.add_argument("--database", required=True,
+                        help="target Neo4j database, e.g. carleson")
     return parser.parse_args()
 
 def preprocess(tex_paths, preprocess_dir):
@@ -140,6 +138,11 @@ def filter_light_relations(kg_json):
 def main():
     args = parse_args()
 
+    dotenv.load_dotenv()
+    uri = os.environ["NEO4J_URI"]
+    auth = (os.environ["NEO4J_USER"], os.environ["NEO4J_PASSWORD"])
+    database = args.database
+
     tex_paths = args.tex_paths
 
     # Rebound once, before anything else looks at the list, so that every
@@ -202,7 +205,7 @@ def main():
             merged_kg_json_path = temp_file.name
 
         print("Generating KG in Neo4j from merged LaTeXKG JSON file.")
-        latex_kg.export_multi(URI, AUTH, DATABASE, merged_kg_json_path, tex_paths, provenance_json_paths)
+        latex_kg.export_multi(uri, auth, database, merged_kg_json_path, tex_paths, provenance_json_paths)
     else:
         print("Generating LaTeXKG JSON file from LaTeX dump file.")
         kg = run_or_die(
@@ -218,10 +221,10 @@ def main():
             kg_json_path = temp_file.name
 
         print("Generating KG in Neo4j from LaTeXKG JSON file.")
-        latex_kg.export(URI, AUTH, DATABASE, kg_json_path, tex_paths[0], provenance_json_paths[0])
+        latex_kg.export(uri, auth, database, kg_json_path, tex_paths[0], provenance_json_paths[0])
 
     print("Post-processing KG in Neo4j.")
-    latex_kg.postprocess(URI, AUTH, DATABASE)
+    latex_kg.postprocess(uri, auth, database)
 
 if __name__ == "__main__":
     main()
