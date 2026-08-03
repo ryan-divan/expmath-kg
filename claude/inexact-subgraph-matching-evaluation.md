@@ -146,6 +146,26 @@ per NL node, not an arbitrary tie-break among indistinguishable candidates. The
 follow-up, "Structural Equivalence in Subgraph Matching" (arXiv 2301.03161), develops
 exactly this machinery.
 
+**(c) `premise_search` as an exact duplicate detector.** For (b) specifically, we do not
+need to estimate equivalence classes — `ax-lgs-mathlib`'s `premise_search` computes a
+strict version of one directly, by content-hashing proof-erased binder/target types
+(matched up to variable renaming and universes, *not* up to definitional equality). On
+`Continuous.comp` it returns one candidate sharing the target shape
+(`ContinuousOn.comp_continuous`, 4 shared premises) and correctly excludes
+`ContinuousAt.comp` / `ContinuousOn.comp` / `ContinuousWithinAt.comp`, whose conclusions
+have different shapes — i.e. it separates exactly the family that embedding similarity
+cannot. This gives a **third signal**, orthogonal to both the text embedding and the
+dependency-topology term of Eq. 4:
+
+| Signal | Basis | Failure mode |
+|---|---|---|
+| lean-finder embedding | semantic similarity of statement text | saturates on near-duplicates |
+| dependency topology (Eq. 4) | where neighbours' candidates sit | mutually-consistent wrong assignments |
+| `premise_search` | exact statement-shape hash | blind to defeq-but-differently-stated |
+
+Its strictness cuts both ways: recall is limited, but false positives should be near
+zero, which is what a tie-break collapser wants.
+
 ---
 
 ## 4. Better-fitting alternatives
@@ -163,10 +183,15 @@ exactly this machinery.
    Methods for Subgraph Matching on Multiplex Networks", IEEE Big Data 2018. The
    constraint-propagation half of the story: prunes candidate sets instead of
    enumerating solutions, and scales far better than the DFS in the 2020 paper.
-4. **Premise selection.** This is what our problem is called in the ITP literature, and
-   it is a supervised ranking problem with strong existing baselines rather than a
-   combinatorial matching problem. The `ax-lgs-mathlib` MCP server already exposes
-   `premise_search`.
+4. **Premise selection.** Our problem is a close relative of premise selection, which in
+   the ITP literature is a supervised *ranking* problem with strong existing baselines
+   rather than a combinatorial matching problem — worth reading across to.
+
+   Note that `ax-lgs-mathlib`'s `premise_search` is **not** that, despite the name, and
+   is not an NL→Lean tool: it requires an exact fully-qualified declaration name (it
+   cannot elaborate a free-text goal) and matches on content-hashed statement *shape*.
+   `search` is the natural-language-facing tool. See §3(c) for where `premise_search`
+   does genuinely help.
 
 ---
 
