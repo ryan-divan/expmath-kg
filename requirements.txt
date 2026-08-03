@@ -1,5 +1,7 @@
 neo4j
 dotenv
+scipy
+ijson
 latexpp==0.2.0a1
 pylatexenc==3.0a33
 PyYAML
