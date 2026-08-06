@@ -37,8 +37,21 @@ If you have a heavy workload (batch retrieval, integration with a prover, large-
 ```bash
 git clone https://github.com/delta-lab-ai/lean-finder.git
 cd lean-finder
-pip install -r requirements.txt
+pip install -r ../requirements.txt
 ```
+
+This directory no longer carries its own `requirements.txt`. Its dependencies were
+merged into the parent repo's [requirements.txt](../requirements.txt) so the two
+share one list rather than two that drift — they run the same model in the same process
+and had already diverged on `torch`, `transformers` and `peft`.
+
+The upstream pins (`torch==2.9.0`, `transformers==4.57.5`, `peft==0.18.1`) are
+deliberately not carried over: adopting them would downgrade expmath-kg. The newer
+stack is verified equivalent rather than assumed to be — vectors produced on
+torch 2.13.0 / transformers 5.14.1 reproduce the published `data/carleson.index`,
+built upstream on 2.9.0 / 4.57.5, at cosine 0.999884 mean over all 3,420
+declarations (min 0.999231). `python search.py <corpus> --verify` re-runs that
+check and is the thing to run after any `transformers` upgrade.
 
 **Hardware.** A single GPU with at least 16GB of VRAM is required to run the model.
 

@@ -43,3 +43,7 @@ build/
 
 # Exploratory scratch, superseded work, and one-off outputs
 old/
+
+# Lean Finder
+lean-finder/data
+lean-finder/lean-finder-original
