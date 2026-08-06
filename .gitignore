@@ -47,11 +47,3 @@ old/
 # Lean Finder
 lean-finder/data
 lean-finder/lean-finder-original
-
-# LLM matching trial - regenerable pulls/candidates/verdicts/caches (keep the eval summaries)
-llm-matching/data/fl_statements.pkl
-llm-matching/data/llm_blueprint_candidates.jsonl
-llm-matching/data/llm_blueprint_verdicts.jsonl
-llm-matching/data/llm_blueprint_verified.jsonl
-llm-matching/data/llm_verdict_cache.json
-llm-matching/data/llm_verify_cache.json
