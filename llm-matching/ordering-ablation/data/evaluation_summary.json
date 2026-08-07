@@ -1,0 +1,129 @@
+{
+  "n_rows": 1000,
+  "slot_level": {
+    "confusion": {
+      "tp": 994,
+      "fp": 312,
+      "tn": 8637,
+      "fn": 57
+    },
+    "precision": 0.7611026033690659,
+    "recall": 0.9457659372026641,
+    "f1": 0.8434450572761985,
+    "accuracy": 0.9631
+  },
+  "row_level": {
+    "n_rows": 1000,
+    "mean_edit_distance": 0.369,
+    "mean_slot_accuracy": 0.9631,
+    "exact_match_rows": 777,
+    "exact_match_rate": 0.777
+  },
+  "retrieval_ceiling": {
+    "n_rows_with_ground_truth": 970,
+    "n_unrecoverable_top10_miss": 30,
+    "cosine_recall_at_10": 0.9690721649484536,
+    "llm_recall_over_recoverable_rows_only": 0.9457659372026641,
+    "llm_recall_over_all_ground_truth_rows": 0.9195189639222942
+  },
+  "per_project": {
+    "carleson": {
+      "n_rows": 180,
+      "precision": 0.851063829787234,
+      "recall": 0.9302325581395349,
+      "f1": 0.888888888888889,
+      "accuracy": 0.9777777777777777,
+      "mean_edit_distance": 0.2222222222222222,
+      "mean_slot_accuracy": 0.9777777777777777,
+      "exact_match_rows": 147,
+      "exact_match_rate": 0.8166666666666667
+    },
+    "ergodic-theory": {
+      "n_rows": 602,
+      "precision": 0.7235772357723578,
+      "recall": 0.9584615384615385,
+      "f1": 0.8246194573130377,
+      "accuracy": 0.9559800664451827,
+      "mean_edit_distance": 0.44019933554817275,
+      "mean_slot_accuracy": 0.9559800664451827,
+      "exact_match_rows": 449,
+      "exact_match_rate": 0.7458471760797342
+    },
+    "pfr": {
+      "n_rows": 218,
+      "precision": 0.8210116731517509,
+      "recall": 0.9213973799126638,
+      "f1": 0.868312757201646,
+      "accuracy": 0.9706422018348624,
+      "mean_edit_distance": 0.29357798165137616,
+      "mean_slot_accuracy": 0.9706422018348624,
+      "exact_match_rows": 181,
+      "exact_match_rate": 0.8302752293577982
+    }
+  },
+  "verdict_vs_truth_crosstab": {
+    "1|partial": 150,
+    "1|complete": 660,
+    "1|no_match": 31,
+    "2+|partial": 92,
+    "2+|no_match": 7,
+    "0|complete": 3,
+    "2+|complete": 30,
+    "0|no_match": 25,
+    "0|partial": 2
+  },
+  "calibration": {
+    "n": 0
+  },
+  "baseline_top1_cosine": {
+    "confusion": {
+      "tp": 112,
+      "fp": 888,
+      "tn": 8061,
+      "fn": 939
+    },
+    "precision": 0.112,
+    "recall": 0.1065651760228354,
+    "f1": 0.10921501706484642,
+    "accuracy": 0.8173
+  },
+  "mcnemar_vs_baseline": {
+    "b_llm_right_baseline_wrong": 719,
+    "c_llm_wrong_baseline_right": 31,
+    "chi2": 629.292
+  },
+  "bootstrap_ci": {
+    "precision_95ci": [
+      0.7333333333333333,
+      0.7907523510971787
+    ],
+    "recall_95ci": [
+      0.9301025163094129,
+      0.9598853868194842
+    ],
+    "f1_95ci": [
+      0.8240165631469979,
+      0.8635578583765111
+    ]
+  },
+  "confidently_wrong_rate": {
+    "n_recoverable_rows": 940,
+    "n_missed_true_pair": 26,
+    "n_missed_with_wrong_match_instead": 11,
+    "confidently_wrong_rate_of_misses": 0.4230769230769231,
+    "safe_no_match_rate_of_misses": 0.5769230769230769
+  },
+  "false_no_match_verdict_rate": {
+    "n_recoverable_rows": 940,
+    "n_false_no_match_verdict": 15,
+    "false_no_match_verdict_rate": 0.015957446808510637
+  },
+  "hit_vs_miss_confidence": {
+    "n_hits": 0,
+    "mean_confidence_hits": NaN,
+    "n_false_matches": 0,
+    "mean_confidence_false_matches": NaN,
+    "confidence_gap": NaN
+  },
+  "stage2_agreement_on_true_positives": null
+}
