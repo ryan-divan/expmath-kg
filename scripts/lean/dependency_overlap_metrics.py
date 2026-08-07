@@ -134,7 +134,18 @@ PROJECT_MAP = {
 }
 
 DEP_FIELDS = ["dependency_refs", "proof_dependency_refs", "combined_refs"]
+# "_non_mathlib" variants are the same dependency sets with any ref whose
+# module starts with "Mathlib." removed -- i.e. project-internal + Lean-core
+# (Init./Std./Lean.) dependencies only. Computed alongside the unfiltered
+# variants so the artifact can toggle between them without a second pass over
+# the JSON.
+NON_MATHLIB_DEP_FIELDS = [f"{f}_non_mathlib" for f in DEP_FIELDS]
+ALL_DEP_FIELDS = DEP_FIELDS + NON_MATHLIB_DEP_FIELDS
 METRICS = ["raw_count", "jaccard", "overlap", "dice", "cosine"]
+
+
+def _is_mathlib(ref_module):
+    return isinstance(ref_module, str) and ref_module.startswith("Mathlib.")
 
 # Same truncation the light-KG import applies to declaration names before
 # indexing (src/expmath_kg/lean_kg_light.py: MAX_INDEXED_NAME_LEN), so that
@@ -212,10 +223,16 @@ def load_project_declarations(project_dir):
                 for r in decl.get("proof_dependency_refs", [])
                 if r.get("name")
             )
+            combined_refs = dep_refs | proof_refs
+            dep_refs_nm = frozenset(r for r in dep_refs if not _is_mathlib(r[0]))
+            proof_refs_nm = frozenset(r for r in proof_refs if not _is_mathlib(r[0]))
             decls[key] = {
                 "dependency_refs": dep_refs,
                 "proof_dependency_refs": proof_refs,
-                "combined_refs": dep_refs | proof_refs,
+                "combined_refs": combined_refs,
+                "dependency_refs_non_mathlib": dep_refs_nm,
+                "proof_dependency_refs_non_mathlib": proof_refs_nm,
+                "combined_refs_non_mathlib": dep_refs_nm | proof_refs_nm,
                 "is_generated": bool(decl.get("is_generated", False)),
                 "kind": decl.get("kind"),
             }
@@ -558,8 +575,8 @@ def process_project(db_name, project_dir_name, session):
         print(f"[{db_name}] {int(same_module_mask.sum())} of {iu.shape[0]} pairs "
               f"are within the same module", file=sys.stderr)
 
-    for field in DEP_FIELDS:
-        if field == "proof_dependency_refs" and not has_proof_refs:
+    for field in ALL_DEP_FIELDS:
+        if field.startswith("proof_dependency_refs") and not has_proof_refs:
             continue
         print(f"[{db_name}] building {field} matrix ({len(keys)} x vocab)...", file=sys.stderr)
         matrix, sizes = build_matrix(keys, decls, field)
@@ -662,7 +679,7 @@ def process_project(db_name, project_dir_name, session):
 def write_positive_pairs_csv(all_positive_rows, out_path):
     import csv
     columns = ["database", "a_module", "a_name", "b_module", "b_name"]
-    for field in DEP_FIELDS:
+    for field in ALL_DEP_FIELDS:
         for m in METRICS:
             columns.append(f"{field}__{m}")
     with open(out_path, "w", newline="", encoding="utf-8") as f:

@@ -31,6 +31,16 @@ import faiss
 import numpy as np
 import torch
 import torch.nn.functional as F
+
+# faiss-cpu and torch/MKL each bring their own OpenMP runtime into this
+# process; KMP_DUPLICATE_LIB_OK=TRUE above stops that from aborting the
+# process outright, but two OpenMP runtimes racing over the same CPU threads
+# can still silently corrupt results under concurrent load (observed as
+# search() intermittently returning wrong/garbage scores with no error).
+# FAISS's own multi-threading buys nothing at these corpus sizes (a few
+# thousand vectors), so pin it to one thread to remove the second runtime's
+# thread pool from the picture.
+faiss.omp_set_num_threads(1)
 import uvicorn
 from fastapi import FastAPI, HTTPException, Request
 from pydantic import BaseModel
@@ -40,10 +50,15 @@ from transformers import AutoModel, AutoTokenizer
 # Constants
 # ---------------------------------------------------------------------------
 
-DEFAULT_VERSION = "v4.28.0"
+DEFAULT_VERSION = "carleson"
 
 VERSION_MAP = {
+    "brownian-motion": ("brownian-motion.index", "brownian-motion.jsonl"),
     "carleson": ("carleson.index", "carleson.jsonl"),
+    "ergodic-theory": ("ergodic-theory.index", "ergodic-theory.jsonl"),
+    "flt": ("flt.index", "flt.jsonl"),
+    "pfr": ("pfr.index", "pfr.jsonl"),
+    "sphere-eversion": ("sphere-eversion.index", "sphere-eversion.jsonl"),
 }
 
 # ---------------------------------------------------------------------------
@@ -92,7 +107,7 @@ class EndpointHandler:
 
     def _load_jsonl(self, path: str) -> list:
         data = []
-        with open(path) as f:
+        with open(path, encoding="utf-8") as f:
             for line in f:
                 data.append(json.loads(line))
         return data
@@ -104,8 +119,13 @@ class EndpointHandler:
         model = AutoModel.from_pretrained(path, torch_dtype=torch.bfloat16, trust_remote_code=True)
         if model.config.pad_token_id is None:
             model.config.pad_token_id = 0
-        self.model = model.eval().to("mps")
-        print(f"Model loaded from {path}")
+        self.device = (
+            "cuda" if torch.cuda.is_available()
+            else "mps" if torch.backends.mps.is_available()
+            else "cpu"
+        )
+        self.model = model.eval().to(self.device)
+        print(f"Model loaded from {path} onto {self.device!r}")
 
     def _get_embeddings(self, texts):
         if isinstance(texts, str):
@@ -113,7 +133,7 @@ class EndpointHandler:
         inputs = self.tokenizer(
             texts, padding=True, truncation=True, max_length=8192, return_tensors="pt"
         )
-        inputs = {k: v.to("mps") for k, v in inputs.items()}
+        inputs = {k: v.to(self.device) for k, v in inputs.items()}
         with torch.no_grad():
             outputs = self.model(**inputs)
         emb = last_token_pool(outputs.last_hidden_state, inputs["attention_mask"]).float()

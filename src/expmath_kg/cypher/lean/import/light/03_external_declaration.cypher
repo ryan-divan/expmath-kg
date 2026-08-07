@@ -96,7 +96,7 @@ CALL (sourceDeclarationId, refName, lookupModule, placeholderModule) {
     // Omitting the block is correct here; reporting links that were never created
     // was not, so this counts what actually happened.
     0 AS externalModuleLink
-} IN TRANSACTIONS OF 1000 ROWS
+} IN TRANSACTIONS OF $txRows ROWS
 
 // Return summary of the operations
 RETURN

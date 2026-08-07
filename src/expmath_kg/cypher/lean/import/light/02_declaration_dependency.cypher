@@ -51,7 +51,7 @@ CALL (sourceDeclarationId, refName, lookupModule) {
 
   RETURN
     CASE WHEN dst IS NULL THEN 0 ELSE 1 END AS resolved
-} IN TRANSACTIONS OF 1000 ROWS
+} IN TRANSACTIONS OF $txRows ROWS
 
 // Return summary of the operations
 RETURN
