@@ -144,15 +144,30 @@ real tiny 3-row batch job to confirm the Batch API itself accepts
 `global` and completes bucket-create/upload/submit end to end, before
 committing the full run.
 
-**Jobs submitted 2026-08-06, status PENDING (Google states up to ~24h
-turnaround):**
+**Jobs submitted 2026-08-06 - all SUCCEEDED (much faster than the ~24h
+Google quotes; done within minutes for a job this size):**
 - random: `projects/28872597048/locations/global/batchPredictionJobs/5030655748825153536`
 - ranked: `projects/28872597048/locations/global/batchPredictionJobs/531559721082028032`
 - ranked_cosine: `projects/28872597048/locations/global/batchPredictionJobs/6183577253432000512`
 
-Poll with `client.batches.get(name=<job name above>)`; results land at
-`gs://brcl-cstm-r-seas-cs-alpha-llm-ordering-ablation/output/{arm}/` once
-each job's state is `JOB_STATE_SUCCEEDED`.
+Downloaded from `gs://brcl-cstm-r-seas-cs-alpha-llm-ordering-ablation/output/{arm}/`
+to `data/batch_output/predictions_{arm}.jsonl`. **35/3,000 rows (1.2%)
+failed** with the same transient Google-side infra error on all 35
+("TPU device returned error... Failed while executing Op 'Decode'" - a
+serving hiccup, not a request-format problem: every failure has the
+identical generic message, scattered across all three arms) - 15 in
+random, 13 in ranked, 7 in ranked_cosine.
+
+**`retry_failed_rows.py`** retried exactly those 35 rows synchronously
+against the SAME model/location (`gemini-3.1-pro-preview` at `global`) so
+no arm ends up mixing models - all 35 recovered on the first attempt, 0
+still failing. Writes `data/batch_output/predictions_{arm}_patched.jsonl`
+per arm (the original 1,000 rows with the 35 formerly-failed ones filled
+in) - **these `_patched.jsonl` files, not the original
+`predictions_{arm}.jsonl`, are the complete dataset to score**: all three
+now have 1,000/1,000 schema-valid rows, verified by parsing every row's
+response JSON and checking it has `overall_verdict` + 10 candidate
+entries.
 
 ## Before running: cache-isolation is not optional, it's a correctness bug otherwise
 
@@ -182,17 +197,19 @@ Required before writing/running any call script:
 
 ## Not yet done
 
-All three batch jobs are submitted and PENDING (see job names above) -
-remaining work is all post-completion:
+All three arms now have complete, 1,000/1,000-row results in
+`data/batch_output/predictions_{arm}_patched.jsonl` - nothing left to run.
+Remaining work is purely analysis:
 
-1. Wait for the jobs to finish (up to ~24h - poll with
-   `client.batches.get(name=...)` on the job names above).
-2. Fetch `gs://brcl-cstm-r-seas-cs-alpha-llm-ordering-ablation/output/{arm}/`
-   and reshape each arm's output back into the `llm_blueprint_verdicts.jsonl`
-   shape `evaluate_llm_blueprint.py` expects (not yet written - the batch
-   output's `id` field round-trips `arm|prompt_version|project|nl_id`,
-   which is what makes this join possible).
-3. Score each arm with `../evaluate_llm_blueprint.py` (or a copy patched to
+1. Write a script to reshape each `predictions_{arm}_patched.jsonl` row
+   (Vertex's raw batch-output shape, response text needing one
+   `json.loads()` to get the actual verdict) into the
+   `llm_blueprint_verdicts.jsonl` shape `evaluate_llm_blueprint.py` expects
+   - not yet written. The `id` field round-trips
+   `arm|prompt_version|project|nl_id`, which is what makes joining back to
+   `data/candidates_{arm}.jsonl` (for `true_fl_idx`, `retrieval_rank`,
+   etc.) possible.
+2. Score each arm with `../evaluate_llm_blueprint.py` (or a copy patched to
    use `retrieval_rank` per the note above for arm 1) and compare
    precision/recall/F1 across the three to see whether disclosing
    order/score actually helps, hurts, or does nothing.
