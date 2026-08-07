@@ -73,10 +73,15 @@ $1.25/$10.00. Two real risks worth knowing before approving, not reasons to
 override the choice:
 - **It's Preview, not GA.** Google's own pricing page states preview
   models "may change before becoming stable and may have more restrictive
-  rate limits," and some Gemini 3.x variants have needed an explicit
-  allowlist request on a given Vertex AI project before they'd serve
-  traffic at all. Worth sending one test row through before committing to
-  a 3,000-call run, in case this project needs allowlisting first.
+  rate limits." Confirmed 2026-08-06 by smoke test: this project gets 404
+  NOT_FOUND for `gemini-3.1-pro-preview` in `us-central1` (and
+  `us-east4`/`us-east5`) - not an allowlist problem, the model just isn't
+  served in those regions yet for this project. It IS available at the
+  `global` endpoint, which is what `submit_batch_jobs.py` actually uses
+  (`MODEL_LOCATION = "global"`, independent of the bucket's
+  `GOOGLE_CLOUD_LOCATION`) - verified both with a trivial prompt and with
+  this ablation's real system instructions/schema before submitting the
+  full run.
 - Same model must be used for all three arms (already true here) so a
   precision difference between arms can't be confounded with "one arm
   happened to run on a different/better model."
@@ -111,8 +116,7 @@ this entire repo found no existing bucket already configured).
 - Synchronous (no batch): ~$28
 - **Batch API (50% off) - the chosen path: ~$14**
 
-**Batch pipeline built 2026-08-06, validated locally, blocked on gcloud
-auth:**
+**Batch pipeline built and run 2026-08-06:**
 - `build_batch_requests.py` - reads the three `data/candidates_*.jsonl`
   files, embeds each arm's system instructions (factored into one
   `SHARED_BODY` shared by all three, per-arm `INTROS` for the part that
@@ -122,24 +126,33 @@ auth:**
   in Vertex's raw batch request format (`{"id": ..., "request": {...}}`,
   camelCase `systemInstruction`/`generationConfig`/`responseSchema` -
   confirmed against Google's own sample file, NOT the Python SDK's
-  snake_case kwargs, which don't apply to batch input files). Fully local,
-  no GCP calls - already run, 1,000 requests per arm verified structurally
-  correct (10 candidate lines each, shared body byte-identical across all
-  three arms, correct field casing).
-- `submit_batch_jobs.py` - creates `BUCKET_NAME` (a bucket name is chosen
-  in the script, `brcl-cstm-r-seas-cs-alpha-llm-ordering-ablation` - change
-  it first if you'd rather use a different/existing bucket) with a 30-day
-  auto-delete lifecycle rule if it doesn't exist, uploads the three
-  `batch_requests_*.jsonl` files, and submits all three
-  `client.batches.create()` calls with `PROMPT_VERSION` values matching
-  the cache-isolation requirement below. `--dry-run` prints the planned
-  GCS paths with no API calls - already run successfully. **The real run
-  is blocked**: `gcloud storage buckets list` failed with "Reauthentication
-  failed... cannot prompt during non-interactive execution" for
-  `bmcheung@g.ucla.edu` - needs a fresh interactive `gcloud auth login`
-  before `python submit_batch_jobs.py` (without `--dry-run`) can actually
-  create the bucket/upload/submit. `google-cloud-storage` was missing from
-  the Python environment and has been installed.
+  snake_case kwargs, which don't apply to batch input files). 1,000
+  requests per arm, verified structurally correct (10 candidate lines
+  each, shared body byte-identical across all three arms, correct field
+  casing).
+- `submit_batch_jobs.py` - created bucket `gs://brcl-cstm-r-seas-cs-alpha-llm-ordering-ablation`
+  (`us-central1`, 30-day auto-delete lifecycle), uploaded the three
+  `batch_requests_*.jsonl` files, and submitted all three
+  `client.batches.create()` calls at `MODEL_LOCATION = "global"` (see
+  Model section above) with the `PROMPT_VERSION` values from the
+  cache-isolation section below baked into each request's `id`.
+
+**Pre-submission checks, all passed:** a synchronous smoke test with this
+ablation's actual system instructions/schema against `gemini-3.1-pro-preview`
+(got a structurally valid, and in that test case correct, verdict), then a
+real tiny 3-row batch job to confirm the Batch API itself accepts
+`global` and completes bucket-create/upload/submit end to end, before
+committing the full run.
+
+**Jobs submitted 2026-08-06, status PENDING (Google states up to ~24h
+turnaround):**
+- random: `projects/28872597048/locations/global/batchPredictionJobs/5030655748825153536`
+- ranked: `projects/28872597048/locations/global/batchPredictionJobs/531559721082028032`
+- ranked_cosine: `projects/28872597048/locations/global/batchPredictionJobs/6183577253432000512`
+
+Poll with `client.batches.get(name=<job name above>)`; results land at
+`gs://brcl-cstm-r-seas-cs-alpha-llm-ordering-ablation/output/{arm}/` once
+each job's state is `JOB_STATE_SUCCEEDED`.
 
 ## Before running: cache-isolation is not optional, it's a correctness bug otherwise
 
@@ -169,23 +182,16 @@ Required before writing/running any call script:
 
 ## Not yet done
 
-Everything up through "submit the batch jobs" is built and locally
-validated - no Gemini calls have been made for any of the three arms yet
-because the submission step itself is blocked on `gcloud` reauth (see
-above). Once that's fixed:
+All three batch jobs are submitted and PENDING (see job names above) -
+remaining work is all post-completion:
 
-1. `python submit_batch_jobs.py` - creates the bucket, uploads the three
-   input files, submits all three batch jobs, prints their job names.
-   Consider sending one row through synchronously first as a smoke test
-   (see the Model section's allowlist-risk note) before committing the
-   full ~$14 job, since a preview model or a malformed request wouldn't be
-   caught until the batch completes otherwise.
-2. Wait for the jobs to finish (up to ~24h), then fetch
-   `gs://<bucket>/output/{arm}/` and reshape each arm's output back into
-   the `llm_blueprint_verdicts.jsonl` shape `evaluate_llm_blueprint.py`
-   expects (not yet written - the batch output's `id` field round-trips
-   `arm|prompt_version|project|nl_id`, which is what makes this join
-   possible).
+1. Wait for the jobs to finish (up to ~24h - poll with
+   `client.batches.get(name=...)` on the job names above).
+2. Fetch `gs://brcl-cstm-r-seas-cs-alpha-llm-ordering-ablation/output/{arm}/`
+   and reshape each arm's output back into the `llm_blueprint_verdicts.jsonl`
+   shape `evaluate_llm_blueprint.py` expects (not yet written - the batch
+   output's `id` field round-trips `arm|prompt_version|project|nl_id`,
+   which is what makes this join possible).
 3. Score each arm with `../evaluate_llm_blueprint.py` (or a copy patched to
    use `retrieval_rank` per the note above for arm 1) and compare
    precision/recall/F1 across the three to see whether disclosing

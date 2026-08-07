@@ -1,11 +1,18 @@
 """Submits the three ordering-ablation arms as Vertex AI Batch jobs - the
-actual paid step. NOT executed yet as of 2026-08-06: blocked on `gcloud`
-reauth (`gcloud storage buckets list` failed with "Reauthentication
-failed... cannot prompt during non-interactive execution" in the assisting
-session - the cached credential for bmcheung@g.ucla.edu needs a fresh
-interactive `gcloud auth login`). Once that's done, this script is meant to
-run end to end unattended: create the bucket if missing, upload the three
-`build_batch_requests.py` outputs, and submit all three batch jobs.
+actual paid step. Run end to end unattended: creates the bucket if missing,
+uploads the three `build_batch_requests.py` outputs, and submits all three
+batch jobs.
+
+MODEL_LOCATION is hardcoded to "global", separately from the project's
+GOOGLE_CLOUD_LOCATION ("us-central1", used only for the GCS bucket).
+Confirmed 2026-08-06 by smoke test: `gemini-3.1-pro-preview` returns 404
+NOT_FOUND for this project in us-central1/us-east4/us-east5 but succeeds at
+the `global` endpoint, including a full end-to-end test with this script's
+actual system instructions/schema (not just a trivial prompt) - not an
+allowlist problem, just a region the model isn't served in yet. If this
+model becomes available regionally later, MODEL_LOCATION could move back to
+matching GOOGLE_CLOUD_LOCATION, but there's no need to change it while
+`global` already works.
 
 Reads GOOGLE_CLOUD_PROJECT/GOOGLE_CLOUD_LOCATION directly from the repo's
 own `g.mathlib/.env` (via python-dotenv) rather than importing
@@ -43,6 +50,7 @@ ENV_PATH = Path(__file__).resolve().parents[3] / ".env"  # g.mathlib/.env
 
 BUCKET_NAME = "brcl-cstm-r-seas-cs-alpha-llm-ordering-ablation"  # change if it collides or you prefer an existing bucket
 BUCKET_LIFECYCLE_DAYS = 30
+MODEL_LOCATION = "global"  # Vertex AI serving location for gemini-3.1-pro-preview - see module docstring
 
 DATA_DIR = Path(__file__).resolve().parent / "data"
 BATCH_REQUESTS_DIR = DATA_DIR / "batch_requests"
@@ -86,7 +94,7 @@ def main():
     args = parser.parse_args()
 
     project, location = load_gcp_config()
-    print(f"project={project} location={location} model={MODEL}")
+    print(f"project={project} bucket_location={location} model={MODEL} model_location={MODEL_LOCATION}")
 
     for arm in ARMS:
         src_path = BATCH_REQUESTS_DIR / f"batch_requests_{arm}.jsonl"
@@ -104,7 +112,7 @@ def main():
     bucket = ensure_bucket(storage_client, BUCKET_NAME, location)
 
     genai_client = genai.Client(
-        vertexai=True, project=project, location=location,
+        vertexai=True, project=project, location=MODEL_LOCATION,
         http_options=HttpOptions(api_version="v1", timeout=120_000),
     )
 
