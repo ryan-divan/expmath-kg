@@ -1,0 +1,104 @@
+C:\Users\bockm\OneDrive\Documents\ExpMath\g.mathlib\.venv\Lib\site-packages\google\auth\_default.py:113: UserWarning: Your application has authenticated using end user credentials from Google Cloud SDK without a quota project. You might receive a "quota exceeded" or "API not enabled" error. See the following page for troubleshooting: https://cloud.google.com/docs/authentication/adc-troubleshooting/user-creds. 
+  warnings.warn(_CLOUD_SDK_CREDENTIALS_WARNING)
+C:\Users\bockm\OneDrive\Documents\ExpMath\g.mathlib\.venv\Lib\site-packages\google\auth\_default.py:113: UserWarning: Your application has authenticated using end user credentials from Google Cloud SDK without a quota project. You might receive a "quota exceeded" or "API not enabled" error. See the following page for troubleshooting: https://cloud.google.com/docs/authentication/adc-troubleshooting/user-creds. 
+  warnings.warn(_CLOUD_SDK_CREDENTIALS_WARNING)
+project=brcl-cstm-r-seas-cs-alpha bucket_location=us-central1 model=gemini-3.1-pro-preview model_location=global
+v2/random: submitted job projects/28872597048/locations/global/batchPredictionJobs/5632216152567447552 (state=JobState.JOB_STATE_PENDING) src=gs://brcl-cstm-r-seas-cs-alpha-llm-ordering-ablation/input/v2v3/batch_requests_v2_random.jsonl dest=gs://brcl-cstm-r-seas-cs-alpha-llm-ordering-ablation/output/v2v3/v2_random/
+v2/ranked: submitted job projects/28872597048/locations/global/batchPredictionJobs/6163640908597166080 (state=JobState.JOB_STATE_PENDING) src=gs://brcl-cstm-r-seas-cs-alpha-llm-ordering-ablation/input/v2v3/batch_requests_v2_ranked.jsonl dest=gs://brcl-cstm-r-seas-cs-alpha-llm-ordering-ablation/output/v2v3/v2_ranked/
+v2/ranked_cosine: submitted job projects/28872597048/locations/global/batchPredictionJobs/6785137657174294528 (state=JobState.JOB_STATE_PENDING) src=gs://brcl-cstm-r-seas-cs-alpha-llm-ordering-ablation/input/v2v3/batch_requests_v2_ranked_cosine.jsonl dest=gs://brcl-cstm-r-seas-cs-alpha-llm-ordering-ablation/output/v2v3/v2_ranked_cosine/
+v3/random: submitted job projects/28872597048/locations/global/batchPredictionJobs/9090980666387988480 (state=JobState.JOB_STATE_PENDING) src=gs://brcl-cstm-r-seas-cs-alpha-llm-ordering-ablation/input/v2v3/batch_requests_v3_random.jsonl dest=gs://brcl-cstm-r-seas-cs-alpha-llm-ordering-ablation/output/v2v3/v3_random/
+v3/ranked: submitted job projects/28872597048/locations/global/batchPredictionJobs/7219735021215547392 (state=JobState.JOB_STATE_PENDING) src=gs://brcl-cstm-r-seas-cs-alpha-llm-ordering-ablation/input/v2v3/batch_requests_v3_ranked.jsonl dest=gs://brcl-cstm-r-seas-cs-alpha-llm-ordering-ablation/output/v2v3/v3_ranked/
+v3/ranked_cosine: submitted job projects/28872597048/locations/global/batchPredictionJobs/6319015095741448192 (state=JobState.JOB_STATE_PENDING) src=gs://brcl-cstm-r-seas-cs-alpha-llm-ordering-ablation/input/v2v3/batch_requests_v3_ranked_cosine.jsonl dest=gs://brcl-cstm-r-seas-cs-alpha-llm-ordering-ablation/output/v2v3/v3_ranked_cosine/
+
+polling until all jobs reach a terminal state...
+  ... 6/6 still running: ['v2/random', 'v2/ranked', 'v2/ranked_cosine', 'v3/random', 'v3/ranked', 'v3/ranked_cosine']
+  ... 6/6 still running: ['v2/random', 'v2/ranked', 'v2/ranked_cosine', 'v3/random', 'v3/ranked', 'v3/ranked_cosine']
+  ... 6/6 still running: ['v2/random', 'v2/ranked', 'v2/ranked_cosine', 'v3/random', 'v3/ranked', 'v3/ranked_cosine']
+  ... 6/6 still running: ['v2/random', 'v2/ranked', 'v2/ranked_cosine', 'v3/random', 'v3/ranked', 'v3/ranked_cosine']
+  ... 6/6 still running: ['v2/random', 'v2/ranked', 'v2/ranked_cosine', 'v3/random', 'v3/ranked', 'v3/ranked_cosine']
+Traceback (most recent call last):
+  File "C:\Users\bockm\OneDrive\Documents\ExpMath\g.mathlib\.venv\Lib\site-packages\httpx\_transports\default.py", line 101, in map_httpcore_exceptions
+    yield
+  File "C:\Users\bockm\OneDrive\Documents\ExpMath\g.mathlib\.venv\Lib\site-packages\httpx\_transports\default.py", line 250, in handle_request
+    resp = self._pool.handle_request(req)
+  File "C:\Users\bockm\OneDrive\Documents\ExpMath\g.mathlib\.venv\Lib\site-packages\httpcore\_sync\connection_pool.py", line 256, in handle_request
+    raise exc from None
+  File "C:\Users\bockm\OneDrive\Documents\ExpMath\g.mathlib\.venv\Lib\site-packages\httpcore\_sync\connection_pool.py", line 236, in handle_request
+    response = connection.handle_request(
+        pool_request.request
+    )
+  File "C:\Users\bockm\OneDrive\Documents\ExpMath\g.mathlib\.venv\Lib\site-packages\httpcore\_sync\connection.py", line 101, in handle_request
+    raise exc
+  File "C:\Users\bockm\OneDrive\Documents\ExpMath\g.mathlib\.venv\Lib\site-packages\httpcore\_sync\connection.py", line 78, in handle_request
+    stream = self._connect(request)
+  File "C:\Users\bockm\OneDrive\Documents\ExpMath\g.mathlib\.venv\Lib\site-packages\httpcore\_sync\connection.py", line 124, in _connect
+    stream = self._network_backend.connect_tcp(**kwargs)
+  File "C:\Users\bockm\OneDrive\Documents\ExpMath\g.mathlib\.venv\Lib\site-packages\httpcore\_backends\sync.py", line 207, in connect_tcp
+    with map_exceptions(exc_map):
+         ~~~~~~~~~~~~~~^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "C:\Users\bockm\OneDrive\Documents\ExpMath\g.mathlib\.venv\Lib\site-packages\httpcore\_exceptions.py", line 14, in map_exceptions
+    raise to_exc(exc) from exc
+httpcore.ConnectError: [Errno 11001] getaddrinfo failed
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\bockm\OneDrive\Documents\ExpMath\g.mathlib\expmath-kg\llm-matching\ordering-ablation\submit_batch_jobs_v2v3.py", line 144, in <module>
+    main()
+    ~~~~^^
+  File "C:\Users\bockm\OneDrive\Documents\ExpMath\g.mathlib\expmath-kg\llm-matching\ordering-ablation\submit_batch_jobs_v2v3.py", line 120, in main
+    job = genai_client.batches.get(name=job_name)
+  File "C:\Users\bockm\OneDrive\Documents\ExpMath\g.mathlib\.venv\Lib\site-packages\google\genai\batches.py", line 2001, in get
+    response = self._api_client.request('get', path, request_dict, http_options)
+  File "C:\Users\bockm\OneDrive\Documents\ExpMath\g.mathlib\.venv\Lib\site-packages\google\genai\_api_client.py", line 1650, in request
+    response = self._request(http_request, http_options, stream=False)
+  File "C:\Users\bockm\OneDrive\Documents\ExpMath\g.mathlib\.venv\Lib\site-packages\google\genai\_api_client.py", line 1443, in _request
+    return self._retry(self._request_once, http_request, stream)  # type: ignore[no-any-return]
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\bockm\OneDrive\Documents\ExpMath\g.mathlib\.venv\Lib\site-packages\tenacity\__init__.py", line 470, in __call__
+    do = self.iter(retry_state=retry_state)
+  File "C:\Users\bockm\OneDrive\Documents\ExpMath\g.mathlib\.venv\Lib\site-packages\tenacity\__init__.py", line 371, in iter
+    result = action(retry_state)
+  File "C:\Users\bockm\OneDrive\Documents\ExpMath\g.mathlib\.venv\Lib\site-packages\tenacity\__init__.py", line 413, in exc_check
+    raise retry_exc.reraise()
+          ~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\bockm\OneDrive\Documents\ExpMath\g.mathlib\.venv\Lib\site-packages\tenacity\__init__.py", line 184, in reraise
+    raise self.last_attempt.result()
+          ~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\concurrent\futures\_base.py", line 453, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\concurrent\futures\_base.py", line 402, in __get_result
+    raise self._exception
+  File "C:\Users\bockm\OneDrive\Documents\ExpMath\g.mathlib\.venv\Lib\site-packages\tenacity\__init__.py", line 473, in __call__
+    result = fn(*args, **kwargs)
+  File "C:\Users\bockm\OneDrive\Documents\ExpMath\g.mathlib\.venv\Lib\site-packages\google\genai\_api_client.py", line 1419, in _request_once
+    response = self._httpx_client.send(httpx_request, stream=stream)  # type: ignore[union-attr]
+  File "C:\Users\bockm\OneDrive\Documents\ExpMath\g.mathlib\.venv\Lib\site-packages\httpx\_client.py", line 914, in send
+    response = self._send_handling_auth(
+        request,
+    ...<2 lines>...
+        history=[],
+    )
+  File "C:\Users\bockm\OneDrive\Documents\ExpMath\g.mathlib\.venv\Lib\site-packages\httpx\_client.py", line 942, in _send_handling_auth
+    response = self._send_handling_redirects(
+        request,
+        follow_redirects=follow_redirects,
+        history=history,
+    )
+  File "C:\Users\bockm\OneDrive\Documents\ExpMath\g.mathlib\.venv\Lib\site-packages\httpx\_client.py", line 979, in _send_handling_redirects
+    response = self._send_single_request(request)
+  File "C:\Users\bockm\OneDrive\Documents\ExpMath\g.mathlib\.venv\Lib\site-packages\httpx\_client.py", line 1014, in _send_single_request
+    response = transport.handle_request(request)
+  File "C:\Users\bockm\OneDrive\Documents\ExpMath\g.mathlib\.venv\Lib\site-packages\httpx\_transports\default.py", line 249, in handle_request
+    with map_httpcore_exceptions():
+         ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "C:\Users\bockm\OneDrive\Documents\ExpMath\g.mathlib\.venv\Lib\site-packages\httpx\_transports\default.py", line 118, in map_httpcore_exceptions
+    raise mapped_exc(message) from exc
+httpx.ConnectError: [Errno 11001] getaddrinfo failed
