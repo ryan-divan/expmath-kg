@@ -31,6 +31,11 @@ from google.genai.types import CreateBatchJobConfig, HttpOptions
 ENV_PATH = config.REPO_ROOT / ".env"
 BUCKET_NAME = "brcl-cstm-r-seas-cs-alpha-llm-hybrid-pipeline"  # change if it collides or you prefer an existing bucket
 BUCKET_LIFECYCLE_DAYS = 30
+# Hardcoded rather than read from .env's GOOGLE_CLOUD_LOCATION (us-west4):
+# the project's gcp.resourceLocations org policy rejects bucket creation
+# there. US-CENTRAL1 matches the project's other GCS buckets (e.g.
+# ../llm-matching/baselines' brcl-cstm-r-seas-cs-alpha-llm-ordering-ablation).
+BUCKET_LOCATION = "US-CENTRAL1"
 MODEL_LOCATION = "global"
 MODEL = "gemini-3.1-pro-preview"  # must match build_batch_requests.py's MODEL
 
@@ -74,7 +79,7 @@ def main():
         return
 
     storage_client = storage.Client(project=project)
-    bucket = ensure_bucket(storage_client, BUCKET_NAME, location)
+    bucket = ensure_bucket(storage_client, BUCKET_NAME, BUCKET_LOCATION)
     blob = bucket.blob("input/batch_requests.jsonl")
     blob.upload_from_filename(str(src_path))
     src_uri = f"gs://{bucket.name}/input/batch_requests.jsonl"
