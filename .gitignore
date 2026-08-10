@@ -28,6 +28,11 @@ math-kg-tools/**/mutants.out*/
 
 # Lean projects
 projects/*
+lean-projects/*
+
+# Local data caches (not source, not meant for git)
+Google Drive Download/
+math-kg-tools/lean-kg/v4.32.0-rc1/outputDir/
 
 # Rust executables
 math-kg-tools/lean-kg/.lake/*
@@ -43,6 +48,10 @@ build/
 
 # Exploratory scratch, superseded work, and one-off outputs
 old/
+archive/
+
+# In-progress work not ready to share (not owned/not concluded, not archived)
+scripts/tao_analysis/
 
 # Lean Finder
 lean-finder/data

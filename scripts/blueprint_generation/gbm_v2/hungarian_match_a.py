@@ -19,7 +19,12 @@ Design decisions:
     threshold), reachable only by that row (cost is set very high for every
     other row) -- so a row only gets assigned to a real FL declaration if
     the model's calibrated probability clears `threshold`, otherwise it
-    abstains. threshold=0.5 is a design choice (documented, not tuned).
+    abstains. threshold=0.15 is the pooled-F1-optimal value from
+    tune_null_threshold.py's sweep over the dense-matrix assignment outcomes
+    (F1=0.7618 at 0.15 vs. F1=0.7266 at the old default of 0.5 -- 0.5 traded
+    away 8.9 points of recall for precision the task didn't need). The
+    optimum sits on a flat plateau across 0.10-0.20 (F1 0.760-0.762), not a
+    fragile single point.
   - Known structural mismatch, reported explicitly: ground truth allows an
     NL node to have MULTIPLE true local FL matches (category D's
     multiplicity), but a one-to-one assignment can award each NL row at
@@ -67,7 +72,7 @@ from npz_io import PROJECTS, REPO_ROOT, load_npz
 from train_gbm_models import add_balanced_weights, add_dummies
 
 DATA_DIR = REPO_ROOT / "formalizes_gbm_v2"
-NULL_THRESHOLD_PROB = 0.5
+NULL_THRESHOLD_PROB = 0.15
 BIG_COST = 1000.0
 
 

@@ -1,8 +1,14 @@
 """
-Trains and LOPO-cross-validates the five FORMALIZES-signal GBM models
-(categories A/B/D/E/F), using the feature CSVs each build_features_*.py
-writes to formalizes_gbm_v2/. Run the build scripts first if those CSVs
-don't exist yet or need refreshing.
+Trains and LOPO-cross-validates the two FORMALIZES-signal GBM models still in
+active use (category A: pairwise NL<->FL match-quality, feeding
+hungarian_match_a.py's assignment; category B: FL-FL sibling relationship,
+feeding second_slot_e2e_compare.py's joint second-slot model), using the
+feature CSVs each build_features_*.py writes to formalizes_gbm_v2/. Run the
+build scripts first if those CSVs don't exist yet or need refreshing.
+
+Categories D/E/F (NL-node multiplicity, NL/FL-node existence) were trained
+here too at one point but nothing downstream consumes their output -- see
+archive/gbm_v2_exploration/ for their build scripts.
 
 Usage: python train_gbm_models.py
 """
@@ -114,9 +120,6 @@ def save_model(short_name, model, calibrator, feature_cols, task, categorical_co
 def main():
     import build_features_a as fa
     import build_features_b as fb
-    import build_features_d as fd
-    import build_features_e as fe
-    import build_features_f as ff
 
     results = {}
     results["A"] = run_category(
@@ -126,18 +129,6 @@ def main():
     results["B"] = run_category(
         "Category B: FL-FL sibling relationship", "category_b.csv",
         fb.CATEGORICAL_COLS, fb.NUMERIC_FEATURE_COLS, fb.MONOTONE_MAP, "classification",
-    )
-    results["D"] = run_category(
-        "Category D: NL-node multiplicity (Poisson count regression)", "category_d.csv",
-        fd.CATEGORICAL_COLS, fd.NUMERIC_FEATURE_COLS, fd.MONOTONE_MAP, "poisson",
-    )
-    results["E"] = run_category(
-        "Category E: NL-node existence", "category_e.csv",
-        fe.CATEGORICAL_COLS, fe.NUMERIC_FEATURE_COLS, fe.MONOTONE_MAP, "classification",
-    )
-    results["F"] = run_category(
-        "Category F: FL-node existence", "category_f.csv",
-        ff.CATEGORICAL_COLS, ff.NUMERIC_FEATURE_COLS, ff.MONOTONE_MAP, "classification",
     )
 
     print(f"\n{'=' * 70}\nSUMMARY\n{'=' * 70}")

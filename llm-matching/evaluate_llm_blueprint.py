@@ -17,9 +17,9 @@ alongside it):
      order), edit distance IS Hamming distance here, no alignment step needed.
   3. Row-level exact-match accuracy - stricter than #2, credits a row only when the full 10-slot
      vector is exactly right.
-  4. Retrieval-ceiling-adjusted recall - recall computed twice: over ALL ground-truth rows, and
-     over only rows where at least one true FL is actually in the top-10 shown (the LLM cannot
-     recover a true edge it was never shown).
+  4. Retrieval-ceiling-adjusted recall - per-edge (one vote per true_fl_idx, not per row), computed
+     twice: over ALL true edges, and over only the edges actually shown in the top-10 (the LLM
+     cannot recover a true edge it was never shown).
   5. Per-project breakdown of all of the above.
   6. Confidence calibration - Brier score + reliability bins for both the per-candidate "match"
      confidence and the overall_verdict confidence.
@@ -144,29 +144,39 @@ def row_edit_distance_stats(rows: list[dict]) -> dict:
 
 
 def retrieval_ceiling_recall(rows: list[dict]) -> dict:
-    """Recall computed two ways, plus the raw retrieval ceiling itself.
+    """Recall computed per true FORMALIZES edge (one vote per true_fl_idx entry, not one vote per
+    row), plus the raw retrieval ceiling itself.
 
-    Rows where the true FL never appears in the top-10 shown (a retrieval-stage miss, not a judge
-    failure) get an all-zero label vector in slot_labels - no candidate slot can equal the true
-    fl_idx - so confusion() silently sees zero tp/fn from them instead of a guaranteed miss. That
-    means naively calling confusion() on "all ground-truth rows" undercounts false negatives; the
-    unrecoverable count has to be added back in by hand to get a true "over all rows" recall."""
-    all_gt = [r for r in rows if r["true_fl_idx"]]
-    recoverable = [r for r in all_gt if set(r["true_fl_idx"]) & {c["fl_idx"] for c in r["candidates"]}]
-    n_unrecoverable = len(all_gt) - len(recoverable)
-
-    cm_recoverable = confusion(recoverable)
-    tp = cm_recoverable["tp"]
-    recall_recoverable_only = tp / (tp + cm_recoverable["fn"]) if (tp + cm_recoverable["fn"]) else float("nan")
-    fn_all = cm_recoverable["fn"] + n_unrecoverable  # each unrecoverable row is a guaranteed miss
-    recall_all_rows = tp / (tp + fn_all) if (tp + fn_all) else float("nan")
+    A true edge is "recoverable" only if its fl_idx is among the 10 shown candidates; edges outside
+    the top-10 are guaranteed misses (a retrieval-stage gap, not a judge failure). Counting per edge
+    rather than per row fixes two undercounts the row-level version had: (1) a row with ZERO
+    recoverable true edges contributed nothing to confusion()'s fn at all (no candidate slot could
+    ever equal an unshown fl_idx), and (2) a row with SOME but not all true edges shown -- e.g.
+    true_fl_idx={5, 99}, only 5 in the top-10 -- was counted as fully "recoverable" and its missing
+    99 silently vanished from every count, not just the fully-unrecoverable ones."""
+    n_true_edges = n_recoverable_edges = n_hit_recoverable = 0
+    n_rows_with_ground_truth = 0
+    for row in rows:
+        true_set = set(row["true_fl_idx"])
+        if not true_set:
+            continue
+        n_rows_with_ground_truth += 1
+        shown = {c["fl_idx"] for c in row["candidates"]}
+        matched = {c["fl_idx"] for c, cv in zip(row["candidates"], row["verdict"]["candidates"]) if cv["verdict"] == "match"}
+        for fl_idx in true_set:
+            n_true_edges += 1
+            if fl_idx in shown:
+                n_recoverable_edges += 1
+                if fl_idx in matched:
+                    n_hit_recoverable += 1
 
     return {
-        "n_rows_with_ground_truth": len(all_gt),
-        "n_unrecoverable_top10_miss": n_unrecoverable,
-        "cosine_recall_at_10": len(recoverable) / len(all_gt) if all_gt else float("nan"),
-        "llm_recall_over_recoverable_rows_only": recall_recoverable_only,
-        "llm_recall_over_all_ground_truth_rows": recall_all_rows,
+        "n_rows_with_ground_truth": n_rows_with_ground_truth,
+        "n_true_edges": n_true_edges,
+        "n_unrecoverable_edges": n_true_edges - n_recoverable_edges,
+        "cosine_recall_at_10": n_recoverable_edges / n_true_edges if n_true_edges else float("nan"),
+        "llm_recall_over_recoverable_edges_only": n_hit_recoverable / n_recoverable_edges if n_recoverable_edges else float("nan"),
+        "llm_recall_over_all_true_edges": n_hit_recoverable / n_true_edges if n_true_edges else float("nan"),
     }
 
 

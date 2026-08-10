@@ -21,10 +21,11 @@
   },
   "retrieval_ceiling": {
     "n_rows_with_ground_truth": 1439,
-    "n_unrecoverable_top10_miss": 41,
-    "cosine_recall_at_10": 0.9715079916608756,
-    "llm_recall_over_recoverable_rows_only": 0.9555845852384063,
-    "llm_recall_over_all_ground_truth_rows": 0.9306615776081425
+    "n_true_edges": 1680,
+    "n_unrecoverable_edges": 149,
+    "cosine_recall_at_10": 0.9113095238095238,
+    "llm_recall_over_recoverable_edges_only": 0.9555845852384063,
+    "llm_recall_over_all_true_edges": 0.8708333333333333
   },
   "per_project": {
     "brownian-motion": {
@@ -192,10 +193,10 @@
     "confidence_gap": 0.02114537146266382
   },
   "stage2_agreement_on_true_positives": {
-    "n_rows": 5,
-    "n_hits": 0,
-    "mean_soundness_confidence_hits": NaN,
-    "n_false_matches": 0,
-    "mean_soundness_confidence_false_matches": NaN
+    "n_rows": 1932,
+    "n_hits": 1463,
+    "mean_soundness_confidence_hits": 0.9170198222829801,
+    "n_false_matches": 1378,
+    "mean_soundness_confidence_false_matches": 0.7686502177068215
   }
 }

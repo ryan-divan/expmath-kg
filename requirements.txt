@@ -33,3 +33,13 @@ tqdm
 fastapi
 uvicorn
 pydantic
+
+# --- blueprint_generation (gbm_v2, hybrid_pipeline) / llm-matching ----------
+# Missing from this file before hybrid_pipeline/ existed even though
+# llm-matching's Vertex batch scripts already depended on them -- added here
+# rather than fixed only for this pipeline, since the gap predates it.
+pandas
+scikit-learn
+xgboost
+google-genai
+google-cloud-storage
