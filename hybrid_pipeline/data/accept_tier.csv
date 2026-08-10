@@ -3030,6 +3030,10 @@ fixed-length encoder `sentinelEncodeFn` (`sentinelEncodeFn_injective`). This is 
 code the column-coding partition is read off from: when `Real.log k < Real.log (l - 1)` and
 `m · Real.log (l - 1) ≥ N · Real.log k`, the `≤ kᴺ`-many `N`-names inject into blocks of length
 `m + 1 = O(N)`. ",1.0,1,True
+ergodic-theory,282,2079,ErgodicTheory.Krieger.IsGeneratingTwoSidedMod0c,def,"{α : Type u_1} →
+  {κ : Type u_2} → [mα : MeasurableSpace α] → MeasureTheory.Measure α → MeasurableEquiv α α → (κ → Set α) → Prop","`Q` **two-sidedly generates `(α, e, μ)` mod 0** for a *countable* family `Q : κ → Set α` when
+the ambient σ-algebra `mα` is contained in the **μ-completion** of the two-sided `Q`-saturation.
+The `Countable`-indexed analogue of `ErgodicTheory.Krieger.IsGeneratingTwoSidedMod0`. ",1.0,1,True
 ergodic-theory,282,2017,ErgodicTheory.Krieger.IsGeneratingTwoSidedMod0,def,"{α : Type u_1} →
   {ι : Type u_2} →
     [mα : MeasurableSpace α] →
@@ -3043,11 +3047,7 @@ Equivalently (since `twoSidedSat e P ≤ mα` always), the μ-completions of
 two-sided `P`-itinerary*. This is the standard ""generator mod 0"" condition of ergodic theory (see
 the file header) and the faithful hypothesis/conclusion of Krieger's theorem — the literal equality
 `twoSidedSat e P = mα` (`IsGeneratingTwoSided`) is strictly stronger and is not what the classical
-construction produces. ",1.0,1,True
-ergodic-theory,282,2079,ErgodicTheory.Krieger.IsGeneratingTwoSidedMod0c,def,"{α : Type u_1} →
-  {κ : Type u_2} → [mα : MeasurableSpace α] → MeasureTheory.Measure α → MeasurableEquiv α α → (κ → Set α) → Prop","`Q` **two-sidedly generates `(α, e, μ)` mod 0** for a *countable* family `Q : κ → Set α` when
-the ambient σ-algebra `mα` is contained in the **μ-completion** of the two-sided `Q`-saturation.
-The `Countable`-indexed analogue of `ErgodicTheory.Krieger.IsGeneratingTwoSidedMod0`. ",1.0,2,True
+construction produces. ",1.0,2,True
 ergodic-theory,285,2172,ErgodicTheory.Krieger.KriegerCodingData,inductive,"{α : Type u_1} →
   [mα : MeasurableSpace α] → MeasurableEquiv α α → MeasureTheory.Measure α → Nat → Type (max u_1 (u_2 + 1))","**The coding data produced by the Krieger combinatorics (M1 + M2).** Bundles the
 measure-preservation of `e`, a **countable** index type `κ` with a family of cells `Q` that

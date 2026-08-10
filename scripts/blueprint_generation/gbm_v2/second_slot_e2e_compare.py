@@ -32,6 +32,7 @@ from scipy.optimize import linear_sum_assignment
 
 import gbm_common as gc
 from dense_features_a import compute_dense_features
+from hard_gates import gated_lean_mask, gated_nl_mask
 from hungarian_match_a import DATA_DIR, NULL_THRESHOLD_PROB, hungarian_assign, score_dense_matrix, train_fold_model
 from npz_io import PROJECTS, load_npz
 
@@ -46,8 +47,17 @@ JOINT_MONOTONE['b_order_proximity'] = 0  # not obviously monotone on its own onc
 JOINT_MONOTONE['a_score_x'] = 0
 
 
-def rigorous_second_pass(flagged_df, prob_matrix, used_columns, n_lean, threshold):
-    available = sorted(set(range(n_lean)) - used_columns)
+def rigorous_second_pass(flagged_df, prob_matrix, used_columns, n_lean, threshold, nl_gate=None, lean_gate=None):
+    """nl_gate / lean_gate: same hard_gates.py masks hungarian_assign takes.
+    A gated Lean column is excluded from `available` the same way an
+    already-used column already is -- both make the column unreachable,
+    which is the same effect a BIG_COST cell would have, just via this
+    function's existing set-removal idiom rather than a cost-matrix edit.
+    A gated NL row is dropped from flagged_df up front."""
+    if nl_gate is not None and len(flagged_df):
+        flagged_df = flagged_df[~flagged_df["nl_row"].map(lambda i: bool(nl_gate[i]))]
+    gated_cols = set(np.flatnonzero(lean_gate).tolist()) if lean_gate is not None else set()
+    available = sorted(set(range(n_lean)) - used_columns - gated_cols)
     if not flagged_df.shape[0] or not available:
         return {}
     col_pos = {c: k for k, c in enumerate(available)}
@@ -95,14 +105,17 @@ def main():
         model_a, calibrator_a, feature_cols_a = train_fold_model(pd.read_csv(DATA_DIR / "category_a.csv"), project)
         features, dense_cols, lean_name = compute_dense_features(project)
         prob_matrix = score_dense_matrix(model_a, calibrator_a, feature_cols_a, features)
-        assignment = hungarian_assign(prob_matrix)
-        truth = load_npz(project)["truth"]
-        per_project_cache[project] = (prob_matrix, assignment, truth, len(lean_name))
+        d = load_npz(project)
+        nl_gate = gated_nl_mask(d["nl_kind"])
+        lean_gate = gated_lean_mask(lean_name, d["lean_kind"])
+        assignment = hungarian_assign(prob_matrix, nl_gate=nl_gate, lean_gate=lean_gate)
+        truth = d["truth"]
+        per_project_cache[project] = (prob_matrix, assignment, truth, len(lean_name), nl_gate, lean_gate)
 
     def eval_edges(pred_edges_by_project):
         tp = fp = fn = n_pred = n_true = 0
         for project, pred_edges in pred_edges_by_project.items():
-            _, _, truth, _ = per_project_cache[project]
+            _, _, truth, _, _, _ = per_project_cache[project]
             true_edges = {(i, int(j)) for i, matches in enumerate(truth) for j in matches}
             tp += len(pred_edges & true_edges)
             fp += len(pred_edges - true_edges)
@@ -116,7 +129,7 @@ def main():
 
     primary_edges_by_project = {}
     for project in PROJECTS:
-        _, assignment, _, _ = per_project_cache[project]
+        _, assignment, _, _, _, _ = per_project_cache[project]
         primary_edges_by_project[project] = set(assignment.items())
 
     print("=== PRIMARY-ONLY (baseline, no second slot) ===")
@@ -129,18 +142,28 @@ def main():
 
         greedy_edges_by_project = {}
         for project in PROJECTS:
+            _, _, _, _, nl_gate, lean_gate = per_project_cache[project]
             proj_flagged = flagged[flagged["database"] == project]
-            secondary = {(int(row.nl_row), int(row.y_j)) for row in proj_flagged.itertuples()}
+            secondary = {
+                (int(row.nl_row), int(row.y_j)) for row in proj_flagged.itertuples()
+                if not nl_gate[int(row.nl_row)] and not lean_gate[int(row.y_j)]
+            }
             greedy_edges_by_project[project] = primary_edges_by_project[project] | secondary
 
         rigorous_edges_by_project = {}
         n_collisions_avoided = 0
         for project in PROJECTS:
-            prob_matrix, assignment, truth, n_lean = per_project_cache[project]
+            prob_matrix, assignment, truth, n_lean, nl_gate, lean_gate = per_project_cache[project]
             proj_flagged = flagged[flagged["database"] == project]
             used_columns = set(assignment.values())
-            second_pass = rigorous_second_pass(proj_flagged, prob_matrix, used_columns, n_lean, NULL_THRESHOLD_PROB)
-            greedy_secondary = {(int(row.nl_row), int(row.y_j)) for row in proj_flagged.itertuples()}
+            second_pass = rigorous_second_pass(
+                proj_flagged, prob_matrix, used_columns, n_lean, NULL_THRESHOLD_PROB,
+                nl_gate=nl_gate, lean_gate=lean_gate,
+            )
+            greedy_secondary = {
+                (int(row.nl_row), int(row.y_j)) for row in proj_flagged.itertuples()
+                if not nl_gate[int(row.nl_row)] and not lean_gate[int(row.y_j)]
+            }
             rigorous_secondary = set(second_pass.items())
             n_collisions_avoided += len(greedy_secondary - rigorous_secondary)
             rigorous_edges_by_project[project] = primary_edges_by_project[project] | rigorous_secondary

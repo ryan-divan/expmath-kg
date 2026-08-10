@@ -68,6 +68,7 @@ from scipy.optimize import linear_sum_assignment
 import build_features_a as fa
 import gbm_common as gc
 from dense_features_a import KIND_PAIR_VALUES, compute_dense_features
+from hard_gates import gated_lean_mask, gated_nl_mask
 from npz_io import PROJECTS, REPO_ROOT, load_npz
 from train_gbm_models import add_balanced_weights, add_dummies
 
@@ -100,9 +101,19 @@ def score_dense_matrix(model, calibrator, feature_cols, features):
     return calibrated.reshape(n_nl, n_lean)
 
 
-def hungarian_assign(prob_matrix, threshold=NULL_THRESHOLD_PROB):
+def hungarian_assign(prob_matrix, threshold=NULL_THRESHOLD_PROB, nl_gate=None, lean_gate=None):
+    """nl_gate / lean_gate: optional boolean masks (see hard_gates.py) marking
+    NL rows / Lean columns empirically never a true match. Gated cells get
+    BIG_COST -- the same sentinel already used to keep a row from stealing
+    another row's null column -- so the abstention path (this row's own null
+    column, cost 1-threshold) always wins over an impossible real edge,
+    without changing the cost matrix's shape or the solver call."""
     n_nl, n_lean = prob_matrix.shape
     cost_real = 1.0 - prob_matrix
+    if nl_gate is not None:
+        cost_real[nl_gate, :] = BIG_COST
+    if lean_gate is not None:
+        cost_real[:, lean_gate] = BIG_COST
     null_block = np.full((n_nl, n_nl), BIG_COST, dtype=np.float32)
     np.fill_diagonal(null_block, 1.0 - threshold)
     full_cost = np.concatenate([cost_real, null_block], axis=1)
@@ -157,8 +168,11 @@ def main():
         features, dense_cols, lean_name = compute_dense_features(project)
         assert dense_cols == feature_cols, (dense_cols, feature_cols)
         prob_matrix = score_dense_matrix(model, calibrator, feature_cols, features)
-        assignment = hungarian_assign(prob_matrix)
-        truth = load_npz(project)["truth"]
+        d = load_npz(project)
+        nl_gate = gated_nl_mask(d["nl_kind"])
+        lean_gate = gated_lean_mask(lean_name, d["lean_kind"])
+        assignment = hungarian_assign(prob_matrix, nl_gate=nl_gate, lean_gate=lean_gate)
+        truth = d["truth"]
         result = evaluate_project(project, assignment, truth)
         result["n_lean"] = len(lean_name)
         results.append(result)

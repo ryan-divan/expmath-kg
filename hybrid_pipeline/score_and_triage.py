@@ -48,6 +48,7 @@ import pandas as pd
 
 import config
 from dense_features_a import compute_dense_features
+from hard_gates import gated_lean_mask, gated_nl_mask
 from hungarian_match_a import score_dense_matrix, train_fold_model
 from npz_io import PROJECTS, load_jsonl_df, load_npz
 
@@ -66,13 +67,29 @@ def lean_field(jdf, name, field):
 
 
 def triage_project(project, prob_matrix, truth, nl_text, nl_kind, lean_name, lean_kind, jdf):
-    top_idx, top_val = top_k_sorted(prob_matrix, config.TOP_K)
+    # Hard gates (see shared/hard_gates.py): Lean columns empirically never a
+    # true match (ctor/axiom/opaque kind, or an auto-generated-name pattern)
+    # are dropped from the candidate pool BEFORE top-K, not just scored low --
+    # so a real candidate can't get crowded out of the top TOP_K slots by one
+    # of these (confirmed happening in the sphere-eversion smoke test: several
+    # false-accepted gray candidates were exactly this class of node). NL rows
+    # whose kind is never formalized (remark/example/*-intro) are skipped
+    # entirely -- no accept/reject/gray outcome, since there is nothing to
+    # triage.
+    lean_gate = gated_lean_mask(lean_name, lean_kind)
+    nl_gate = gated_nl_mask(nl_kind)
+    real_cols = np.flatnonzero(~lean_gate)
+    top_idx_reduced, top_val = top_k_sorted(prob_matrix[:, real_cols], config.TOP_K)
+    top_idx = real_cols[top_idx_reduced]
     n_nl = prob_matrix.shape[0]
 
     accept_rows, gray_rows = [], []
-    counts = {"n_accept": 0, "n_reject": 0, "n_gray": 0, "accept_tp": 0, "accept_fp": 0}
+    counts = {"n_accept": 0, "n_reject": 0, "n_gray": 0, "accept_tp": 0, "accept_fp": 0, "n_gated_nl_rows": 0}
 
     for i in range(n_nl):
+        if nl_gate[i]:
+            counts["n_gated_nl_rows"] += 1
+            continue
         true_set = {int(j) for j in truth[i]}
         row_gray, row_accepted = [], []
         for rank, (j, p) in enumerate(zip(top_idx[i].tolist(), top_val[i].tolist()), start=1):
@@ -143,7 +160,8 @@ def main():
         print(f"  n_nl={counts['n_nl']:5d} true_edges={counts['n_true_edges']:4d}  "
               f"accept={counts['n_accept']:4d} (P={counts['accept_precision']:.4f})  "
               f"reject={counts['n_reject']:6d}  gray={counts['n_gray']:5d} "
-              f"({len(gray_rows)} rows, {counts['gray_calls_per_nl_row']:.3f} calls/nl_row)")
+              f"({len(gray_rows)} rows, {counts['gray_calls_per_nl_row']:.3f} calls/nl_row)  "
+              f"gated_nl_rows={counts['n_gated_nl_rows']}")
 
     accept_df = pd.DataFrame(all_accept)
     accept_df.to_csv(config.DATA_DIR / "accept_tier.csv", index=False)
@@ -155,11 +173,13 @@ def main():
     counts_df = pd.DataFrame(all_counts)
     counts_df.to_csv(config.DATA_DIR / "triage_summary.csv", index=False)
 
-    totals = counts_df[["n_accept", "n_reject", "n_gray", "accept_tp", "accept_fp", "n_true_edges", "n_nl"]].sum()
+    totals = counts_df[
+        ["n_accept", "n_reject", "n_gray", "accept_tp", "accept_fp", "n_true_edges", "n_nl", "n_gated_nl_rows"]
+    ].sum()
     print(f"\nTOTAL  accept={totals['n_accept']} (P={totals['accept_tp'] / totals['n_accept']:.4f})  "
           f"reject={totals['n_reject']}  gray={totals['n_gray']} ({len(all_gray)} nl_rows, "
           f"{len(all_gray) / totals['n_nl']:.3f} calls/nl_row)  "
-          f"true_edges={totals['n_true_edges']}")
+          f"true_edges={totals['n_true_edges']}  gated_nl_rows={totals['n_gated_nl_rows']}")
     print(f"wrote {len(accept_df)} accept-tier rows -> {config.DATA_DIR / 'accept_tier.csv'}")
     print(f"wrote {len(all_gray)} gray-zone nl_rows ({totals['n_gray']} candidate slots) -> "
           f"{config.DATA_DIR / 'gray_zone_candidates.jsonl'}")
