@@ -1,0 +1,154 @@
+{
+  "arm": "ranked_cosine",
+  "scope": "all7proj",
+  "effort": "high",
+  "n_rows": 1989,
+  "slot_level": {
+    "confusion": {
+      "tp": 1485,
+      "fp": 649,
+      "tn": 17687,
+      "fn": 69
+    },
+    "precision": 0.6958762886597938,
+    "recall": 0.9555984555984556,
+    "f1": 0.8053145336225596,
+    "accuracy": 0.9639014580191051
+  },
+  "row_level": {
+    "n_rows": 1989,
+    "mean_edit_distance": 0.3609854198089492,
+    "mean_slot_accuracy": 0.9639014580191051,
+    "exact_match_rows": 1567,
+    "exact_match_rate": 0.787833081950729
+  },
+  "retrieval_ceiling": {
+    "n_rows_with_ground_truth": 1469,
+    "n_unrecoverable_top10_miss": 48,
+    "cosine_recall_at_10": 0.9673247106875426,
+    "llm_recall_over_recoverable_rows_only": 0.9555984555984556,
+    "llm_recall_over_all_ground_truth_rows": 0.9269662921348315
+  },
+  "verdict_vs_truth_crosstab": {
+    "0|no_match": 426,
+    "2+|partial": 94,
+    "1|complete": 1046,
+    "1|partial": 238,
+    "1|no_match": 35,
+    "0|complete": 65,
+    "2+|complete": 47,
+    "0|partial": 29,
+    "2+|no_match": 9
+  },
+  "confidently_wrong_rate": {
+    "n_recoverable_rows": 1421,
+    "n_missed_true_pair": 32,
+    "n_missed_with_wrong_match_instead": 23,
+    "confidently_wrong_rate_of_misses": 0.71875,
+    "safe_no_match_rate_of_misses": 0.28125
+  },
+  "false_no_match_verdict_rate": {
+    "n_recoverable_rows": 1421,
+    "n_false_no_match_verdict": 9,
+    "false_no_match_verdict_rate": 0.0063335679099225895
+  },
+  "bootstrap_ci": {
+    "precision_95ci": [
+      0.6718111665910123,
+      0.7204512015693968
+    ],
+    "recall_95ci": [
+      0.9435535599743425,
+      0.9664732430689877
+    ],
+    "f1_95ci": [
+      0.7882256745707278,
+      0.8225503355704697
+    ]
+  },
+  "per_project": {
+    "brownian-motion": {
+      "n_rows": 599,
+      "precision": 0.6472081218274112,
+      "recall": 0.9550561797752809,
+      "f1": 0.7715582450832073,
+      "accuracy": 0.9747913188647747,
+      "mean_edit_distance": 0.25208681135225375,
+      "mean_slot_accuracy": 0.9747913188647747,
+      "exact_match_rows": 503,
+      "exact_match_rate": 0.8397328881469115
+    },
+    "carleson": {
+      "n_rows": 180,
+      "precision": 0.8442211055276382,
+      "recall": 0.9767441860465116,
+      "f1": 0.9056603773584906,
+      "accuracy": 0.9805555555555555,
+      "mean_edit_distance": 0.19444444444444445,
+      "mean_slot_accuracy": 0.9805555555555555,
+      "exact_match_rows": 156,
+      "exact_match_rate": 0.8666666666666667
+    },
+    "ergodic-theory": {
+      "n_rows": 602,
+      "precision": 0.7551515151515151,
+      "recall": 0.9584615384615385,
+      "f1": 0.8447457627118644,
+      "accuracy": 0.9619601328903654,
+      "mean_edit_distance": 0.3803986710963455,
+      "mean_slot_accuracy": 0.9619601328903654,
+      "exact_match_rows": 469,
+      "exact_match_rate": 0.7790697674418605
+    },
+    "flt": {
+      "n_rows": 255,
+      "precision": 0.5680933852140078,
+      "recall": 1.0,
+      "f1": 0.7245657568238213,
+      "accuracy": 0.9564705882352941,
+      "mean_edit_distance": 0.43529411764705883,
+      "mean_slot_accuracy": 0.9564705882352941,
+      "exact_match_rows": 193,
+      "exact_match_rate": 0.7568627450980392
+    },
+    "localic-caratheodory": {
+      "n_rows": 57,
+      "precision": 0.25806451612903225,
+      "recall": 0.6956521739130435,
+      "f1": 0.3764705882352941,
+      "accuracy": 0.9070175438596492,
+      "mean_edit_distance": 0.9298245614035088,
+      "mean_slot_accuracy": 0.9070175438596492,
+      "exact_match_rows": 26,
+      "exact_match_rate": 0.45614035087719296
+    },
+    "pfr": {
+      "n_rows": 218,
+      "precision": 0.791970802919708,
+      "recall": 0.9475982532751092,
+      "f1": 0.8628230616302187,
+      "accuracy": 0.968348623853211,
+      "mean_edit_distance": 0.3165137614678899,
+      "mean_slot_accuracy": 0.968348623853211,
+      "exact_match_rows": 174,
+      "exact_match_rate": 0.7981651376146789
+    },
+    "sphere-eversion": {
+      "n_rows": 78,
+      "precision": 0.4878048780487805,
+      "recall": 0.8955223880597015,
+      "f1": 0.6315789473684211,
+      "accuracy": 0.9102564102564102,
+      "mean_edit_distance": 0.8974358974358975,
+      "mean_slot_accuracy": 0.9102564102564102,
+      "exact_match_rows": 46,
+      "exact_match_rate": 0.5897435897435898
+    }
+  },
+  "usage": {
+    "input_tokens": 11425037,
+    "output_tokens": 1678357,
+    "thinking_tokens": 627579,
+    "cost_usd_at_5_25_per_mtok": 99.0841
+  }
+}
