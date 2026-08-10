@@ -56,6 +56,12 @@ SCOPES = {
               "label": "carleson-ergodictheory-pfr", "default_run_date": "20260806"},
     "all7proj": {"include_projects": None,  # None = every project in SOURCE_PATH
                  "label": "all7proj", "default_run_date": "20260809"},
+    "restproj": {"include_projects": {"sphere-eversion", "flt", "brownian-motion"},
+                 # the 3 of the remaining 4 non-3proj projects that aren't excluded
+                 # (localic-caratheodory stays excluded, per the 2026-08-06 all7proj
+                 # narrowing decision - see README/all7proj note above) - per user
+                 # instruction 2026-08-10.
+                 "label": "sphereeversion-flt-brownianmotion", "default_run_date": "20260810"},
 }
 
 

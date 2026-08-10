@@ -1,5 +1,12 @@
 # Candidate-ordering ablation
 
+**Cost correction (2026-08-10):** every dollar figure below that predates
+this note undercounts real spend - it sums only `candidatesTokenCount`, not
+the `thoughtsTokenCount` Vertex bills at the same output rate. See
+[COST_AND_TIMING.md](COST_AND_TIMING.md) for corrected per-run totals, the
+2026-08-10 sphere-eversion/flt/brownian-motion run's cost/timing, and the
+grand total (~$200.00) across the whole effort.
+
 Started 2026-08-06. Question: does telling the matcher LLM anything about
 retrieval order or similarity score change its verdicts (precision/recall),
 compared to giving it the 10 candidates with zero positional information?
