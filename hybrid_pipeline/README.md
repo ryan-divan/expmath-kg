@@ -148,3 +148,106 @@ true edges would be rescued by dropping the cap), so K stays fixed.
    (correct matches / false accepts / false rejects) so you can see how much
    of `triage_pipeline_oracle.py`'s perfect-oracle ceiling the real prompt
    actually captures.
+
+### Prompt v2 (2026-08-10) -- what changed and why
+
+v1's real (non-oracle) run on the sphere-eversion slice (67 rows, real
+`gemini-3.1-pro-preview` output) scored gray-zone precision 0.7164 --
+19 false accepts, 6 false rejects. Reading every one of those 25 cases
+directly turned up patterns the prompt itself was silent on or actively
+working against:
+
+- **False accepts clustered on near-duplicate candidates** (a primed vs.
+  unprimed lemma, a pointwise vs. global variant, a parametrized vs.
+  unparametrized one) -- v1 judges each candidate independently, so it had
+  no mechanism to notice two candidates were the same underlying claim
+  under different hypotheses and pick the wrong one, or credit both.
+- **False accepts on constructors/smart-constructors** that just restate a
+  definition's own hypotheses to build an instance of it, rather than
+  asserting the concept (`ctor`-kind ones are now hard-gated upstream --
+  see [hard_gates.py](../scripts/blueprint_generation/shared/hard_gates.py)
+  -- but the same shape of `def` can recur).
+- **False rejects from over-applying the "proof ingredient" exclusion** to
+  auxiliary lemmas that the source blueprint itself credits as part of a
+  statement's formalization (a bespoke bound/estimate introduced only to
+  establish this one claim, not general-purpose machinery).
+- v1's "aim for complete coverage" framing (`final_coverage`) creates
+  pressure to force a marginal candidate to "match" just to close a
+  coverage gap, when the honest cause is a retrieval gap (the true match
+  isn't in the candidate pool at all) that no LLM verdict can fix.
+
+v2's changes, all applied to `PROMPT_hybrid_pipeline.md` (see its System
+instructions section for the full text):
+
+1. **Grounding required for every verdict, not just matches.** `MATCH
+   CRITERION` is reframed around requiring a pointer to specific NL
+   content (or an explicit statement that none exists) -- this is the
+   central change; the response schema now requires `justification` on
+   every candidate instead of only on matches.
+2. **Minimal covering set, not forced completeness.** New explicit
+   instruction that the candidate pool is the product of imperfect
+   retrieval, so an honestly partial/uncovered result is expected and
+   should not be papered over; matches that merely duplicate an already-
+   credited candidate without their own independent grounding are
+   explicitly disallowed.
+3. **Narrow, cautious carve-out for proof-specific helper lemmas** --
+   allowed only when the lemma would not be useful for any other
+   unrelated theorem, must be justified as such, and defaults to
+   NO_MATCH on any close call (deliberately conservative, since the
+   model was already over-crediting in the adjacent constructor case).
+4. **`confidence` field added** (`high`/`medium`/`low`) per candidate,
+   replacing v1's "do not rate your own confidence" instruction --
+   surfaces uncertainty for potential downstream routing instead of
+   forcing every borderline case into an unqualified binary verdict.
+5. **Explicit global tie-break**: genuine, irreducible uncertainty
+   defaults to NO_MATCH + confidence "low", matching the pipeline's
+   current precision-first exposure (more false accepts than false
+   rejects observed in v1).
+
+An early draft also added an explicit NO-MATCH bullet for constructor/
+restatement-style declarations, independent of the `ctor`-kind hard gate
+-- reverted before the real run below; that idea was explicitly declined,
+not approved.
+
+Bumped `PROMPT_VERSION` to `hybrid-pipeline-v2` (`build_batch_requests.py`)
+so v1 and v2 data never get mixed silently.
+
+### v2 real-run result (sphere-eversion slice, same setup as v1)
+
+Re-ran against the same real Vertex batch job setup as v1 (same model,
+same project). Gray-zone precision **0.7164 -> 0.8621**; false accepts
+**19 -> 8**; false rejects **6 -> 4**; combined (accept-tier + gray)
+precision **0.7324 -> 0.8710**, recall **0.6420 -> 0.6667** (TP 52 -> 54,
+FP 19 -> 8, FN 29 -> 27) -- precision, recall, and absolute correctness
+all improved together, not a tradeoff.
+
+Reading the remaining 8 false accepts / 4 false rejects directly:
+
+- **Fixed**: every v1 false accept that was a constructor/smart-constructor
+  restating a definition's own hypotheses (`DualPair.mk`,
+  `SurroundingPts.mk`, `LocalisationData.mk`, `mkHtpyFormalSol`) is gone --
+  partly the `ctor`-kind hard gate, partly (for the non-`ctor` `def` case)
+  the minimal-covering-set framing. The "identical to candidate 1"
+  duplicate-resemblance false accept is also gone.
+- **NOT fixed at all**: the sibling-confusion pattern is untouched --
+  the exact same three pairs from v1 (`OneJetSec.IsHolonomic` vs.
+  `IsHolonomicAt`, primed vs. unprimed `inductive_htpy_construction`,
+  `SurroundingFamilyIn` vs. `SurroundingFamily`) recur verbatim, each with
+  a fully-grounded-*sounding* justification for the wrong member of the
+  pair. Grounding-as-required-field does not help when both siblings can
+  honestly point to overlapping textual support -- the missing piece is
+  comparing them against each other, which no v2 change added.
+- **`confidence` is not calibrated**: 136 of 137 verdicts across the slide
+  said "high," including literally every remaining false accept and
+  false reject. Self-reported confidence did not surface a single one of
+  the errors that remain. Not useless in principle, but not doing its
+  job as elicited here -- don't treat it as a reliable routing signal
+  without further work.
+
+This matches the plan from the multi-call-options discussion: the free,
+prompt-text-only changes bought a real, one-directional improvement, but
+the single largest remaining failure mode (sibling confusion) needs an
+actual architectural change -- option D (cluster candidates, then a
+dedicated discriminating call within each cluster) or option C
+(decompose the NL statement into sub-claims first) are the live
+candidates, not another prompt-text tweak.
