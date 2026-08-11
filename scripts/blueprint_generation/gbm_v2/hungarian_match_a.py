@@ -19,12 +19,35 @@ Design decisions:
     threshold), reachable only by that row (cost is set very high for every
     other row) -- so a row only gets assigned to a real FL declaration if
     the model's calibrated probability clears `threshold`, otherwise it
-    abstains. threshold=0.15 is the pooled-F1-optimal value from
-    tune_null_threshold.py's sweep over the dense-matrix assignment outcomes
-    (F1=0.7618 at 0.15 vs. F1=0.7266 at the old default of 0.5 -- 0.5 traded
-    away 8.9 points of recall for precision the task didn't need). The
-    optimum sits on a flat plateau across 0.10-0.20 (F1 0.760-0.762), not a
-    fragile single point.
+    abstains.
+  - Second slot: after the primary one-to-one assignment, a second GBM
+    (the "joint" model in second_slot_common.py, combining GBM-A's
+    gap/runner-up score with GBM-B's order_proximity and text features)
+    flags NL rows whose runner-up Lean declaration looks like a genuine
+    SECOND true match, not noise. Flagged rows get a second, collision-safe
+    linear_sum_assignment (rigorous_second_pass) restricted to Lean columns
+    no primary assignment has already claimed. This directly targets the
+    structural recall ceiling below: a one-to-one primary assignment can
+    never recover a multi-match NL row's second edge, so this is the
+    intended way to claw that back, not an afterthought.
+  - Threshold tuning: NULL_THRESHOLD_PROB (t_a, gates the primary
+    assignment AND the second pass's own null-diagonal) and
+    SECOND_SLOT_THRESHOLD_PROB (t_b, gates which rows get flagged for a
+    second slot) are jointly grid-searched by
+    threshold_sweep_heatmap.py over both thresholds at once, WITH the hard
+    gates below applied (an earlier tuning pass predates the hard gates and
+    is stale). Current values (t_a=0.10, t_b=0.10) are the pooled-F2-optimal
+    cell on a 0.05-spaced grid -- F2, not F1, because an abstention step
+    should weight recall over precision (a missed edge is silently absent;
+    a wrong edge is usually visible and correctable downstream). Pooled
+    F2=0.7597 vs. 0.7502 at the prior (t_a=0.15, no second slot) config --
+    precision also rises, 0.6812 -> 0.7265, at essentially no recall cost
+    (0.7696 -> 0.7685), since turning on the second slot at all was pure
+    upside once the flagging threshold clears noise. See
+    threshold_sweep_heatmap.py's module docstring and generated figures in
+    formalizes_gbm_v2/ for the full (t_a, t_b) landscape and the F1-optimal
+    alternative (t_a=0.10, t_b=0.35, F1=0.7664) if precision/recall balance
+    ever needs to shift back.
   - Known structural mismatch, reported explicitly: ground truth allows an
     NL node to have MULTIPLE true local FL matches (category D's
     multiplicity), but a one-to-one assignment can award each NL row at
@@ -70,10 +93,12 @@ import gbm_common as gc
 from dense_features_a import KIND_PAIR_VALUES, compute_dense_features
 from hard_gates import gated_lean_mask, gated_nl_mask
 from npz_io import PROJECTS, REPO_ROOT, load_npz
+from second_slot_common import compute_joint_scores, rigorous_second_pass
 from train_gbm_models import add_balanced_weights, add_dummies
 
 DATA_DIR = REPO_ROOT / "formalizes_gbm_v2"
-NULL_THRESHOLD_PROB = 0.15
+NULL_THRESHOLD_PROB = 0.10
+SECOND_SLOT_THRESHOLD_PROB = 0.10
 BIG_COST = 1000.0
 
 
@@ -125,12 +150,13 @@ def hungarian_assign(prob_matrix, threshold=NULL_THRESHOLD_PROB, nl_gate=None, l
     return assignment
 
 
-def evaluate_project(project, assignment, truth):
+def evaluate_project(project, pred_edges, truth):
+    """pred_edges: the final (i, j) edge set to score -- primary assignment
+    alone, or primary | second-slot grants, caller's choice."""
     true_edges = set()
     for i, matches in enumerate(truth):
         for j in matches:
             true_edges.add((i, int(j)))
-    pred_edges = set(assignment.items())
 
     tp = len(pred_edges & true_edges)
     fp = len(pred_edges - true_edges)
@@ -162,6 +188,7 @@ def evaluate_project(project, assignment, truth):
 
 def main():
     base_df = pd.read_csv(DATA_DIR / "category_a.csv")
+    joint_df = compute_joint_scores()
     results = []
     for project in PROJECTS:
         model, calibrator, feature_cols = train_fold_model(base_df, project)
@@ -172,8 +199,16 @@ def main():
         nl_gate = gated_nl_mask(d["nl_kind"])
         lean_gate = gated_lean_mask(lean_name, d["lean_kind"])
         assignment = hungarian_assign(prob_matrix, nl_gate=nl_gate, lean_gate=lean_gate)
+
+        proj_flagged = joint_df[(joint_df["database"] == project) & (joint_df["joint_score"] > SECOND_SLOT_THRESHOLD_PROB)]
+        second_pass = rigorous_second_pass(
+            proj_flagged, prob_matrix, set(assignment.values()), len(lean_name), NULL_THRESHOLD_PROB,
+            nl_gate=nl_gate, lean_gate=lean_gate,
+        )
+        pred_edges = set(assignment.items()) | set(second_pass.items())
+
         truth = d["truth"]
-        result = evaluate_project(project, assignment, truth)
+        result = evaluate_project(project, pred_edges, truth)
         result["n_lean"] = len(lean_name)
         results.append(result)
         print(f"{project:20s} n_nl={result['n_nl']:5d} n_lean={result['n_lean']:5d} "

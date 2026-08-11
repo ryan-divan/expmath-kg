@@ -1,0 +1,20 @@
+{
+  "feature_cols": [
+    "cos",
+    "rr_product",
+    "cos_zscore",
+    "jaccard_text",
+    "label_name_jaccard",
+    "title_name_jaccard",
+    "rare_numeral_shared_count",
+    "symbol_binder_jaccard",
+    "kind_pair_def_def",
+    "kind_pair_def_thm",
+    "kind_pair_thm_def",
+    "kind_pair_thm_thm"
+  ],
+  "categorical_cols": [
+    "kind_pair"
+  ],
+  "task": "classification"
+}

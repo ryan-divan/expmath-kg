@@ -1,0 +1,9 @@
+{
+  "feature_cols": [
+    "dep_cosine",
+    "order_proximity",
+    "proof_length_parity"
+  ],
+  "categorical_cols": [],
+  "task": "classification"
+}
