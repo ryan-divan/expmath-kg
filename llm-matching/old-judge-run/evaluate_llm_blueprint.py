@@ -379,7 +379,12 @@ def per_project(rows: list[dict]) -> dict:
     out = {}
     for project, prows in sorted(by_project.items()):
         cm = confusion(prows)
-        out[project] = {"n_rows": len(prows), **prf1(cm), **row_edit_distance_stats(prows)}
+        out[project] = {
+            "n_rows": len(prows),
+            **prf1(cm),
+            **row_edit_distance_stats(prows),
+            "retrieval_ceiling": retrieval_ceiling_recall(prows),
+        }
     return out
 
 
@@ -413,8 +418,9 @@ def main(exclude_projects: set[str] | None = None):
     print("=" * 70)
     for project, stats in per_project(rows).items():
         print(f"  {project}: n={stats['n_rows']}  precision={stats['precision']:.3f}  "
-              f"recall={stats['recall']:.3f}  f1={stats['f1']:.3f}  "
-              f"exact_match_rate={stats['exact_match_rate']:.3f}")
+              f"slot_recall={stats['recall']:.3f}  f1={stats['f1']:.3f}  "
+              f"exact_match_rate={stats['exact_match_rate']:.3f}  "
+              f"recall_over_all_true_edges={stats['retrieval_ceiling']['llm_recall_over_all_true_edges']:.3f}")
 
     print("\n" + "=" * 70)
     print("6. overall_verdict vs. ground-truth cardinality cross-tab")
