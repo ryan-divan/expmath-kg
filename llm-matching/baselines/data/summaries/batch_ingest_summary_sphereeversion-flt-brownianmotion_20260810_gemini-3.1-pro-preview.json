@@ -1,0 +1,92 @@
+[
+  {
+    "version": "v1",
+    "arm": "random",
+    "n_rows": 932,
+    "failed_ids": [],
+    "structural_violation_ids": [],
+    "input_tokens": 3066546,
+    "output_tokens": 297889,
+    "thinking_tokens": 801750
+  },
+  {
+    "version": "v1",
+    "arm": "ranked",
+    "n_rows": 932,
+    "failed_ids": [],
+    "structural_violation_ids": [],
+    "input_tokens": 3133650,
+    "output_tokens": 308511,
+    "thinking_tokens": 751773
+  },
+  {
+    "version": "v1",
+    "arm": "ranked_cosine",
+    "n_rows": 932,
+    "failed_ids": [],
+    "structural_violation_ids": [],
+    "input_tokens": 3258538,
+    "output_tokens": 301509,
+    "thinking_tokens": 730739
+  },
+  {
+    "version": "v2",
+    "arm": "random",
+    "n_rows": 932,
+    "failed_ids": [],
+    "structural_violation_ids": [],
+    "input_tokens": 2977074,
+    "output_tokens": 297981,
+    "thinking_tokens": 955210
+  },
+  {
+    "version": "v2",
+    "arm": "ranked",
+    "n_rows": 932,
+    "failed_ids": [],
+    "structural_violation_ids": [],
+    "input_tokens": 3036722,
+    "output_tokens": 311327,
+    "thinking_tokens": 749615
+  },
+  {
+    "version": "v2",
+    "arm": "ranked_cosine",
+    "n_rows": 932,
+    "failed_ids": [],
+    "structural_violation_ids": [],
+    "input_tokens": 3141106,
+    "output_tokens": 308230,
+    "thinking_tokens": 801807
+  },
+  {
+    "version": "v3",
+    "arm": "random",
+    "n_rows": 932,
+    "failed_ids": [],
+    "structural_violation_ids": [],
+    "input_tokens": 2655534,
+    "output_tokens": 473564,
+    "thinking_tokens": 765301
+  },
+  {
+    "version": "v3",
+    "arm": "ranked",
+    "n_rows": 932,
+    "failed_ids": [],
+    "structural_violation_ids": [],
+    "input_tokens": 2709590,
+    "output_tokens": 466184,
+    "thinking_tokens": 818412
+  },
+  {
+    "version": "v3",
+    "arm": "ranked_cosine",
+    "n_rows": 932,
+    "failed_ids": [],
+    "structural_violation_ids": [],
+    "input_tokens": 2809314,
+    "output_tokens": 464630,
+    "thinking_tokens": 677125
+  }
+]

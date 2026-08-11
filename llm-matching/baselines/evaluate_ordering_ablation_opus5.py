@@ -86,7 +86,7 @@ def main():
     row("  precision 95% CI hi", "{:.4f}", lambda r: r["bootstrap_ci"]["precision_95ci"][1])
     row("row exact-match rate", "{:.4f}", lambda r: r["row_level"]["exact_match_rate"])
     row("mean edit distance", "{:.4f}", lambda r: r["row_level"]["mean_edit_distance"])
-    row("recall (recoverable rows)", "{:.4f}", lambda r: r["retrieval_ceiling"]["llm_recall_over_recoverable_rows_only"])
+    row("recall (all true edges)", "{:.4f}", lambda r: r["retrieval_ceiling"]["llm_recall_over_all_true_edges"])
     row("baseline(top1) precision", "{:.4f}", lambda r: r["baseline_top1_retrieval_rank"]["precision"])
     row("baseline(top1) recall", "{:.4f}", lambda r: r["baseline_top1_retrieval_rank"]["recall"])
     row("McNemar chi2 vs baseline", "{:.2f}", lambda r: r["mcnemar_vs_baseline"]["chi2"])

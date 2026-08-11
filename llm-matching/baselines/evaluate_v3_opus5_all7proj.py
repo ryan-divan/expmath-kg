@@ -83,8 +83,9 @@ def main():
     print("\nper-project breakdown:")
     for project, stats in per_project.items():
         print(f"  {project}: n={stats['n_rows']}  precision={stats['precision']:.3f}  "
-              f"recall={stats['recall']:.3f}  f1={stats['f1']:.3f}  "
-              f"exact_match_rate={stats['exact_match_rate']:.3f}")
+              f"slot_recall={stats['recall']:.3f}  f1={stats['f1']:.3f}  "
+              f"exact_match_rate={stats['exact_match_rate']:.3f}  "
+              f"recall_over_all_true_edges={stats['retrieval_ceiling']['llm_recall_over_all_true_edges']:.3f}")
 
     print(f"\nactual cost: {usage['input_tokens']} input / {usage['output_tokens']} output "
           f"({usage['thinking_tokens']} thinking) tokens, ~${usage['cost_usd_at_5_25_per_mtok']:.2f}")

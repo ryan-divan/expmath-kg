@@ -118,7 +118,7 @@ def main():
     row("slot accuracy", "{:.4f}", lambda r: r["slot_level"]["accuracy"])
     row("row exact-match rate", "{:.4f}", lambda r: r["row_level"]["exact_match_rate"])
     row("mean edit distance", "{:.4f}", lambda r: r["row_level"]["mean_edit_distance"])
-    row("recall (recoverable rows)", "{:.4f}", lambda r: r["retrieval_ceiling"]["llm_recall_over_recoverable_rows_only"])
+    row("recall (all true edges)", "{:.4f}", lambda r: r["retrieval_ceiling"]["llm_recall_over_all_true_edges"])
     row("confidently-wrong rate", "{:.4f}", lambda r: r["confidently_wrong_rate"]["confidently_wrong_rate_of_misses"])
     row("false no_match rate", "{:.4f}", lambda r: r["false_no_match_verdict_rate"]["false_no_match_verdict_rate"])
 
