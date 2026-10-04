@@ -1,0 +1,191 @@
+"""
+Table III: the six-project pipelines applied unchanged to Tao's Analysis I
+(`tao-analysis`), scored as before against the database's :FORMALIZES edges on
+the "core" framing -- NL statements of subkind exercise/exer/example/examples
+dropped from both truth (988 -> 545 edges) and predictions.
+
+Nothing is fit or tuned on Tao. Every model and threshold is what the
+leave-one-project-out procedure picks when all six projects are available:
+
+  cosine         all pairs with Lean Finder cosine > tau, tau = 0.874 (the
+                 all-six pick of baselines/cosine_threshold_lopo.py)
+  deterministic  GBM-A fit on all six; hard gates (hard_gates.py, a priori);
+                 Hungarian with abstention at t_a = 0.05; joint model fit on
+                 all six (nested_lopo.NestedLOPO.joint_model(frozenset()));
+                 second slot for rows with joint score > t_b = 0.15
+  hybrid         triage band chosen over all six by config.py's rule (cheapest
+                 band whose oracle P and R beat the deterministic pipeline);
+                 accept tier + Opus 5.5 verdicts on the gray zone (same prompt,
+                 markup stripping and settings as run_nested_opus55.py)
+
+Tao has no leanblueprint source, so its statements have no NL proof text
+(proof_length = 0, has_similarly = 0) -- the pipeline's normal value for a
+statement without a proof, not a Tao-specific setting. Lean-side joint features
+come from analysis-main/kg.
+
+    python tao_transfer.py prepare      # cosine + deterministic scores, hybrid gray zone
+    python tao_transfer.py run          # LLM calls (cached, resumable)
+    python tao_transfer.py score        # all three rows
+"""
+from __future__ import annotations
+
+import sys as _sys, pathlib as _pathlib
+_sys.path.insert(0, str(_pathlib.Path(__file__).resolve().parent.parent / "scripts" / "blueprint_generation"))
+import _pathsetup  # noqa: F401
+
+import argparse
+import json
+import os
+
+import numpy as np
+import pandas as pd
+
+import config
+from dense_features_a import compute_dense_features
+from hard_gates import gated_lean_mask, gated_nl_mask
+from hungarian_match_a import (NULL_THRESHOLD_PROB, SECOND_SLOT_THRESHOLD_PROB, hungarian_assign,
+                               score_dense_matrix)
+from nested_lopo import NestedLOPO, prf
+from nested_triage import Triage
+from npz_io import REPO_ROOT, load_jsonl_df, load_npz
+from second_slot_common import build_joint_rows, predict_joint, rigorous_second_pass
+from score_and_triage import triage_project
+
+DB = "tao-analysis"
+COSINE_TAU = 0.874
+EXCLUDE_SUBKINDS = {"exercise", "exer", "example", "examples"}
+
+OUT = config.DATA_DIR
+EDGES_PATH = OUT / "tao_edges.json"
+ACCEPT_PATH = OUT / "tao_accept_tier.csv"
+GRAY_PATH = OUT / "tao_gray_zone.jsonl"
+CACHE_PATH = OUT / "tao_opus55_cache.json"
+RESULTS_PATH = OUT / "tao_results.csv"
+
+
+def neo4j_truth():
+    """(nl_id, lean_name) pairs of every :FORMALIZES edge, and nl_id -> subkind."""
+    import dotenv
+    from neo4j import GraphDatabase
+    dotenv.load_dotenv(REPO_ROOT / ".env")
+    drv = GraphDatabase.driver(os.environ["NEO4J_URI"], auth=(os.environ["NEO4J_USER"], os.environ["NEO4J_PASSWORD"]))
+    try:
+        with drv.session(database=DB) as s:
+            rows = list(s.run("MATCH (l:LeanDeclaration)-[:FORMALIZES]->(n:NaturalLanguageEntity) "
+                              "RETURN l.name AS lean_name, n.id AS nl_id, n.subkind AS subkind"))
+    finally:
+        drv.close()
+    return ({(r["nl_id"], r["lean_name"]) for r in rows},
+            {r["nl_id"]: (r["subkind"] or "").lower() for r in rows})
+
+
+def prepare():
+    z = load_npz(DB)
+    nl_gate = gated_nl_mask(z["nl_kind"])
+    lean_gate = gated_lean_mask(z["lean_name"], z["lean_kind"])
+    engine = NestedLOPO()
+    everything = frozenset()
+
+    # ---- cosine ----
+    cos = z["cos"].astype(np.float32)
+    cosine_edges = [(int(i), int(j)) for i, j in zip(*np.nonzero(cos > COSINE_TAU))]
+
+    # ---- deterministic: all-six GBM-A, gates, Hungarian, all-six joint model ----
+    model, calibrator, cols = engine.a_model(everything)
+    features, dense_cols, _ = compute_dense_features(DB, corpus=DB)
+    assert dense_cols == cols, (dense_cols, cols)
+    S = score_dense_matrix(model, calibrator, cols, features).astype(np.float32)
+    primary = hungarian_assign(S.copy(), threshold=NULL_THRESHOLD_PROB, nl_gate=nl_gate, lean_gate=lean_gate)
+    rows = build_joint_rows(DB, S, engine.b_model(everything), nl_gate=nl_gate, lean_gate=lean_gate)
+    rows["joint_score"] = predict_joint(engine.joint_model(everything), rows)
+    flagged = rows[rows["joint_score"] > SECOND_SLOT_THRESHOLD_PROB]
+    second = rigorous_second_pass(flagged, S, set(primary.values()), S.shape[1], NULL_THRESHOLD_PROB,
+                                  nl_gate=nl_gate, lean_gate=lean_gate)
+    det_edges = sorted(set(primary.items()) | set(second.items()))
+    engine.log(f"deterministic: {len(primary)} primary + {len(second)} second-slot edges "
+               f"({len(flagged)} rows flagged)")
+
+    # ---- hybrid: all-six triage band, then Tao's accept tier and gray zone ----
+    lopo = [(q, frozenset({q})) for q in engine.projects]
+    det = prf(*map(sum, zip(*(engine.counts(q, ex, NULL_THRESHOLD_PROB, SECOND_SLOT_THRESHOLD_PROB)
+                             for q, ex in lopo))))
+    band, satisfied = Triage(engine).select_band(lopo, det[0], det[1])
+    engine.log(f"all-six triage band: t_accept={band[0]:.2f} t_reject={band[1]:.2f} (rule satisfied: {satisfied})")
+    accept_rows, gray_rows, counts = triage_project(
+        DB, S, z["truth"], z["nl_text"], z["nl_kind"], z["lean_name"], z["lean_kind"], load_jsonl_df(DB),
+        t_accept=band[0], t_reject=band[1],
+    )
+    pd.DataFrame(accept_rows).to_csv(ACCEPT_PATH, index=False)
+    with open(GRAY_PATH, "w", encoding="utf-8") as f:
+        for g in gray_rows:
+            f.write(json.dumps({**g, "t_accept": float(band[0]), "t_reject": float(band[1])},
+                               ensure_ascii=False) + "\n")
+    print(f"hybrid: {counts['n_accept']} accepted, {counts['n_gray']} gray candidates on {len(gray_rows)} rows "
+          f"(one LLM call each), {counts['n_reject']} rejected")
+
+    EDGES_PATH.write_text(json.dumps({
+        "cosine": cosine_edges, "deterministic": [[int(i), int(j)] for i, j in det_edges],
+        "settings": {"cosine_tau": COSINE_TAU, "t_a": NULL_THRESHOLD_PROB, "t_b": SECOND_SLOT_THRESHOLD_PROB,
+                     "t_accept": float(band[0]), "t_reject": float(band[1])},
+    }))
+    print(f"wrote {EDGES_PATH.name}, {ACCEPT_PATH.name}, {GRAY_PATH.name}")
+
+
+def run(concurrency):
+    import run_nested_opus55 as r55
+    r55.CACHE_PATH = CACHE_PATH
+    rows = [json.loads(line) for line in open(GRAY_PATH, encoding="utf-8")]
+    cache = r55.load_cache()
+    r55.run(rows, cache, concurrency)
+    r55.usage_report(cache)
+
+
+def score():
+    z = load_npz(DB)
+    nl_id, lean_name, nl_kind = z["nl_id"], z["lean_name"], z["nl_kind"]
+    truth_all, subkind = neo4j_truth()
+    truth_core = {(n, l) for n, l in truth_all if subkind.get(n, "") not in EXCLUDE_SUBKINDS}
+    row_kind = {str(nl_id[i]): str(nl_kind[i]).lower() for i in range(len(nl_id))}
+
+    def pairs(edges):
+        return {(str(nl_id[i]), str(lean_name[j])) for i, j in edges}
+
+    def core(p):
+        return {(n, l) for n, l in p if row_kind.get(n, "") not in EXCLUDE_SUBKINDS}
+
+    saved = json.loads(EDGES_PATH.read_text())
+    hybrid = {(int(r.nl_row), int(r.lean_idx)) for r in pd.read_csv(ACCEPT_PATH).itertuples()}
+    cache = json.loads(CACHE_PATH.read_text()) if CACHE_PATH.exists() else {}
+    n_judged = n_rows = 0
+    for g in map(json.loads, open(GRAY_PATH, encoding="utf-8")):
+        n_rows += 1
+        entry = cache.get(f"{g['project']}|{g['nl_row']}", {})
+        if entry.get("status") != "ok":
+            continue
+        n_judged += 1
+        hybrid |= {(int(g["nl_row"]), int(c["lean_idx"]))
+                   for c, v in zip(g["candidates"], entry["verdict"]["candidates"]) if v["verdict"] == "match"}
+
+    out = []
+    for name, edges in (("cosine", saved["cosine"]), ("deterministic", saved["deterministic"]), ("hybrid", hybrid)):
+        pred = core(pairs(edges))
+        tp, fp, fn = len(pred & truth_core), len(pred - truth_core), len(truth_core - pred)
+        p, r, f1, f2 = prf(tp, fp, fn)
+        out.append(dict(model=name, tp=tp, fp=fp, fn=fn, precision=p, recall=r, f1=f1, f2=f2))
+    df = pd.DataFrame(out)
+    print(f"core truth: {len(truth_core)} edges (of {len(truth_all)}); settings {saved['settings']}")
+    print(df.to_string(index=False, float_format=lambda x: f"{x:.4f}"))
+    print(f"hybrid gray rows judged: {n_judged}/{n_rows}")
+    df.to_csv(RESULTS_PATH, index=False)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("step", choices=["prepare", "run", "score"])
+    ap.add_argument("--concurrency", type=int, default=8)
+    args = ap.parse_args()
+    {"prepare": prepare, "run": lambda: run(args.concurrency), "score": score}[args.step]()
+
+
+if __name__ == "__main__":
+    main()

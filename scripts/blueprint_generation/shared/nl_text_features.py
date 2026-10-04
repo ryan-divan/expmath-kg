@@ -51,7 +51,7 @@ import numpy as np
 import pandas as pd
 
 from build_features_d import nested_numbered_label_count, strip_outer_wrapper
-from lean_source_features import PROJECT_MAP, PROJECTS_DIR
+from lean_source_features import project_dir
 from npz_io import load_npz
 
 TEXT_FEATURE_COLS = [
@@ -73,7 +73,9 @@ _BLUEPRINT_MARKUP_RE = re.compile(r"\\(?:uses|lean)\{[^}]*\}|\\(?:leanok|mathlib
 
 @lru_cache(maxsize=None)
 def _blueprint_source(project):
-    files = sorted(glob.glob(str(PROJECTS_DIR / PROJECT_MAP[project] / "blueprint" / "**" / "*.tex"), recursive=True))
+    """Concatenated blueprint .tex; "" for a project without a blueprint (e.g.
+    tao-analysis), whose statements then have no NL proof text."""
+    files = sorted(glob.glob(str(project_dir(project) / "blueprint" / "**" / "*.tex"), recursive=True))
     return "\n".join(open(f, encoding="utf-8", errors="ignore").read() for f in files)
 
 

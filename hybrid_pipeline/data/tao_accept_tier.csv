@@ -1,0 +1,428 @@
+project,nl_row,lean_idx,lean_name,lean_kind,type_full,doc_string,a_score,rank,is_true_local_match
+tao-analysis,4,102,AppendixB.RealDecimal,inductive,Type,,0.7333333492279053,1,False
+tao-analysis,5,110,AppendixB.RealDecimal.surj,theorem,"∀ (x : Real),
+  Exists fun d => Eq x (AppendixB.RealDecimal.instCoeReal.match_1 (fun d => Real) d (fun d => ↑↑d) fun d => Neg.neg ↑↑d)",,0.73333340883255,1,False
+tao-analysis,13,188,Chapter11.BoundedInterval.length,def,Chapter11.BoundedInterval → Real,,0.7333333492279053,1,False
+tao-analysis,17,227,Chapter11.Partition.sum_of_length,theorem,"∀ (I : Chapter11.BoundedInterval) (P : Chapter11.Partition I), Eq (P.intervals.sum fun J => J.length) I.length",Theorem 11\.1\.13 \(Length is finitely additive\)\. ,0.7333333492279053,1,True
+tao-analysis,27,277,Chapter11.PiecewiseConstantWith,def,(Real → Real) → {I : Chapter11.BoundedInterval} → Chapter11.Partition I → Prop,Definition 11\.2\.3 \(Piecewise constant functions I\) ,0.773809552192688,1,False
+tao-analysis,29,283,Chapter11.PiecewiseConstantWith.mono,theorem,"∀ {f : Real → Real} {I : Chapter11.BoundedInterval} {P P' : Chapter11.Partition I},
+  LE.le P P' → Chapter11.PiecewiseConstantWith f P → Chapter11.PiecewiseConstantWith f P'",Lemma 11\.2\.7 / Exercise 11\.2\.1 ,0.773809552192688,1,True
+tao-analysis,30,252,Chapter11.PiecewiseConstantOn.add,theorem,"∀ {f g : Real → Real} {I : Chapter11.BoundedInterval},
+  Chapter11.PiecewiseConstantOn f I →
+    Chapter11.PiecewiseConstantOn g I → Chapter11.PiecewiseConstantOn (HAdd.hAdd f g) I",Lemma 11\.2\.8 / Exercise 11\.2\.2 \(add\)\. ,0.7333333492279053,1,True
+tao-analysis,31,280,Chapter11.PiecewiseConstantWith.integ,def,(Real → Real) → {I : Chapter11.BoundedInterval} → Chapter11.Partition I → Real,Definition 11\.2\.9 \(Piecewise constant integral I\)\. ,0.7333333492279053,1,True
+tao-analysis,35,282,Chapter11.PiecewiseConstantWith.integ_eq,theorem,"∀ {f : Real → Real} {I : Chapter11.BoundedInterval} {P P' : Chapter11.Partition I},
+  Chapter11.PiecewiseConstantWith f P →
+    Chapter11.PiecewiseConstantWith f P' →
+      Eq (Chapter11.PiecewiseConstantWith.integ f P) (Chapter11.PiecewiseConstantWith.integ f P')",Proposition 11\.2\.13 \(Piecewise constant integral is independent of partition\) / Exercise 11\.2\.3 ,0.773809552192688,1,True
+tao-analysis,38,259,Chapter11.PiecewiseConstantOn.integ_add,theorem,"∀ {f g : Real → Real} {I : Chapter11.BoundedInterval},
+  Chapter11.PiecewiseConstantOn f I →
+    Chapter11.PiecewiseConstantOn g I →
+      Eq (Chapter11.PiecewiseConstantOn.integ (HAdd.hAdd f g) I)
+        (HAdd.hAdd (Chapter11.PiecewiseConstantOn.integ f I) (Chapter11.PiecewiseConstantOn.integ g I))",Theorem 11\.2\.16 \(a\) \(Laws of integration\) / Exercise 11\.2\.4 ,0.7333333492279053,1,True
+tao-analysis,41,313,Chapter11.le_lower_integral,theorem,"∀ {f : Real → Real} {I : Chapter11.BoundedInterval} {M : Real},
+  (∀ (x : Real), Membership.mem (↑I) x → LE.le (abs (f x)) M) →
+    LE.le (HMul.hMul (Neg.neg M) I.length) (Chapter11.lower_integral f I)",Lemma 11\.3\.3\.  The proof has been reorganized somewhat from the textbook\. ,0.7333332896232605,1,True
+tao-analysis,45,304,Chapter11.integ_of_piecewise_const,theorem,"∀ {f : Real → Real} {I : Chapter11.BoundedInterval} (hf : Chapter11.PiecewiseConstantOn f I),
+  And (Chapter11.IntegrableOn f I) (Eq (Chapter11.integ f I) hf.integ')",Lemma 11\.3\.7 / Exercise 11\.3\.3 ,0.773809552192688,1,True
+tao-analysis,47,328,Chapter11.upper_riemann_sum,def,(Real → Real) → {I : Chapter11.BoundedInterval} → Chapter11.Partition I → Real,Definition 11\.3\.9 \(Riemann sums\)\.  The restriction to positive length J is not needed thanks to various junk value conventions\. ,0.773809552192688,1,True
+tao-analysis,49,327,Chapter11.upper_integral_le_integ,theorem,"∀ {f g : Real → Real} {I : Chapter11.BoundedInterval},
+  Chapter9.BddOn f ↑I →
+    Chapter11.MajorizesOn g f I →
+      ∀ (hg : Chapter11.PiecewiseConstantOn g I), LE.le (Chapter11.upper_integral f I) hg.integ'",,0.773809552192688,1,False
+tao-analysis,50,322,Chapter11.upper_integ_eq_inf_upper_sum,theorem,"∀ {f : Real → Real} {I : Chapter11.BoundedInterval},
+  Chapter9.BddOn f ↑I → Eq (Chapter11.upper_integral f I) (sInf (Set.range fun P => Chapter11.upper_riemann_sum f P))",,0.773809552192688,1,False
+tao-analysis,53,336,Chapter11.IntegrableOn.max,theorem,"∀ {I : Chapter11.BoundedInterval} {f g : Real → Real},
+  Chapter11.IntegrableOn f I → Chapter11.IntegrableOn g I → Chapter11.IntegrableOn (max f g) I",Theorem 11\.4\.3 \(Max and min preserve integrability\)\. ,0.773809552192688,1,True
+tao-analysis,54,330,Chapter11.IntegrableOn.abs,theorem,"∀ {I : Chapter11.BoundedInterval} {f : Real → Real}, Chapter11.IntegrableOn f I → Chapter11.IntegrableOn (abs f) I",Corollary 11\.4\.4 ,0.7333333492279053,1,True
+tao-analysis,56,355,Chapter11.integ_of_uniform_cts,theorem,"∀ {I : Chapter11.BoundedInterval} {f : Real → Real}, UniformContinuousOn f ↑I → Chapter11.IntegrableOn f I",Theorem 11\.5\.1 ,0.773809552192688,1,True
+tao-analysis,57,354,Chapter11.integ_of_cts,theorem,"∀ {a b : Real} {f : Real → Real},
+  ContinuousOn f ↑(Chapter11.BoundedInterval.Icc a b) → Chapter11.IntegrableOn f (Chapter11.BoundedInterval.Icc a b)",Corollary 11\.5\.2 ,0.773809552192688,1,True
+tao-analysis,58,352,Chapter11.integ_of_bdd_cts,theorem,"∀ {I : Chapter11.BoundedInterval} {f : Real → Real},
+  Chapter9.BddOn f ↑I → ContinuousOn f ↑I → Chapter11.IntegrableOn f I",Proposition 11\.5\.3 ,0.773809552192688,1,True
+tao-analysis,61,353,Chapter11.integ_of_bdd_piecewise_cts,theorem,"∀ {I : Chapter11.BoundedInterval} {f : Real → Real},
+  Chapter9.BddOn f ↑I → Chapter11.PiecewiseContinuousOn f I → Chapter11.IntegrableOn f I",Proposition 11\.5\.6 / Exercise 11\.5\.1 ,0.773809552192688,1,True
+tao-analysis,62,360,Chapter11.integ_of_monotone,theorem,"∀ {a b : Real} {f : Real → Real},
+  MonotoneOn f ↑(Chapter11.BoundedInterval.Icc a b) → Chapter11.IntegrableOn f (Chapter11.BoundedInterval.Icc a b)",Proposition 11\.6\.1 \(i\) ,0.773809552192688,1,True
+tao-analysis,64,359,Chapter11.integ_of_bdd_monotone,theorem,"∀ {I : Chapter11.BoundedInterval} {f : Real → Real}, Chapter9.BddOn f ↑I → MonotoneOn f ↑I → Chapter11.IntegrableOn f I",Corollary 11\.6\.3 \(i\) / Exercise 11\.6\.1 ,0.773809552192688,1,True
+tao-analysis,76,447,Chapter11.deriv_of_integ,theorem,"∀ {a b : Real},
+  LT.lt a b →
+    ∀ {f : Real → Real},
+      Chapter11.IntegrableOn f (Chapter11.BoundedInterval.Icc a b) →
+        ∀ {x₀ : Real},
+          Membership.mem (Set.Icc a b) x₀ →
+            ContinuousWithinAt f (↑(Chapter11.BoundedInterval.Icc a b)) x₀ →
+              HasDerivWithinAt (fun x => Chapter11.integ f (Chapter11.BoundedInterval.Icc a x)) (f x₀) (Set.Icc a b) x₀",,0.773809552192688,1,False
+tao-analysis,79,448,Chapter11.integ_eq_antideriv_sub,theorem,"∀ {a b : Real},
+  LE.le a b →
+    ∀ {f F : Real → Real},
+      Chapter11.IntegrableOn f (Chapter11.BoundedInterval.Icc a b) →
+        Chapter11.AntiderivOn F f (Chapter11.BoundedInterval.Icc a b) →
+          Eq (Chapter11.integ f (Chapter11.BoundedInterval.Icc a b)) (HSub.hSub (F b) (F a))",Theorem 11\.9\.4 \(Second Fundamental Theorem of Calculus\) ,0.773809552192688,1,True
+tao-analysis,80,445,Chapter11.antideriv_eq_antideriv_add_const,theorem,"∀ {I : Chapter11.BoundedInterval} {f F G : Real → Real},
+  Chapter11.AntiderivOn F f I →
+    Chapter11.AntiderivOn G f I → Exists fun C => ∀ (x : Real), Membership.mem (↑I) x → Eq (F x) (HAdd.hAdd (G x) C)",Lemma 11\.9\.5 / Exercise 11\.9\.2 ,0.773809552192688,1,True
+tao-analysis,81,234,Chapter11.integ_of_mul_deriv,theorem,"∀ {a b : Real},
+  LE.le a b →
+    ∀ {F G : Real → Real},
+      DifferentiableOn Real F ↑(Chapter11.BoundedInterval.Icc a b) →
+        DifferentiableOn Real G ↑(Chapter11.BoundedInterval.Icc a b) →
+          Chapter11.IntegrableOn (derivWithin F ↑(Chapter11.BoundedInterval.Icc a b))
+              (Chapter11.BoundedInterval.Icc a b) →
+            Chapter11.IntegrableOn (derivWithin G ↑(Chapter11.BoundedInterval.Icc a b))
+                (Chapter11.BoundedInterval.Icc a b) →
+              Eq
+                (Chapter11.integ (HMul.hMul F (derivWithin G ↑(Chapter11.BoundedInterval.Icc a b)))
+                  (Chapter11.BoundedInterval.Icc a b))
+                (HSub.hSub (HSub.hSub (HMul.hMul (F b) (G b)) (HMul.hMul (F a) (G a)))
+                  (Chapter11.integ (HMul.hMul G (derivWithin F ↑(Chapter11.BoundedInterval.Icc a b)))
+                    (Chapter11.BoundedInterval.Icc a b)))",Proposition 11\.10\.1 \(Integration by parts formula\) / Exercise 11\.10\.1 ,0.7333333492279053,1,True
+tao-analysis,85,230,Chapter11.PiecewiseConstantOn.RS_integ_of_comp,theorem,"∀ {a b : Real},
+  LT.lt a b →
+    ∀ {φ f : Real → Real},
+      Continuous φ →
+        Monotone φ →
+          Chapter11.PiecewiseConstantOn f (Chapter11.BoundedInterval.Icc (φ a) (φ b)) →
+            And (Chapter11.PiecewiseConstantOn (Function.comp f φ) (Chapter11.BoundedInterval.Icc a b))
+              (Eq (Chapter11.PiecewiseConstantOn.RS_integ (Function.comp f φ) (Chapter11.BoundedInterval.Icc a b) φ)
+                (Chapter11.PiecewiseConstantOn.integ f (Chapter11.BoundedInterval.Icc (φ a) (φ b))))",Lemma 11\.10\.5 / Exercise 11\.10\.2 ,0.773809552192688,1,True
+tao-analysis,87,233,Chapter11.integ_of_comp,theorem,"∀ {a b : Real},
+  LT.lt a b →
+    ∀ {φ f : Real → Real},
+      DifferentiableOn Real φ ↑(Chapter11.BoundedInterval.Icc a b) →
+        Continuous φ →
+          Monotone φ →
+            Chapter11.IntegrableOn (derivWithin φ ↑(Chapter11.BoundedInterval.Icc a b))
+                (Chapter11.BoundedInterval.Icc a b) →
+              Chapter11.IntegrableOn f (Chapter11.BoundedInterval.Icc (φ a) (φ b)) →
+                And
+                  (Chapter11.IntegrableOn
+                    (HMul.hMul (Function.comp f φ) (derivWithin φ ↑(Chapter11.BoundedInterval.Icc a b)))
+                    (Chapter11.BoundedInterval.Icc a b))
+                  (Eq
+                    (Chapter11.integ
+                      (HMul.hMul (Function.comp f φ) (derivWithin φ ↑(Chapter11.BoundedInterval.Icc a b)))
+                      (Chapter11.BoundedInterval.Icc a b))
+                    (Chapter11.integ f (Chapter11.BoundedInterval.Icc (φ a) (φ b))))",Proposition 11\.10\.7 \(Change of variables formula III\)\. ,0.773809552192688,1,True
+tao-analysis,92,8,theorem_A_2_4,theorem,"∀ (n : Int), Even (HMul.hMul n (HAdd.hAdd n 1))",Theorem A\.2\.4 ,0.773809552192688,1,True
+tao-analysis,106,1370,Chapter5.Sequence.mk',def,(n₀ : Int) → ((Subtype fun n => GE.ge n n₀) → Rat) → Chapter5.Sequence,,0.7333333492279053,1,False
+tao-analysis,116,1345,Chapter5.Sequence.IsCauchy.harmonic,theorem,(Chapter5.Sequence.mk' 1 fun n => HDiv.hDiv 1 ↑↑n).IsCauchy,"Proposition 5\.1\.11\. The harmonic sequence, defined as a₁ = 1, a₂ = 1/2, \.\.\. is a Cauchy sequence\. ",0.7333333492279053,1,True
+tao-analysis,120,1366,Chapter5.Sequence.isBounded_of_isCauchy,theorem,"∀ {a : Chapter5.Sequence}, a.IsCauchy → a.IsBounded",Lemma 5\.1\.15 \(Cauchy sequences are bounded\) / Exercise 5\.1\.1 ,0.7738094925880432,1,True
+tao-analysis,123,1838,Real.SeqEventuallyClose,def,Real → Chapter5.Sequence → Chapter5.Sequence → Prop,,0.7333333492279053,1,False
+tao-analysis,135,1427,Chapter5.Real.LIM_add,theorem,"∀ {a b : Nat → Rat},
+  (↑a).IsCauchy → (↑b).IsCauchy → Eq (HAdd.hAdd (Chapter5.LIM a) (Chapter5.LIM b)) (Chapter5.LIM (HAdd.hAdd a b))",Definition 5\.3\.4 \(Addition of reals\) ,0.7333332896232605,1,False
+tao-analysis,141,1399,Chapter5.BoundedAwayZero,def,(Nat → Rat) → Prop,"Definition 5\.3\.12 \(sequences bounded away from zero\)\. Sequences are indexed to start from zero
+  as this is more convenient for Mathlib purposes\.
+",0.7333333492279053,1,True
+tao-analysis,142,1433,Chapter5.Real.boundedAwayZero_of_nonzero,theorem,"∀ {x : Chapter5.Real},
+  Ne x 0 → Exists fun a => And (↑a).IsCauchy (And (Chapter5.BoundedAwayZero a) (Eq x (Chapter5.LIM a)))",Lemma 5\.3\.14 ,0.7738094925880432,1,True
+tao-analysis,143,1448,Chapter5.Real.inv_isCauchy_of_boundedAwayZero,theorem,"∀ {a : Nat → Rat}, Chapter5.BoundedAwayZero a → (↑a).IsCauchy → (↑(Inv.inv a)).IsCauchy",Lemma 5\.3\.15 ,0.7333333492279053,1,True
+tao-analysis,145,1450,Chapter5.Real.inv_of_equiv,theorem,"∀ {a b : Nat → Rat},
+  Chapter5.BoundedAwayZero a →
+    (↑a).IsCauchy →
+      Chapter5.BoundedAwayZero b →
+        (↑b).IsCauchy → Eq (Chapter5.LIM a) (Chapter5.LIM b) → Eq (Chapter5.LIM (Inv.inv a)) (Chapter5.LIM (Inv.inv b))",Lemma 5\.3\.17 \(Reciprocation is well\-defined\) ,0.7333333492279053,1,True
+tao-analysis,152,1519,Chapter5.Real.inv_of_gt,theorem,"∀ {x y : Chapter5.Real}, x.IsPos → y.IsPos → GT.gt x y → LT.lt (Inv.inv x) (Inv.inv y)",,0.7333333492279053,1,False
+tao-analysis,153,1495,Chapter5.Real.LIM_of_nonneg,theorem,"∀ {a : Nat → Rat}, (∀ (n : Nat), GE.ge (a n) 0) → (↑a).IsCauchy → GE.ge (Chapter5.LIM a) 0",Proposition 5\.4\.9 \(The non\-negative reals are closed\) ,0.7333333492279053,1,True
+tao-analysis,154,1491,Chapter5.Real.LIM_mono,theorem,"∀ {a b : Nat → Rat},
+  (↑a).IsCauchy → (↑b).IsCauchy → (∀ (n : Nat), LE.le (a n) (b n)) → LE.le (Chapter5.LIM a) (Chapter5.LIM b)",Corollary 5\.4\.10 ,0.7333333492279053,1,True
+tao-analysis,156,1508,Chapter5.Real.exists_rat_le_and_nat_gt,theorem,"∀ {x : Chapter5.Real}, x.IsPos → And (Exists fun q => And (GT.gt q 0) (LE.le (↑q) x)) (Exists fun N => LT.lt x ↑N)",Proposition 5\.4\.12 \(Bounding reals by rationals\) ,0.773809552192688,1,True
+tao-analysis,158,1560,Chapter5.Real.rat_between,theorem,"∀ {x y : Chapter5.Real}, LT.lt x y → Exists fun q => And (LT.lt x ↑q) (LT.lt (↑q) y)",Proposition 5\.4\.14 / Exercise 5\.4\.5 ,0.773809552192688,1,True
+tao-analysis,171,1603,Chapter5.Real.exist_sqrt_two,theorem,Exists fun x => Eq (HPow.hPow x 2) 2,Proposition 5\.5\.12 ,0.773809552192688,1,True
+tao-analysis,179,1665,Chapter5.Real.rootset_nonempty,theorem,"∀ {x : Chapter5.Real},
+  GE.ge x 0 → ∀ (n : Nat), GE.ge n 1 → (setOf fun y => And (GE.ge y 0) (LE.le (HPow.hPow y n) x)).Nonempty",Lemma 5\.6\.5 \(Existence of n^th roots\) ,0.7333333492279053,1,True
+tao-analysis,182,1638,Chapter5.Real.pow_root_eq_pow_root,theorem,"∀ {a a' : Int} {b b' : Nat},
+  GT.gt b 0 →
+    GT.gt b' 0 →
+      Eq (HDiv.hDiv ↑a ↑b) (HDiv.hDiv ↑a' ↑b') →
+        ∀ {x : Chapter5.Real}, GT.gt x 0 → Eq (HPow.hPow (x.root b') a') (HPow.hPow (x.root b) a)",Lemma 5\.6\.8 ,0.773809552192688,1,True
+tao-analysis,188,1190,Section_4_1.Int.trichotomous,theorem,"∀ (x : Section_4_1.Int), Or (Eq x 0) (Or x.IsPos x.IsNeg)",Lemma 4\.1\.5 \(trichotomy of integers\)\. ,0.7333333492279053,1,True
+tao-analysis,191,1166,Section_4_1.Int.mul_eq_zero,theorem,"∀ {a b : Section_4_1.Int}, Eq (HMul.hMul a b) 0 → Or (Eq a 0) (Eq b 0)",Proposition 4\.1\.8 \(No zero divisors\) / Exercise 4\.1\.5 ,0.773809552192688,1,True
+tao-analysis,192,1168,Section_4_1.Int.mul_right_cancel₀,theorem,"∀ (a b c : Section_4_1.Int), Eq (HMul.hMul a c) (HMul.hMul b c) → Ne c 0 → Eq a b",Corollary 4\.1\.9 \(Cancellation law\) / Exercise 4\.1\.6 ,0.773809552192688,1,True
+tao-analysis,201,1271,Section_4_2.Rat.trichotomous,theorem,"∀ (x : Section_4_2.Rat), Or (Eq x 0) (Or x.isPos x.isNeg)",Lemma 4\.2\.7 \(trichotomy of rationals\) / Exercise 4\.2\.4 ,0.7333333492279053,1,True
+tao-analysis,216,1332,Rat.between_int,theorem,"∀ (x : Rat), ExistsUnique fun n => And (LE.le (↑n) x) (LT.lt x (HAdd.hAdd (↑n) 1))",Proposition 4\.4\.1 \(Interspersing of integers by rationals\) / Exercise 4\.4\.1 ,0.773809552192688,1,True
+tao-analysis,218,1334,Rat.exists_between_rat,theorem,"∀ {x y : Rat}, LT.lt x y → Exists fun z => And (LT.lt x z) (LT.lt z y)",Proposition 4\.4\.3 \(Interspersing of rationals\) ,0.773809552192688,1,True
+tao-analysis,219,1335,Rat.not_exist_sqrt_two,theorem,Not (Exists fun x => Eq (HPow.hPow x 2) 2),Proposition 4\.4\.4 / Exercise 4\.4\.3  ,0.773809552192688,1,True
+tao-analysis,220,1333,Rat.exist_approx_sqrt_two,theorem,"∀ {ε : Rat},
+  GT.gt ε 0 → Exists fun x => And (GE.ge x 0) (And (LT.lt (HPow.hPow x 2) 2) (LT.lt 2 (HPow.hPow (HAdd.hAdd x ε) 2)))",Proposition 4\.4\.5 ,0.773809552192688,1,True
+tao-analysis,228,2317,Chapter9.AdherentPt,def,Real → Set Real → Prop,Definition 9\.1\.8 \(Adherent points\)\. ,0.773809552192688,1,True
+tao-analysis,230,2343,Chapter9.closure_def,theorem,"∀ (X : Set Real), Eq (closure X) (setOf fun x => Chapter9.AdherentPt x X)",Definition 9\.1\.10 \(Closure\)\.  Here we identify this definition with the Mathlib version\. ,0.9428571462631226,1,True
+tao-analysis,230,2344,Chapter9.closure_def',theorem,"∀ (X : Set Real) (x : Real), Iff (Membership.mem (closure X) x) (Chapter9.AdherentPt x X)",,0.7333333492279053,2,False
+tao-analysis,231,2359,Chapter9.closure_subset,theorem,"∀ {X Y : Set Real}, Subset X Y → Subset (closure X) (closure Y)",Lemma 9\.1\.11 / Exercise 9\.1\.1 \(monotonicity\) ,0.7738094925880432,1,True
+tao-analysis,232,2348,Chapter9.closure_of_Ico,theorem,"∀ {a b : Real}, LT.lt a b → Eq (closure (Set.Ico a b)) (Set.Icc a b)",,0.7738094925880432,1,False
+tao-analysis,234,2365,Chapter9.limit_of_AdherentPt,theorem,"∀ (X : Set Real) (x : Real),
+  Iff (Chapter9.AdherentPt x X)
+    (Exists fun a => And (∀ (n : Nat), Membership.mem X (a n)) (Filter.Tendsto a Filter.atTop (nhds x)))",Lemma 9\.1\.14 / Exercise 9\.1\.4 ,0.773809552192688,1,True
+tao-analysis,236,2364,Chapter9.isClosed_iff_limits_mem,theorem,"∀ (X : Set Real),
+  Iff (IsClosed X)
+    (∀ (a : Nat → Real) (L : Real),
+      (∀ (n : Nat), Membership.mem X (a n)) → Filter.Tendsto a Filter.atTop (nhds L) → Membership.mem X L)",Corollary 9\.1\.17 ,0.773809552192688,1,True
+tao-analysis,243,2320,Chapter9.Heine_Borel,theorem,"∀ (X : Set Real),
+  Iff (And (IsClosed X) (Bornology.IsBounded X))
+    (∀ (a : Nat → Real),
+      (∀ (n : Nat), Membership.mem X (a n)) →
+        Exists fun n =>
+          And (StrictMono n)
+            (Exists fun L => And (Membership.mem X L) (Filter.Tendsto (fun j => a (n j)) Filter.atTop (nhds L))))",Theorem 9\.1\.24 / Exercise 9\.1\.13 \(Heine\-Borel theorem for the line\)\. ,1.0,1,True
+tao-analysis,255,2405,Chapter9.Convergesto.iff_conv,theorem,"∀ {E : Set Real} (f : Real → Real) (L : Real) {x₀ : Real},
+  Iff (Chapter9.Convergesto E f L x₀)
+    (∀ (a : Nat → Real),
+      (∀ (n : Nat), Membership.mem E (a n)) →
+        Filter.Tendsto a Filter.atTop (nhds x₀) → Filter.Tendsto (fun n => f (a n)) Filter.atTop (nhds L))",Proposition 9\.3\.9 / Exercise 9\.3\.1 ,0.7738094925880432,1,True
+tao-analysis,259,2420,Chapter9.Convergesto.uniq,theorem,"∀ {E : Set Real} {f : Real → Real} {L L' x₀ : Real},
+  Chapter9.AdherentPt x₀ E → Chapter9.Convergesto E f L x₀ → Chapter9.Convergesto E f L' x₀ → Eq L L'",Corollary 9\.3\.13 ,0.773809552192688,1,True
+tao-analysis,264,2407,Chapter9.Convergesto.local,theorem,"∀ {E : Set Real} {f : Real → Real} {L x₀ δ : Real},
+  GT.gt δ 0 →
+    Iff (Chapter9.Convergesto E f L x₀)
+      (Chapter9.Convergesto (Inter.inter E (Set.Ioo (HSub.hSub x₀ δ) (HAdd.hAdd x₀ δ))) f L x₀)",Proposition 9\.3\.18 / Exercise 9\.3\.3 ,0.773809552192688,1,True
+tao-analysis,274,2439,Chapter9.ContinuousWithinAt.tfae,theorem,"∀ (X : Set Real) (f : Real → Real) (x₀ : Real),
+  (List.cons (ContinuousWithinAt f X x₀)
+      (List.cons
+        (∀ (a : Nat → Real),
+          (∀ (n : Nat), Membership.mem X (a n)) →
+            Filter.Tendsto a Filter.atTop (nhds x₀) → Filter.Tendsto (fun n => f (a n)) Filter.atTop (nhds (f x₀)))
+        (List.cons
+          (∀ (ε : Real),
+            GT.gt ε 0 →
+              Exists fun δ =>
+                And (GT.gt δ 0)
+                  (∀ (x : Real),
+                    Membership.mem X x → LT.lt (abs (HSub.hSub x x₀)) δ → LT.lt (abs (HSub.hSub (f x) (f x₀))) ε))
+          (List.cons
+            (∀ (ε : Real),
+              GT.gt ε 0 →
+                Exists fun δ =>
+                  And (GT.gt δ 0)
+                    (∀ (x : Real),
+                      Membership.mem X x → LE.le (abs (HSub.hSub x x₀)) δ → LE.le (abs (HSub.hSub (f x) (f x₀))) ε))
+            List.nil)))).TFAE",Proposition 9\.4\.7 / Exercise 9\.4\.1\. ,0.773809552192688,1,True
+tao-analysis,277,2432,Chapter9.ContinuousWithinAt.comp,theorem,"∀ {X Y : Set Real} {f g : Real → Real},
+  (∀ (x : Real), Membership.mem X x → Membership.mem Y (f x)) →
+    ∀ (x₀ : Real),
+      ContinuousWithinAt f X x₀ → ContinuousWithinAt g Y (f x₀) → ContinuousWithinAt (Function.comp g f) X x₀",Proposition 9\.4\.13 / Exercise 9\.4\.5 ,0.773809552192688,1,False
+tao-analysis,278,2427,Chapter9.Continuous.exp,theorem,"∀ {a : Real}, GT.gt a 0 → Continuous fun x => HPow.hPow a x",Proposition 9\.4\.10 / Exercise 9\.4\.3  ,0.7333333492279053,1,False
+tao-analysis,279,2428,Chapter9.Continuous.exp',theorem,"∀ (p : Real), ContinuousOn (fun x => HPow.hPow x p) (Set.Ioi 0)",Proposition 9\.4\.11 / Exercise 9\.4\.4 ,0.773809552192688,1,False
+tao-analysis,284,2442,Chapter9.ContinuousAt.iff_eq_left_right_limit,theorem,"∀ {X : Set Real} {f : Real → Real} {x₀ : Real},
+  Membership.mem X x₀ →
+    Chapter9.AdherentPt x₀ (Inter.inter X (Set.Iio x₀)) →
+      Chapter9.AdherentPt x₀ (Inter.inter X (Set.Ioi x₀)) →
+        Iff (ContinuousWithinAt f X x₀)
+          (And (And (Chapter9.RightLimitExists X f x₀) (Eq (Chapter9.right_limit X f x₀) (f x₀)))
+            (And (Chapter9.LeftLimitExists X f x₀) (Eq (Chapter9.left_limit X f x₀) (f x₀))))",Proposition 9\.5\.3 ,0.773809552192688,1,True
+tao-analysis,288,2466,Chapter9.BddOn.of_continuous_on_compact,theorem,"∀ {a b : Real}, LT.lt a b → ∀ {f : Real → Real}, ContinuousOn f (Set.Icc a b) → Chapter9.BddOn f (Set.Icc a b)",Lemma 9\.6\.3 ,0.773809552192688,1,True
+tao-analysis,292,2468,Chapter9.IsMaxOn.of_continuous_on_compact,theorem,"∀ {a b : Real},
+  LT.lt a b →
+    ∀ {f : Real → Real},
+      ContinuousOn f (Set.Icc a b) →
+        Exists fun xmax => And (Membership.mem (Set.Icc a b) xmax) (IsMaxOn f (Set.Icc a b) xmax)",Proposition 9\.6\.7 \(Maximum principle\) ,0.773809552192688,1,True
+tao-analysis,295,2480,Chapter9.intermediate_value,theorem,"∀ {a b : Real},
+  LT.lt a b →
+    ∀ {f : Real → Real},
+      ContinuousOn f (Set.Icc a b) →
+        ∀ {y : Real},
+          Or (Membership.mem (Set.Icc (f a) (f b)) y) (Membership.mem (Set.Icc (f b) (f a)) y) →
+            Exists fun c => And (Membership.mem (Set.Icc a b) c) (Eq (f c) y)",Theorem 9\.7\.1 \(Intermediate value theorem\) ,0.773809552192688,1,True
+tao-analysis,298,2475,Chapter9.continuous_image_Icc,theorem,"∀ {a b : Real},
+  LT.lt a b →
+    ∀ {f : Real → Real},
+      ContinuousOn f (Set.Icc a b) →
+        ∀ {y : Real},
+          And (LE.le (sInf (Set.image f (Set.Icc a b))) y) (LE.le y (sSup (Set.image f (Set.Icc a b)))) →
+            Exists fun c => And (Membership.mem (Set.Icc a b) c) (Eq (f c) y)",Corollary 9\.7\.4 \(Images of continuous functions\) / Exercise 9\.7\.1 ,0.773809552192688,1,True
+tao-analysis,300,2490,Chapter9.MonotoneOn.exist_inverse,theorem,"∀ {a b : Real},
+  LT.lt a b →
+    ∀ (f : Real → Real),
+      ContinuousOn f (Set.Icc a b) →
+        StrictMonoOn f (Set.Icc a b) →
+          And (Eq (Set.image f (Set.Icc a b)) (Set.Icc (f a) (f b)))
+            (Exists fun finv =>
+              And (ContinuousOn finv (Set.Icc (f a) (f b)))
+                (And (StrictMonoOn finv (Set.Icc (f a) (f b)))
+                  (And (Eq (Set.image finv (Set.Icc (f a) (f b))) (Set.Icc a b))
+                    (And (∀ (x : Real), Membership.mem (Set.Icc a b) x → Eq (finv (f x)) x)
+                      (∀ (y : Real), Membership.mem (Set.Icc (f a) (f b)) y → Eq (f (finv y)) y)))))",Proposition 9\.8\.3 / Exercise 9\.8\.4 ,0.773809552192688,1,True
+tao-analysis,308,2506,Chapter6.Sequence.equiv_iff,theorem,"∀ (a b : Chapter6.Sequence),
+  Iff (a.equiv b) (Filter.Tendsto (fun n => HSub.hSub (a.seq n) (b.seq n)) Filter.atTop (nhds 0))",Lemma 9\.9\.7 / Exercise 9\.9\.1 ,0.7333333492279053,1,True
+tao-analysis,309,2512,Chapter9.UniformContinuousOn.iff_preserves_equiv,theorem,"∀ {X : Set Real} (f : Real → Real),
+  Iff (UniformContinuousOn f X)
+    (∀ (x y : Nat → Real),
+      (∀ (n : Nat), Membership.mem X (x n)) →
+        (∀ (n : Nat), Membership.mem X (y n)) → (↑x).equiv ↑y → (↑(Function.comp f x)).equiv ↑(Function.comp f y))",Proposition 9\.9\.8 / Exercise 9\.9\.2 ,0.773809552192688,1,True
+tao-analysis,313,2514,Chapter9.UniformContinuousOn.ofCauchy,theorem,"∀ {X : Set Real} (f : Real → Real),
+  UniformContinuousOn f X →
+    ∀ {x : Nat → Real}, (↑x).IsCauchy → (∀ (n : Nat), Membership.mem X (x n)) → (↑(Function.comp f x)).IsCauchy",Proposition 9\.9\.12 / Exercise 9\.9\.3  ,0.773809552192688,1,True
+tao-analysis,315,2513,Chapter9.UniformContinuousOn.limit_at_adherent,theorem,"∀ {X : Set Real} (f : Real → Real),
+  UniformContinuousOn f X →
+    ∀ {x₀ : Real}, Chapter9.AdherentPt x₀ X → Exists fun L => Filter.Tendsto f (nhdsWithin x₀ X) (nhds L)",Corollary 9\.9\.14 / Exercise 9\.9\.4 ,0.773809552192688,1,True
+tao-analysis,316,2515,Chapter9.UniformContinuousOn.of_bounded,theorem,"∀ {E X : Set Real} {f : Real → Real},
+  UniformContinuousOn f X → Subset E X → Bornology.IsBounded E → Bornology.IsBounded (Set.image f E)",Proposition 9\.9\.15 / Exercise 9\.9\.5 ,0.773809552192688,1,True
+tao-analysis,317,2516,Chapter9.UniformContinuousOn.of_continuousOn,theorem,"∀ {a b : Real} {f : Real → Real}, ContinuousOn f (Set.Icc a b) → UniformContinuousOn f (Set.Icc a b)",Theorem 9\.9\.16 ,0.773809552192688,1,True
+tao-analysis,339,1779,Chapter6.Sequence.isCauchy_of_rat,theorem,"∀ (a : Chapter5.Sequence), Iff a.IsCauchy (↑a).IsCauchy",Proposition 6\.1\.4 ,0.7333333492279053,1,True
+tao-analysis,341,1824,Chapter6.Sequence.tendsTo_unique,theorem,"∀ (a : Chapter6.Sequence) {L L' : Real}, Ne L L' → Not (And (a.TendsTo L) (a.TendsTo L'))",Proposition 6\.1\.7 \(Uniqueness of limits\) ,0.773809552192688,1,True
+tao-analysis,346,1745,Chapter6.Sequence.IsCauchy.convergent,theorem,"∀ {a : Chapter6.Sequence}, a.Convergent → a.IsCauchy",Proposition 6\.1\.12 / Exercise 6\.1\.5 ,0.7738094925880432,1,True
+tao-analysis,350,1739,Chapter6.Sequence.BoundedBy,def,Chapter6.Sequence → Real → Prop,Definition 6\.1\.16 \(BoundedBy\) ,0.773809552192688,1,True
+tao-analysis,351,1753,Chapter6.Sequence.bounded_of_convergent,theorem,"∀ {a : Chapter6.Sequence}, a.Convergent → a.IsBounded",Corollary 6\.1\.17 ,0.7333333492279053,1,True
+tao-analysis,369,1902,Chapter6.Sequence.sup_le_upper,theorem,"∀ {a : Chapter6.Sequence} {M : EReal}, (∀ (n : Int), GE.ge n a.m → LE.le (↑(a.seq n)) M) → LE.le a.sup M",Proposition 6\.3\.6 \(b\) \(Least upper bound property\) / Exercise 6\.3\.2 ,0.773809552192688,1,True
+tao-analysis,371,1891,Chapter6.Sequence.convergent_of_monotone,theorem,"∀ {a : Chapter6.Sequence}, a.BddAbove → a.IsMonotone → a.Convergent",Proposition 6\.3\.8 \(a\) / Exercise 6\.3\.3 ,0.7333333492279053,1,True
+tao-analysis,373,1904,Chapter6.lim_of_exp,theorem,"∀ {x : Real},
+  LT.lt 0 x → LT.lt x 1 → And (↑fun n => HPow.hPow x n).Convergent (Eq (Chapter6.lim ↑fun n => HPow.hPow x n) 0)",Proposition 6\.3\.1 ,0.7333333492279053,1,False
+tao-analysis,378,1933,Chapter6.Sequence.limit_point_of_limit,theorem,"∀ {a : Chapter6.Sequence} {x : Real}, a.TendsTo x → a.LimitPoint x",Proposition 6\.4\.5 \(a\) / Exercise 6\.4\.1 ,0.7738094925880432,1,True
+tao-analysis,379,1937,Chapter6.Sequence.limsup,def,Chapter6.Sequence → EReal,,0.773809552192688,1,False
+tao-analysis,385,1930,Chapter6.Sequence.limit_point_between_liminf_limsup,theorem,"∀ {a : Chapter6.Sequence} {c : Real}, a.LimitPoint c → And (LE.le a.liminf ↑c) (LE.le (↑c) a.limsup)",Proposition 6\.4\.12\(d\) / Exercise 6\.4\.3 ,0.7333333492279053,1,True
+tao-analysis,387,1926,Chapter6.Sequence.lim_of_between,theorem,"∀ {a b c : Chapter6.Sequence} {L : Real},
+  And (Eq b.m a.m) (Eq c.m a.m) →
+    (∀ (n : Int), GE.ge n a.m → And (LE.le (a.seq n) (b.seq n)) (LE.le (b.seq n) (c.seq n))) →
+      a.TendsTo L → c.TendsTo L → b.TendsTo L",Corollary 6\.4\.14 \(Squeeze test\) / Exercise 6\.4\.5 ,0.773809552192688,1,True
+tao-analysis,390,1947,Chapter6.Sequence.tendsTo_zero_iff,theorem,"∀ (a : Chapter6.Sequence), Iff (a.TendsTo 0) (a.abs.TendsTo 0)",Corollary 6\.4\.17 \(Zero test for sequences\) / Exercise 6\.4\.7 ,0.7333333492279053,1,True
+tao-analysis,394,1957,Chapter6.Sequence.lim_of_power_decay,theorem,"∀ {k : Nat}, (↑fun n => HDiv.hDiv 1 (HPow.hPow (HAdd.hAdd (↑n) 1) (HDiv.hDiv 1 (HAdd.hAdd (↑k) 1)))).TendsTo 0",Corollary 6\.5\.1 ,0.7333333492279053,1,True
+tao-analysis,396,1960,Chapter6.Sequence.lim_of_roots,theorem,"∀ {x : Real}, GT.gt x 0 → (↑fun n => HPow.hPow x (HDiv.hDiv 1 (HAdd.hAdd (↑n) 1))).TendsTo 1",Lemma 6\.5\.3 / Exercise 6\.5\.3 ,0.7333333492279053,1,True
+tao-analysis,397,1971,Chapter6.Sequence.subseq,def,(Nat → Real) → (Nat → Real) → Prop,Definition 6\.6\.1 ,0.773809552192688,1,True
+tao-analysis,400,1974,Chapter6.Sequence.subseq_trans,theorem,"∀ {a b c : Nat → Real}, Chapter6.Sequence.subseq a b → Chapter6.Sequence.subseq b c → Chapter6.Sequence.subseq a c",Lemma 6\.6\.4 / Exercise 6\.6\.1 ,0.7333333492279053,1,True
+tao-analysis,401,1967,Chapter6.Sequence.convergent_iff_subseq,theorem,"∀ (a : Nat → Real) (L : Real), Iff ((↑a).TendsTo L) (∀ (b : Nat → Real), Chapter6.Sequence.subseq a b → (↑b).TendsTo L)",Proposition 6\.6\.5 / Exercise 6\.6\.4 ,0.7738094925880432,1,True
+tao-analysis,402,1970,Chapter6.Sequence.limit_point_iff_subseq,theorem,"∀ (a : Nat → Real) (L : Real),
+  Iff ((↑a).LimitPoint L) (Exists fun b => And (Chapter6.Sequence.subseq a b) ((↑b).TendsTo L))",Proposition 6\.6\.6 / Exercise 6\.6\.5 ,0.773809552192688,1,True
+tao-analysis,406,1988,Chapter6.ratPow_continuous,theorem,"∀ {x α : Real}, GT.gt x 0 → ∀ {q : Nat → Rat}, (↑fun n => ↑(q n)).TendsTo α → (↑fun n => HPow.hPow x ↑(q n)).Convergent",Lemma 6\.7\.1 \(Continuity of exponentiation\) ,0.7333333492279053,1,True
+tao-analysis,415,120,HasDerivWithinAt.iff_approx_linear,theorem,"∀ (X : Set Real) (x₀ : Real) (f : Real → Real) (L : Real),
+  Iff (HasDerivWithinAt f L X x₀)
+    (∀ (ε : Real),
+      GT.gt ε 0 →
+        Exists fun δ =>
+          And (GT.gt δ 0)
+            (∀ (x : Real),
+              Membership.mem X x →
+                LT.lt (abs (HSub.hSub x x₀)) δ →
+                  LE.le (abs (HSub.hSub (HSub.hSub (f x) (f x₀)) (HMul.hMul L (HSub.hSub x x₀))))
+                    (HMul.hMul ε (abs (HSub.hSub x x₀)))))",Proposition 10\.1\.7 \(Newton's approximation\) / Exercise 10\.1\.2 ,0.773809552192688,1,True
+tao-analysis,418,116,ContinuousWithinAt.of_differentiableWithinAt,theorem,"∀ {X : Set Real} {x₀ : Real} {f : Real → Real}, DifferentiableWithinAt Real f X x₀ → ContinuousWithinAt f X x₀",Proposition 10\.1\.10 / Exercise 10\.1\.3 ,0.773809552192688,1,True
+tao-analysis,420,115,ContinuousOn.of_differentiableOn,theorem,"∀ {X : Set Real} {f : Real → Real}, DifferentiableOn Real f X → ContinuousOn f X",Corollary 10\.1\.12 ,0.773809552192688,1,True
+tao-analysis,423,122,HasDerivWithinAt.of_comp,theorem,"∀ {X Y : Set Real} {x₀ y₀ f'x₀ g'y₀ : Real} {f g : Real → Real},
+  Eq (f x₀) y₀ →
+    (∀ (x : Real), Membership.mem X x → Membership.mem Y (f x)) →
+      HasDerivWithinAt f f'x₀ X x₀ →
+        HasDerivWithinAt g g'y₀ Y y₀ → HasDerivWithinAt (Function.comp g f) (HMul.hMul g'y₀ f'x₀) X x₀",Theorem 10\.1\.15 \(Chain rule\) / Exercise 10\.1\.7 ,0.773809552192688,1,True
+tao-analysis,431,132,Chapter10.IsLocalMaxOn.deriv_eq_zero,theorem,"∀ {a b : Real} {f : Real → Real} {x₀ : Real},
+  Membership.mem (Set.Ioo a b) x₀ →
+    IsLocalMaxOn f (Set.Ioo a b) x₀ → ∀ {L : Real}, HasDerivWithinAt f L (Set.Ioo a b) x₀ → Eq L 0",Proposition 10\.2\.6 \(i\) \(Local extrema are stationary\) / Exercise 10\.2\.1 ,0.773809552192688,1,True
+tao-analysis,432,141,HasDerivWithinAt.exist_zero,theorem,"∀ {a b : Real},
+  LT.lt a b →
+    ∀ {g : Real → Real},
+      ContinuousOn g (Set.Icc a b) →
+        DifferentiableOn Real g (Set.Ioo a b) →
+          Eq (g a) (g b) → Exists fun x => And (Membership.mem (Set.Ioo a b) x) (HasDerivWithinAt g 0 (Set.Ioo a b) x)",Theorem 10\.2\.7 \(Rolle's theorem\) / Exercise 10\.2\.4 ,0.7333332896232605,1,True
+tao-analysis,434,142,HasDerivWithinAt.mean_value,theorem,"∀ {a b : Real},
+  LT.lt a b →
+    ∀ {f : Real → Real},
+      ContinuousOn f (Set.Icc a b) →
+        DifferentiableOn Real f (Set.Ioo a b) →
+          Exists fun x =>
+            And (Membership.mem (Set.Ioo a b) x)
+              (HasDerivWithinAt f (HDiv.hDiv (HSub.hSub (f b) (f a)) (HSub.hSub b a)) (Set.Ioo a b) x)",Corollary 10\.2\.9 \(Mean value theorem\) / Exercise 10\.2\.5 ,0.7738094925880432,1,True
+tao-analysis,435,147,Chapter10.derivative_of_monotone,theorem,"∀ (X : Set Real) {x₀ : Real},
+  ClusterPt x₀ (Filter.principal (sdiff X (singleton x₀))) →
+    ∀ {f : Real → Real}, Monotone f → DifferentiableWithinAt Real f X x₀ → GE.ge (derivWithin f X x₀) 0",Proposition 10\.3\.1 / Exercise 10\.3\.1 ,0.773809552192688,1,True
+tao-analysis,438,152,HasDerivWithinAt.of_inverse',theorem,"∀ {X Y : Set Real} {f g : Real → Real},
+  (∀ (x : Real), Membership.mem X x → Membership.mem Y (f x)) →
+    (∀ (x : Real), Membership.mem X x → Eq (g (f x)) x) →
+      ∀ {x₀ y₀ f'x₀ g'y₀ : Real},
+        Membership.mem X x₀ →
+          Eq (f x₀) y₀ →
+            ClusterPt x₀ (Filter.principal (sdiff X (singleton x₀))) →
+              HasDerivWithinAt f f'x₀ X x₀ → HasDerivWithinAt g g'y₀ Y y₀ → Eq g'y₀ (HDiv.hDiv 1 f'x₀)",,0.773809552192688,1,False
+tao-analysis,439,150,Chapter10.inverse_function_theorem,theorem,"∀ {X Y : Set Real} {f g : Real → Real},
+  (∀ (x : Real), Membership.mem X x → Membership.mem Y (f x)) →
+    (∀ (y : Real), Membership.mem Y y → Membership.mem X (g y)) →
+      (∀ (x : Real), Membership.mem X x → Eq (g (f x)) x) →
+        (∀ (y : Real), Membership.mem Y y → Eq (f (g y)) y) →
+          ∀ {x₀ y₀ f'x₀ : Real},
+            Membership.mem X x₀ →
+              Eq (f x₀) y₀ →
+                Ne f'x₀ 0 →
+                  HasDerivWithinAt f f'x₀ X x₀ → ContinuousWithinAt g Y y₀ → HasDerivWithinAt g (HDiv.hDiv 1 f'x₀) Y y₀",Theorem 10\.4\.2 \(Inverse function theorem\) ,0.773809552192688,1,True
+tao-analysis,440,154,Filter.Tendsto.of_div,theorem,"∀ {X : Set Real} {f g : Real → Real} {x₀ f'x₀ g'x₀ : Real},
+  Eq (f x₀) 0 →
+    Eq (g x₀) 0 →
+      Ne g'x₀ 0 →
+        HasDerivWithinAt f f'x₀ X x₀ →
+          HasDerivWithinAt g g'x₀ X x₀ →
+            And
+              (Exists fun δ =>
+                And (GT.gt δ 0)
+                  (∀ (x : Real),
+                    Membership.mem (Inter.inter (sdiff X (singleton x₀)) (Set.Ioo (HSub.hSub x₀ δ) (HAdd.hAdd x₀ δ)))
+                        x →
+                      Ne (g x) 0))
+              (Filter.Tendsto (fun x => HDiv.hDiv (f x) (g x)) (nhdsWithin x₀ (sdiff X (singleton x₀)))
+                (nhds (HDiv.hDiv f'x₀ g'x₀)))","Proposition 10\.5\.1 \(L'Hôpital's rule, I\) / Exercise 10\.5\.1 ",0.773809552192688,1,True
+tao-analysis,441,155,Filter.Tendsto.of_div',theorem,"∀ {a b L : Real},
+  LT.lt a b →
+    ∀ {f g f' g' : Real → Real},
+      DifferentiableOn Real f (Set.Icc a b) →
+        DifferentiableOn Real g (Set.Icc a b) →
+          Eq f' (derivWithin f (Set.Icc a b)) →
+            Eq g' (derivWithin g (Set.Icc a b)) →
+              Eq (f a) 0 →
+                Eq (g a) 0 →
+                  (∀ (x : Real), Membership.mem (Set.Icc a b) x → Ne (g' x) 0) →
+                    Filter.Tendsto (fun x => HDiv.hDiv (f' x) (g' x)) (nhdsWithin a (Set.Icc a b)) (nhds L) →
+                      And (∀ (x : Real), Membership.mem (Set.Ioc a b) x → Ne (g x) 0)
+                        (Filter.Tendsto (fun x => HDiv.hDiv (f x) (g x)) (nhdsWithin a (Set.Ioc a b)) (nhds L))","Proposition 10\.5\.2 \(L'Hôpital's rule, II\) ",0.773809552192688,1,True
+tao-analysis,455,2023,Finset.finite_series_of_finite_series,theorem,"∀ {XX : Type u_1} {YY : Type u_2} (X : Finset XX) (Y : Finset YY) (f : Prod XX YY → Real),
+  Eq (X.sum fun x => Y.sum fun y => f (Prod.mk x y)) ((X.product Y).sum fun z => f z)",Lemma 7\.1\.13 ,0.773809552192688,1,True
+tao-analysis,456,2029,Finset.finite_series_refl,theorem,"∀ {XX : Type u_1} {YY : Type u_2} (X : Finset XX) (Y : Finset YY) (f : Prod XX YY → Real),
+  Eq ((X.product Y).sum fun z => f z) ((Y.product X).sum fun z => f (Prod.mk z.2 z.1))",Corollary 7\.1\.14 \(Fubini's theorem for finite series\)\. ,0.773809552192688,1,True
+tao-analysis,461,2052,Chapter7.Series.converges_iff_tail_decay,theorem,"∀ (s : Chapter7.Series),
+  Iff s.converges
+    (∀ (ε : Real),
+      GT.gt ε 0 →
+        Exists fun N =>
+          And (GE.ge N s.m)
+            (∀ (p : Int), GE.ge p N → ∀ (q : Int), GE.ge q N → LE.le (abs ((Finset.Icc p q).sum fun n => s.seq n)) ε))",Proposition 7\.2\.5 / Exercise 7\.2\.2 ,0.7333333492279053,1,True
+tao-analysis,467,2054,Chapter7.Series.converges_of_alternating,theorem,"∀ {m : Int} {a : (Subtype fun n => GE.ge n m) → Real},
+  (∀ (n : Subtype fun n => GE.ge n m), GE.ge (a n) 0) →
+    Antitone a →
+      Iff (Chapter7.Series.mk' fun n => HMul.hMul (HPow.hPow (-1) ↑n) (a n)).converges
+        (Filter.Tendsto a Filter.atTop (nhds 0))",Proposition 7\.2\.12 \(Alternating series test\) ,0.7738094925880432,1,True
+tao-analysis,470,2098,Chapter7.Series.telescope,theorem,"∀ {a : Nat → Real},
+  Filter.Tendsto a Filter.atTop (nhds 0) →
+    { m := 0, seq := fun n => ite (GE.ge n 0) ((fun n => HSub.hSub (a n) (a (HAdd.hAdd n 1))) n.toNat) 0,
+          vanish := ⋯ }.convergesTo
+      (a 0)",Lemma 7\.2\.15 \(telescoping series\) / Exercise 7\.2\.6 ,0.7738096117973328,1,True
+tao-analysis,473,2103,Chapter7.Series.converges_geom,theorem,"∀ {x : Real},
+  LT.lt (abs x) 1 →
+    { m := 0, seq := fun n => ite (GE.ge n 0) ((fun n => HPow.hPow x n) n.toNat) 0, vanish := ⋯ }.convergesTo
+      (HDiv.hDiv 1 (HSub.hSub 1 x))",Lemma 7\.3\.3 \(Geometric series\) / Exercise 7\.3\.2 ,0.773809552192688,1,True
+tao-analysis,474,2102,Chapter7.Series.cauchy_criterion,theorem,"∀ {s : Chapter7.Series},
+  Eq s.m 1 →
+    s.nonneg →
+      (∀ (n : Int), GE.ge n 1 → LE.le (s.seq (HAdd.hAdd n 1)) (s.seq n)) →
+        Iff s.converges
+          { m := 0,
+              seq := fun n => ite (GE.ge n 0) ((fun k => HMul.hMul (HPow.hPow 2 k) (s.seq (HPow.hPow 2 k))) n.toNat) 0,
+              vanish := ⋯ }.converges",Proposition 7\.3\.4 \(Cauchy criterion\) ,0.7333333492279053,1,True
+tao-analysis,477,449,Chapter7.Series.converges_qseries',theorem,"∀ (p : Real), Iff (Chapter7.Series.mk' fun n => HDiv.hDiv 1 (HPow.hPow (↑↑n) p)).converges (GT.gt p 1)","Exercise 11\.6\.5, moved to Section 11\.9 ",0.7333333492279053,1,False
+tao-analysis,479,2122,Chapter7.Series.converges_of_permute_nonneg,theorem,"∀ {a : Nat → Real},
+  { m := 0, seq := fun n => ite (GE.ge n 0) (a n.toNat) 0, vanish := ⋯ }.nonneg →
+    { m := 0, seq := fun n => ite (GE.ge n 0) (a n.toNat) 0, vanish := ⋯ }.converges →
+      ∀ {f : Nat → Nat},
+        Function.Bijective f →
+          And { m := 0, seq := fun n => ite (GE.ge n 0) ((fun n => a (f n)) n.toNat) 0, vanish := ⋯ }.converges
+            (Eq { m := 0, seq := fun n => ite (GE.ge n 0) (a n.toNat) 0, vanish := ⋯ }.sum
+              { m := 0, seq := fun n => ite (GE.ge n 0) ((fun n => a (f n)) n.toNat) 0, vanish := ⋯ }.sum)",Proposition 7\.4\.1 ,0.7333333492279053,1,True
+tao-analysis,481,2119,Chapter7.Series.absConverges_of_permute,theorem,"∀ {a : Nat → Real},
+  { m := 0, seq := fun n => ite (GE.ge n 0) (a n.toNat) 0, vanish := ⋯ }.absConverges →
+    ∀ {f : Nat → Nat},
+      Function.Bijective f →
+        And { m := 0, seq := fun n => ite (GE.ge n 0) ((fun n => a (f n)) n.toNat) 0, vanish := ⋯ }.absConverges
+          (Eq { m := 0, seq := fun n => ite (GE.ge n 0) (a n.toNat) 0, vanish := ⋯ }.sum
+            { m := 0, seq := fun n => ite (GE.ge n 0) ((fun n => a (f n)) n.toNat) 0, vanish := ⋯ }.sum)",Proposition 7\.4\.3 \(Rearrangement of series\) ,0.7738094925880432,1,True
+tao-analysis,484,2134,Chapter7.Series.ratio_ineq,theorem,"∀ {c : Int → Real} (m : Int),
+  (∀ (n : Int), GE.ge n m → GT.gt (c n) 0) →
+    And
+      (LE.le (Filter.liminf (fun n => ↑(HDiv.hDiv (c (HAdd.hAdd n 1)) (c n))) Filter.atTop)
+        (Filter.liminf (fun n => ↑(HPow.hPow (c n) (HDiv.hDiv 1 ↑n))) Filter.atTop))
+      (And
+        (LE.le (Filter.liminf (fun n => ↑(HPow.hPow (c n) (HDiv.hDiv 1 ↑n))) Filter.atTop)
+          (Filter.limsup (fun n => ↑(HPow.hPow (c n) (HDiv.hDiv 1 ↑n))) Filter.atTop))
+        (LE.le (Filter.limsup (fun n => ↑(HPow.hPow (c n) (HDiv.hDiv 1 ↑n))) Filter.atTop)
+          (Filter.limsup (fun n => ↑(HDiv.hDiv (c (HAdd.hAdd n 1)) (c n))) Filter.atTop)))",Lemma 7\.5\.2 / Exercise 7\.5\.1 ,0.7333333492279053,1,True
+tao-analysis,486,2139,Chapter7.Series.root_self_converges,theorem,Filter.Tendsto (fun n => HPow.hPow (↑n) (HDiv.hDiv 1 ↑n)) Filter.atTop (nhds 1),Proposition 7\.5\.4 ,0.7333333492279053,1,True

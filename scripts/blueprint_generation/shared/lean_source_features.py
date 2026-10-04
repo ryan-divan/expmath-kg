@@ -50,6 +50,16 @@ PROJECT_MAP = {
     "sphere-eversion": "sphere-eversion-master",
     "flt": "FLT-4.32.0",
 }
+# Transfer corpora (never trained on) whose Lean project sits outside projects/.
+EXTRA_PROJECT_DIRS = {
+    "tao-analysis": REPO_ROOT / "analysis-main",
+}
+
+
+def project_dir(project_db_name):
+    if project_db_name in EXTRA_PROJECT_DIRS:
+        return EXTRA_PROJECT_DIRS[project_db_name]
+    return PROJECTS_DIR / PROJECT_MAP[project_db_name]
 
 
 def _iter_file_declarations(fp):
@@ -78,9 +88,7 @@ def load_project_declarations(project_db_name):
         "kind": str,
     }
     """
-    project_dir_name = PROJECT_MAP[project_db_name]
-    project_dir = PROJECTS_DIR / project_dir_name
-    files = glob.glob(str(project_dir / "kg" / "**" / "*.json"), recursive=True)
+    files = glob.glob(str(project_dir(project_db_name) / "kg" / "**" / "*.json"), recursive=True)
     decls = {}
     for fp in files:
         for module, decl in _iter_file_declarations(fp):

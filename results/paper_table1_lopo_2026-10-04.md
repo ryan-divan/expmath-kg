@@ -35,6 +35,29 @@ Hybrid vs LLM judge: +9.4 P, +1.9 F1, −6.8 R, −3.1 F2, at 33% of the API cos
 | PFR | .338 / .512 | .799 / .609 | .864 / .867 | .919 / .641 |
 | Sphere eversion | .395 / .395 | .591 / .679 | .509 / .728 | .814 / .704 |
 
+## Table III (Tao's Analysis I, transfer — nothing fit on Tao)
+
+Scored as before against `tao-analysis` :FORMALIZES edges, core framing
+(subkinds exercise/exer/example/examples dropped from truth and predictions:
+545 of 988 edges). Pipelines applied unchanged with their all-six settings:
+cosine τ = 0.874; deterministic t_a = 0.05, t_b = 0.15 with GBM-A / GBM-B /
+joint model fit on all six; hybrid band (t_accept, t_reject) = (0.70, 0.15),
+picked over all six by the same rule. Code: `hybrid_pipeline/tao_transfer.py`
+(`prepare` / `run` / `score`).
+
+| Model | P | R | F1 | F2 | API cost |
+|---|---|---|---|---|---|
+| Lean Finder cosine | 0.402 | 0.323 | 0.358 | 0.336 | – |
+| Deterministic pipeline | 0.594 | 0.400 | 0.478 | 0.428 | – |
+| Hybrid pipeline (Opus 5.5) | 0.750 | 0.314 | 0.442 | 0.355 | $2.70 |
+
+Hybrid: 126 accepted, 152 gray candidates on 138 statements (138 calls, all
+valid after one retry of a malformed response), 2,612 auto-rejected.
+The hybrid has the best precision; the deterministic pipeline the best recall,
+F1 and F2. Disclosures: 17 core edges formalize `remark` statements, which the
+a-priori gate excludes; Tao has no blueprint, so its statements have no NL
+proof text (proof_length 0); Lean-side features from `analysis-main/kg`.
+
 ## Selected settings
 
 * Deterministic (t_a, t_b) per fold: brownian (0.10, 0.20), carleson (0.05, 0.15),
