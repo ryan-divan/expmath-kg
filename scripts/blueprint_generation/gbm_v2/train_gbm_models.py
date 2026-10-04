@@ -81,11 +81,16 @@ def run_category(name, csv_name, categorical_cols, numeric_cols, monotone_map, t
     for c in dummy_cols:
         full_monotone_map[c] = 0
 
-    df["sample_weight"] = add_balanced_weights(df, label_col, "database", task)
+    def weight_fn(train_df):
+        return add_balanced_weights(train_df, label_col, "database", task)
+
+    # LOPO folds recompute the weights on their own training rows; the
+    # all-projects weights below are only for the final shipped model.
+    df["sample_weight"] = weight_fn(df)
 
     fold_results, pooled = gc.run_lopo_cv(
         df, feature_cols, label_col, "database", task,
-        weight_col="sample_weight", monotone_map=full_monotone_map,
+        weight_col="sample_weight", monotone_map=full_monotone_map, weight_fn=weight_fn,
     )
     pm = gc.print_report(name, fold_results, pooled, label_col, task)
 

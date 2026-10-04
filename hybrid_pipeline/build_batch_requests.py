@@ -17,6 +17,7 @@ a normal generateContent REST body in camelCase (`systemInstruction`,
     python build_batch_requests.py
 """
 import json
+import re
 
 import config
 
@@ -165,7 +166,18 @@ RESPONSE_SCHEMA = {
 }
 
 MODEL = "gemini-3.1-pro-preview"
-PROMPT_VERSION = "hybrid-pipeline-v2"
+PROMPT_VERSION = "hybrid-pipeline-v2-stripped"
+
+# leanblueprint markup is removed from the NL statement before it reaches the
+# model: \label{} slugs often name the true declaration outright (22% of v2
+# gray-zone rows named a candidate), \lean{} IS the answer, \uses{} is the
+# blueprint's dependency graph, and \leanok/\mathlibok/\notready record
+# formalization status. v2 (unstripped) verdicts are not comparable.
+_BLUEPRINT_MARKUP_RE = re.compile(r"\\(?:label|lean|uses)\{[^}]*\}|\\(?:leanok|mathlibok|notready)\b")
+
+
+def strip_blueprint_markup(nl_text: str) -> str:
+    return _BLUEPRINT_MARKUP_RE.sub("", nl_text)
 
 
 def format_node(entry: dict) -> str:
@@ -183,7 +195,7 @@ def format_candidate(position: int, entry: dict) -> str:
 
 
 def user_turn_text(row: dict) -> str:
-    parts = [f"NATURAL LANGUAGE STATEMENT\n{row['nl_text']}\n"]
+    parts = [f"NATURAL LANGUAGE STATEMENT\n{strip_blueprint_markup(row['nl_text'])}\n"]
 
     parts.append(
         "ALREADY-ACCEPTED FORMAL DECLARATIONS\n"

@@ -1,14 +1,14 @@
 """Shared configuration for the hybrid GBM-A + LLM triage pipeline.
 
-Thresholds default to the K=10 / t_accept=0.90 / t_reject=0.05 operating
-point identified by ../gbm_v2/triage_pipeline_oracle.py's sweep
-(../gbm_v2/../formalizes_gbm_v2/triage_pipeline_oracle_sweep.csv): pooled
-precision 0.985 / recall 0.822 under a perfect-oracle gray zone, at ~1.4
-LLM calls per NL row -- the cheapest point that already clears the no-LLM
-Hungarian baseline (P=0.83, R=0.71 in hungarian_match_results.csv) on both
-precision and recall. Lower T_REJECT (0.02) buys recall up to ~0.87 for
-~3x more calls; see the sweep CSV for the full frontier before changing
-these.
+Band selection rule: the cheapest (t_accept, t_reject) -- fewest gray-zone
+candidates per NL row -- whose perfect-oracle precision AND recall both beat
+the no-LLM deterministic pipeline. For the leave-one-project-out evaluation
+nested_triage.py applies that rule inside each fold, on the training
+projects only. The constants below (0.90, 0.05) are the historical band,
+hand-picked on the pooled six-project oracle sweep
+(../scripts/blueprint_generation/gbm_v2/triage_pipeline_oracle.py); they
+read the held-out projects' labels and are kept only for scoring unlabeled
+corpora (score_and_triage_database.py) until replaced by the all-six pick.
 """
 from __future__ import annotations
 

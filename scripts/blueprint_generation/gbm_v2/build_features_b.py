@@ -141,8 +141,10 @@ def build_project(project, rng):
 
 
 def build_all():
-    rng = random.Random(SEED)
-    return pd.concat([build_project(p, rng) for p in PROJECTS], ignore_index=True)
+    # One generator per project: with a shared one, how many draws a project
+    # consumes depends on its truth, so a held-out project's labels would
+    # reshuffle which negatives every later training project gets.
+    return pd.concat([build_project(p, random.Random(f"{SEED}-{p}")) for p in PROJECTS], ignore_index=True)
 
 
 CATEGORICAL_COLS = []

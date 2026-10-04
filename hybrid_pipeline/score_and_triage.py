@@ -66,9 +66,14 @@ def lean_field(jdf, name, field):
     return str(jdf.loc[name, field]) if name in jdf.index and pd.notna(jdf.loc[name, field]) else ""
 
 
-def triage_project(project, prob_matrix, truth, nl_text, nl_kind, lean_name, lean_kind, jdf):
-    # Hard gates (see shared/hard_gates.py): Lean columns empirically never a
-    # true match (ctor/axiom/opaque kind, or an auto-generated-name pattern)
+def triage_project(project, prob_matrix, truth, nl_text, nl_kind, lean_name, lean_kind, jdf,
+                   t_accept=None, t_reject=None):
+    # t_accept / t_reject default to config's band; nested_triage.py passes the
+    # band each leave-one-project-out fold selected.
+    t_accept = config.T_ACCEPT if t_accept is None else t_accept
+    t_reject = config.T_REJECT if t_reject is None else t_reject
+    # Hard gates (see shared/hard_gates.py, fixed a priori, no labels): Lean
+    # columns of a kind that can never be a match (generated `ctor`s)
     # are dropped from the candidate pool BEFORE top-K, not just scored low --
     # so a real candidate can't get crowded out of the top TOP_K slots by one
     # of these (confirmed happening in the sphere-eversion smoke test: several
@@ -95,7 +100,7 @@ def triage_project(project, prob_matrix, truth, nl_text, nl_kind, lean_name, lea
         for rank, (j, p) in enumerate(zip(top_idx[i].tolist(), top_val[i].tolist()), start=1):
             is_true = j in true_set
             name = str(lean_name[j])
-            if p >= config.T_ACCEPT:
+            if p >= t_accept:
                 counts["n_accept"] += 1
                 counts["accept_tp" if is_true else "accept_fp"] += 1
                 entry = {
@@ -107,7 +112,7 @@ def triage_project(project, prob_matrix, truth, nl_text, nl_kind, lean_name, lea
                 }
                 accept_rows.append({"project": project, "nl_row": i, **entry})
                 row_accepted.append(entry)
-            elif p <= config.T_REJECT:
+            elif p <= t_reject:
                 counts["n_reject"] += 1
             else:
                 counts["n_gray"] += 1

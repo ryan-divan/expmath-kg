@@ -15,11 +15,11 @@ second-slot model) and report pooled precision/recall/F1/F2 as heatmaps.
     RIGOROUS second pass tries to grant them a collision-free slot.
     Production default: hungarian_match_a.SECOND_SLOT_THRESHOLD_PROB.
 
-This sweep is also how those two production defaults were chosen -- see
-hungarian_match_a.py's module docstring for the resulting numbers. Rerun
-this sweep (and re-derive the production constants from its output) if
-category_a.csv, second_slot_joint.csv, or hard_gates.py change, since the
-optimum is specific to that data.
+This is a DIAGNOSTIC of the pooled LOPO landscape, not the selection rule:
+picking a cell here reads all six held-out projects' labels at once. The
+evaluated pipeline selects (t_a, t_b) inside each fold (nested_lopo.py);
+nested_lopo.py also reports the all-six operating point that the module
+constants should hold.
 
 For a fixed t_a, the primary assignment doesn't depend on t_b; for a fixed
 t_b, the flagged-row set doesn't depend on t_a. Both axes are therefore
@@ -53,7 +53,8 @@ from dense_features_a import compute_dense_features
 from hard_gates import gated_lean_mask, gated_nl_mask
 from hungarian_match_a import DATA_DIR, NULL_THRESHOLD_PROB, hungarian_assign, score_dense_matrix, train_fold_model
 from npz_io import PROJECTS, load_npz
-from second_slot_common import compute_joint_scores, rigorous_second_pass
+from nested_lopo import NestedLOPO
+from second_slot_common import rigorous_second_pass
 
 INK_PRIMARY = "#0b0b0b"
 INK_SECONDARY = "#52514e"
@@ -376,7 +377,7 @@ def main():
         t1 = time.perf_counter()
         print(f"  ({t1 - t0:.1f}s)")
         print("Computing joint (second-GBM) scores ...")
-        joint_df = compute_joint_scores()
+        joint_df = NestedLOPO(verbose=False).lopo_joint_table()
         t2 = time.perf_counter()
         print(f"  ({t2 - t1:.1f}s)")
         precision, recall, f1, f2 = run_sweep(project_cache, joint_df)

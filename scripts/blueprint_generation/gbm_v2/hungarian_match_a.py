@@ -22,32 +22,28 @@ Design decisions:
     abstains.
   - Second slot: after the primary one-to-one assignment, a second GBM
     (the "joint" model in second_slot_common.py, combining GBM-A's
-    gap/runner-up score with GBM-B's order_proximity and text features)
-    flags NL rows whose runner-up Lean declaration looks like a genuine
+    gap/runner-up score with GBM-B's sibling features and NL text-structure
+    features; its training table is rebuilt inside every fold, see
+    nested_lopo.py) flags NL rows whose runner-up Lean declaration looks like a genuine
     SECOND true match, not noise. Flagged rows get a second, collision-safe
     linear_sum_assignment (rigorous_second_pass) restricted to Lean columns
     no primary assignment has already claimed. This directly targets the
     structural recall ceiling below: a one-to-one primary assignment can
     never recover a multi-match NL row's second edge, so this is the
     intended way to claw that back, not an afterthought.
-  - Threshold tuning: NULL_THRESHOLD_PROB (t_a, gates the primary
-    assignment AND the second pass's own null-diagonal) and
-    SECOND_SLOT_THRESHOLD_PROB (t_b, gates which rows get flagged for a
-    second slot) are jointly grid-searched by
-    threshold_sweep_heatmap.py over both thresholds at once, WITH the hard
-    gates below applied (an earlier tuning pass predates the hard gates and
-    is stale). Current values (t_a=0.10, t_b=0.10) are the pooled-F2-optimal
-    cell on a 0.05-spaced grid -- F2, not F1, because an abstention step
-    should weight recall over precision (a missed edge is silently absent;
-    a wrong edge is usually visible and correctable downstream). Pooled
-    F2=0.7597 vs. 0.7502 at the prior (t_a=0.15, no second slot) config --
-    precision also rises, 0.6812 -> 0.7265, at essentially no recall cost
-    (0.7696 -> 0.7685), since turning on the second slot at all was pure
-    upside once the flagging threshold clears noise. See
-    threshold_sweep_heatmap.py's module docstring and generated figures in
-    formalizes_gbm_v2/ for the full (t_a, t_b) landscape and the F1-optimal
-    alternative (t_a=0.10, t_b=0.35, F1=0.7664) if precision/recall balance
-    ever needs to shift back.
+  - Threshold selection: t_a (gates the primary assignment AND the second
+    pass's own null-diagonal) and t_b (gates which rows get flagged for a
+    second slot) are chosen INSIDE each fold by nested_lopo.py: a grid
+    search (0.05 spacing) maximizing pooled F2 over the fold's five training
+    projects, each scored by inner models that never saw it or the held-out
+    project. F2, not F1, because an abstention step should weight recall
+    over precision (a missed edge is silently absent; a wrong edge is
+    usually visible and correctable downstream). NULL_THRESHOLD_PROB and
+    SECOND_SLOT_THRESHOLD_PROB below are the operating point the same
+    procedure picks over all six projects -- the thresholds a model fitted
+    to all six ships with; the LOPO evaluation never reads them.
+    threshold_sweep_heatmap.py plots the pooled (t_a, t_b) landscape as a
+    diagnostic only.
   - Known structural mismatch, reported explicitly: ground truth allows an
     NL node to have MULTIPLE true local FL matches (category D's
     multiplicity), but a one-to-one assignment can award each NL row at
@@ -90,20 +86,24 @@ from scipy.optimize import linear_sum_assignment
 
 import build_features_a as fa
 import gbm_common as gc
-from dense_features_a import KIND_PAIR_VALUES, compute_dense_features
-from hard_gates import gated_lean_mask, gated_nl_mask
-from npz_io import PROJECTS, REPO_ROOT, load_npz
-from second_slot_common import compute_joint_scores, rigorous_second_pass
+from dense_features_a import KIND_PAIR_VALUES
+from npz_io import REPO_ROOT
 from train_gbm_models import add_balanced_weights, add_dummies
 
 DATA_DIR = REPO_ROOT / "formalizes_gbm_v2"
-NULL_THRESHOLD_PROB = 0.10
-SECOND_SLOT_THRESHOLD_PROB = 0.10
+# All-six LOPO operating point from nested_lopo.py (2026-10-04, this
+# machine): the thresholds for a model fitted to all six projects.
+NULL_THRESHOLD_PROB = 0.05
+SECOND_SLOT_THRESHOLD_PROB = 0.15
 BIG_COST = 1000.0
 
 
 def train_fold_model(base_df, held_out_project):
-    train_df = base_df[base_df["database"] != held_out_project].copy()
+    """held_out_project: one project name, or a collection of names to hold
+    out together (nested folds). Sample weights are computed on the
+    remaining training rows only."""
+    excluded = {held_out_project} if isinstance(held_out_project, str) else set(held_out_project)
+    train_df = base_df[~base_df["database"].isin(excluded)].copy()
     train_df, dummy_cols = add_dummies(train_df, fa.CATEGORICAL_COLS)
     for value in KIND_PAIR_VALUES:
         col = f"kind_pair_{value}"
@@ -128,7 +128,8 @@ def score_dense_matrix(model, calibrator, feature_cols, features):
 
 def hungarian_assign(prob_matrix, threshold=NULL_THRESHOLD_PROB, nl_gate=None, lean_gate=None):
     """nl_gate / lean_gate: optional boolean masks (see hard_gates.py) marking
-    NL rows / Lean columns empirically never a true match. Gated cells get
+    NL rows / Lean columns whose kind can never carry a match (fixed a
+    priori, no labels). Gated cells get
     BIG_COST -- the same sentinel already used to keep a row from stealing
     another row's null column -- so the abstention path (this row's own null
     column, cost 1-threshold) always wins over an impossible real edge,
@@ -187,31 +188,17 @@ def evaluate_project(project, pred_edges, truth):
 
 
 def main():
-    base_df = pd.read_csv(DATA_DIR / "category_a.csv")
-    joint_df = compute_joint_scores()
-    results = []
-    for project in PROJECTS:
-        model, calibrator, feature_cols = train_fold_model(base_df, project)
-        features, dense_cols, lean_name = compute_dense_features(project)
-        assert dense_cols == feature_cols, (dense_cols, feature_cols)
-        prob_matrix = score_dense_matrix(model, calibrator, feature_cols, features)
-        d = load_npz(project)
-        nl_gate = gated_nl_mask(d["nl_kind"])
-        lean_gate = gated_lean_mask(lean_name, d["lean_kind"])
-        assignment = hungarian_assign(prob_matrix, nl_gate=nl_gate, lean_gate=lean_gate)
+    """Fully nested LOPO evaluation (see nested_lopo.py): every model, sample
+    weight and threshold is fit on the held-out project's five training
+    projects only."""
+    from nested_lopo import NestedLOPO
 
-        proj_flagged = joint_df[(joint_df["database"] == project) & (joint_df["joint_score"] > SECOND_SLOT_THRESHOLD_PROB)]
-        second_pass = rigorous_second_pass(
-            proj_flagged, prob_matrix, set(assignment.values()), len(lean_name), NULL_THRESHOLD_PROB,
-            nl_gate=nl_gate, lean_gate=lean_gate,
-        )
-        pred_edges = set(assignment.items()) | set(second_pass.items())
-
-        truth = d["truth"]
-        result = evaluate_project(project, pred_edges, truth)
-        result["n_lean"] = len(lean_name)
-        results.append(result)
-        print(f"{project:20s} n_nl={result['n_nl']:5d} n_lean={result['n_lean']:5d} "
+    nested_df, all_six = NestedLOPO().run()
+    results = nested_df.to_dict("records")
+    for result in results:
+        project = result["database"]
+        print(f"{project:20s} t_a={result['t_a']:.2f} t_b={result['t_b']:.2f} "
+              f"n_nl={result['n_nl']:5d} n_lean={result['n_lean']:5d} "
               f"true_edges={result['n_true_edges']:4d} pred_edges={result['n_pred_edges']:4d} "
               f"TP={result['tp']:4d} FP={result['fp']:4d} FN={result['fn']:4d} "
               f"precision={result['precision']:.4f} recall={result['recall']:.4f} "
@@ -240,6 +227,9 @@ def main():
           f"precision={totals['precision']:.4f} recall={totals['recall']:.4f} "
           f"ED={totals['edit_distance']:4d} ED/true={totals['ed_norm_by_true_edges']:.4f} "
           f"ED/dice={totals['ed_norm_by_dice']:.4f} ED/n_nl={totals['ed_norm_by_n_nl']:.4f}")
+    print(f"all-six LOPO operating point (for a model fit to all six projects): "
+          f"t_a={all_six[0]:.2f} t_b={all_six[1]:.2f}  (module constants: "
+          f"{NULL_THRESHOLD_PROB:.2f}, {SECOND_SLOT_THRESHOLD_PROB:.2f})")
 
     df.to_csv(DATA_DIR / "hungarian_match_results.csv", index=False)
     return df, totals

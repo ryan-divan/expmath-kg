@@ -33,11 +33,12 @@ from dense_features_a import compute_dense_features
 from hard_gates import gated_lean_mask, gated_nl_mask
 from hungarian_match_a import DATA_DIR, NULL_THRESHOLD_PROB, hungarian_assign, score_dense_matrix, train_fold_model
 from npz_io import PROJECTS, load_npz
-from second_slot_common import compute_joint_scores, rigorous_second_pass
+from nested_lopo import NestedLOPO
+from second_slot_common import rigorous_second_pass
 
 
 def main():
-    joint_df = compute_joint_scores()
+    joint_df = NestedLOPO(verbose=False).lopo_joint_table()
 
     per_project_cache = {}
     for project in PROJECTS:

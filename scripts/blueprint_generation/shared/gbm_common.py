@@ -183,14 +183,19 @@ def evaluate_fold(y_true, calibrated_pred, raw_pred, task):
     }
 
 
-def run_lopo_cv(df, feature_cols, label_col, group_col, task, weight_col=None, monotone_map=None):
+def run_lopo_cv(df, feature_cols, label_col, group_col, task, weight_col=None, monotone_map=None, weight_fn=None):
     """Runs the full LOPO loop and returns (fold_results: dict[group, metrics],
     pooled_predictions: DataFrame with columns [group_col, label_col, 'pred',
     'raw_pred']) for computing a pooled metric across all folds' held-out
-    rows afterward."""
+    rows afterward. weight_fn(train_df) -> weights, if given, recomputes
+    weight_col on each fold's training rows, so the held-out project never
+    enters the weighting."""
     fold_results = {}
     pooled_rows = []
     for train_df, test_df, held_out in lopo_folds(df, group_col):
+        if weight_fn is not None:
+            train_df = train_df.copy()
+            train_df[weight_col] = weight_fn(train_df)
         model, calibrator = fit_model(train_df, feature_cols, label_col, task, weight_col, monotone_map)
         pred, raw_pred = predict(model, calibrator, test_df, feature_cols, task)
         y_true = test_df[label_col].to_numpy()

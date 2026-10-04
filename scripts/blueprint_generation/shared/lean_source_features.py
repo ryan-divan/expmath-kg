@@ -1,6 +1,6 @@
 """
 Self-contained loader over the raw per-project extractor JSON
-(lean-projects/*/outputDir/*.json) for the category-B (FL-FL sibling) GBM
+(projects/<dir>/kg/**/*.json) for the category-B (FL-FL sibling) GBM
 features: dependency sets (for dep_cosine), source order (for order
 proximity), and proof length (for proof-length parity).
 
@@ -13,7 +13,7 @@ approach and PROJECT_MAP below are the same as that module's, since both
 read the same extractor format.
 
 Each declaration's JSON record has (verified directly against
-lean-projects/pfr-master/outputDir/ApproxHomPFR.json):
+projects/pfr-master/kg/ApproxHomPFR.json):
   - `range.start.line` / `range.stop.line`: source line span -- used as the
     within-module order key (no Neo4j local_id needed).
   - `source`: the full declaration text as written, statement through proof.
@@ -37,15 +37,18 @@ from pathlib import Path
 import ijson
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-LEAN_PROJECTS_DIR = REPO_ROOT / "lean-projects"
+# The extractor output formerly lived in lean-projects/<dir>/outputDir/,
+# which no longer exists; the same JSON is in projects/<dir>/kg/ and
+# reproduces category_b's features and the joint table's b_* columns exactly.
+PROJECTS_DIR = REPO_ROOT / "projects"
 
 PROJECT_MAP = {
-    "brownian-motion": "brownian-motion-master",
-    "ergodic-theory": "lean4-ergodic-theory-main",
+    "brownian-motion": "brownian-motion-4.31.0",
+    "ergodic-theory": "lean4-ergodic-theory-1.2.0",
     "carleson": "carleson-master",
     "pfr": "pfr-master",
     "sphere-eversion": "sphere-eversion-master",
-    "flt": "FLT-main",
+    "flt": "FLT-4.32.0",
 }
 
 
@@ -76,8 +79,8 @@ def load_project_declarations(project_db_name):
     }
     """
     project_dir_name = PROJECT_MAP[project_db_name]
-    project_dir = LEAN_PROJECTS_DIR / project_dir_name
-    files = glob.glob(str(project_dir / "outputDir" / "**" / "*.json"), recursive=True)
+    project_dir = PROJECTS_DIR / project_dir_name
+    files = glob.glob(str(project_dir / "kg" / "**" / "*.json"), recursive=True)
     decls = {}
     for fp in files:
         for module, decl in _iter_file_declarations(fp):
