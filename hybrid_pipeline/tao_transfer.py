@@ -92,7 +92,7 @@ def prepare():
 
     # ---- deterministic: all-six GBM-A, gates, Hungarian, all-six joint model ----
     model, calibrator, cols = engine.a_model(everything)
-    features, dense_cols, _ = compute_dense_features(DB, corpus=DB)
+    features, dense_cols, _ = compute_dense_features(DB)
     assert dense_cols == cols, (dense_cols, cols)
     S = score_dense_matrix(model, calibrator, cols, features).astype(np.float32)
     primary = hungarian_assign(S.copy(), threshold=NULL_THRESHOLD_PROB, nl_gate=nl_gate, lean_gate=lean_gate)
