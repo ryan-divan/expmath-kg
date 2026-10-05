@@ -4,11 +4,10 @@ Band selection rule: the cheapest (t_accept, t_reject) -- fewest gray-zone
 candidates per NL row -- whose perfect-oracle precision AND recall both beat
 the no-LLM deterministic pipeline. For the leave-one-project-out evaluation
 nested_triage.py applies that rule inside each fold, on the training
-projects only. The constants below (0.90, 0.05) are the historical band,
-hand-picked on the pooled six-project oracle sweep
-(../scripts/blueprint_generation/gbm_v2/triage_pipeline_oracle.py); they
-read the held-out projects' labels and are kept only for scoring unlabeled
-corpora (score_and_triage_database.py) until replaced by the all-six pick.
+projects only. The constants below are what the same rule picks with all six
+projects available (2026-10-04) -- the band for a new corpus
+(score_and_triage_database.py, tao_transfer.py). The historical band was
+(0.90, 0.05), hand-picked on the pooled oracle sweep.
 """
 from __future__ import annotations
 
@@ -21,8 +20,8 @@ from pathlib import Path
 from npz_io import REPO_ROOT
 
 TOP_K = 10
-T_ACCEPT = 0.90
-T_REJECT = 0.05
+T_ACCEPT = 0.70
+T_REJECT = 0.15
 
 GBM_V2_DIR = REPO_ROOT / "formalizes_gbm_v2"
 CATEGORY_A_CSV = GBM_V2_DIR / "category_a.csv"

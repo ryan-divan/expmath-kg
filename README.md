@@ -117,6 +117,23 @@ python scripts/preprocess/preprocess.py projects/carleson-master/blueprint/src/p
 Which latexpp fixes run, and in what order, is set in
 `src/expmath_kg/lppconfig.yml`.
 
+### Blueprint reconstruction (NL-FL matching)
+
+The paper's results, all evaluated leave-one-project-out over the six
+blueprint projects, with the scripts that produce each row:
+[`results/paper_table1_lopo_2026-10-04.md`](results/paper_table1_lopo_2026-10-04.md).
+
+| Method | Entry point |
+|---|---|
+| Lean Finder cosine baseline | `scripts/blueprint_generation/baselines/cosine_threshold_lopo.py` |
+| Deterministic pipeline (GBM + Hungarian + second slot) | `scripts/blueprint_generation/gbm_v2/hungarian_match_a.py` |
+| LLM judge baseline | `llm-matching/baselines/run_judge_opus55.py` |
+| Hybrid pipeline (GBM triage + LLM) | `hybrid_pipeline/nested_triage.py`, then `hybrid_pipeline/run_nested_opus55.py` |
+| Transfer to Tao's *Analysis I* | `hybrid_pipeline/tao_transfer.py` |
+
+LLM steps call Claude on Vertex AI (`GOOGLE_CLOUD_PROJECT` in `.env`). See
+`hybrid_pipeline/README.md` for details.
+
 ### Acknowledgments
 
 We acknowledge the use of Claude Sonnet 4.5 for minor bugfixes and gpt-5.5-high for Cypher query development.

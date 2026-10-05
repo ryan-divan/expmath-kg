@@ -7,30 +7,37 @@ adjudicates only the ambiguous middle. Goal is for a coworker with LLM
 call access to pull this repo and run it end to end without needing the
 rest of this project's context.
 
-## Status (2026-08-09)
+## How to run (current, 2026-10-04)
 
-| Stage | Script | Status |
+The paper's numbers come from this path; every learned choice is made
+leave-one-project-out. Results and settings:
+[`../results/paper_table1_lopo_2026-10-04.md`](../results/paper_table1_lopo_2026-10-04.md).
+
+| Step | Script | What it does |
 |---|---|---|
-| 1. Score + triage | `score_and_triage.py` | done, tested |
-| 2. Build LLM batch requests | `build_batch_requests.py` | done, tested (renders real rows correctly) |
-| 3. Submit batch job | `submit_batch_jobs.py` | **code written, never run -- real money/API call, needs a go/no-go before executing** |
-| 4. Parse verdicts | `build_verdicts_from_batch.py` | written, **untested** -- no real batch output exists yet to run it against |
-| 5. Combine + evaluate | `combine_and_evaluate.py` | written, **untested**, same reason |
+| 1. Triage band per fold | `nested_triage.py` | Picks (t_accept, t_reject) inside each fold by the rule in `config.py`; writes `data/nested_accept_tier.csv` and the gray zone `data/nested_triage_gray_zone.jsonl`. No LLM call. |
+| 2. LLM adjudication | `run_nested_opus55.py` | Judges the gray zone on `claude-opus-5-5` via Vertex AI (`.env`: `GOOGLE_CLOUD_PROJECT`, region `global`); verdicts cached in `data/nested_opus55_cache.json`. `--dry-run`, `--limit N`, `--score-only`. |
+| 3. Score | `run_nested_opus55.py --score-only` | Accept tier + matches vs all 1,680 reference edges -> `data/nested_hybrid_results.csv`. |
+| Tao transfer (Table III) | `tao_transfer.py prepare / run / score` | Same pipelines with their all-six settings, scored on `tao-analysis`'s 545 core edges. |
 
-**Not yet ready to run end to end.** Everything before the actual LLM call
-is done and verified against real data. Stages 3-5 are written by mirroring
-`../llm-matching/ordering-ablation/`'s Vertex AI Batch pattern
-(`submit_batch_jobs.py` / `build_verdicts_from_batch.py`) but have never
-touched the real API, so treat them as a first draft to smoke-test, not a
-verified path -- in particular:
-- `submit_batch_jobs.py --dry-run` first, always, before a real submission.
-- Start with a small slice of `data/batch_requests.jsonl` (e.g. one
-  project) rather than all 1494 rows, to catch a schema/prompt problem
-  before paying for the full run.
-- `requirements.txt` picked up `pandas`, `scikit-learn`, `xgboost`,
-  `google-genai`, `google-cloud-storage` this session -- they were missing
-  even though `llm-matching/` already depended on two of them. Run
-  `pip install -r requirements.txt` before anything else.
+The deterministic pipeline is `../scripts/blueprint_generation/gbm_v2/hungarian_match_a.py`
+(fully nested, see `nested_lopo.py`); the LLM-judge baseline is
+`../llm-matching/baselines/run_judge_opus55.py`; the cosine baseline is
+`../scripts/blueprint_generation/baselines/cosine_threshold_lopo.py`.
+
+The prompt is `build_batch_requests.py`'s v2 text with leanblueprint markup
+(`\label`, `\lean`, `\uses`, `\leanok`) stripped from every NL statement.
+
+Everything below documents how the pipeline was developed (pooled
+thresholds, the Gemini batch path, prompt v1 -> v2); the files it names under
+`data/` without a `nested_` prefix are those earlier runs.
+
+## History: stage status as of 2026-08-09
+
+`score_and_triage.py` -> `build_batch_requests.py` -> `submit_batch_jobs.py`
+(Gemini batch) -> `build_verdicts_from_batch.py` -> `combine_and_evaluate.py`.
+The paper's v2 runs later went through `call_claude_models.py` (Opus 5) instead
+of the Gemini batch scripts.
 
 ## Stage 1: `score_and_triage.py`
 
