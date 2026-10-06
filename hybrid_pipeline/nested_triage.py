@@ -129,8 +129,11 @@ def realised(engine, triage, project, band, verdicts):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--verdicts", default=str(config.DATA_DIR / "claude_verdicts_claude_opus_5.jsonl"))
+    ap.add_argument("--fixed-band", type=float, nargs=2, metavar=("T_ACCEPT", "T_REJECT"), default=None,
+                    help="use this band for every fold instead of selecting it; outputs get a _fixed_* suffix")
     args = ap.parse_args()
     verdicts = load_verdicts(args.verdicts)
+    tag = "" if args.fixed_band is None else f"_fixed_{args.fixed_band[0]:.2f}_{args.fixed_band[1]:.2f}"
 
     engine = NestedLOPO()
     triage = Triage(engine)
@@ -139,7 +142,10 @@ def main():
         inner = [(q, frozenset({p, q})) for q in engine.projects if q != p]
         (t_a, t_b), _ = engine.select(inner)
         det = prf(*map(sum, zip(*(engine.counts(q, ex, t_a, t_b) for q, ex in inner))))
-        band, satisfied = triage.select_band(inner, det[0], det[1])
+        if args.fixed_band is None:
+            band, satisfied = triage.select_band(inner, det[0], det[1])
+        else:
+            band, satisfied = tuple(args.fixed_band), "fixed"
         (lo_tp, lo_fp, lo_fn), (hi_tp, hi_fp, hi_fn), unjudged, gray = realised(engine, triage, p, band, verdicts)
         gray_out += [dict(project=p, nl_row=i, lean_idx=j, t_accept=band[0], t_reject=band[1])
                      for i, j in sorted(gray)]
@@ -166,7 +172,7 @@ def main():
     print(f"for reference, fixed (0.90, 0.05) band, same gates/verdicts: P={fx[0]:.4f} R={fx[1]:.4f} "
           f"F1={fx[2]:.4f} F2={fx[3]:.4f}  (unjudged: {sum(len(f[2]) for f in fixed)})")
 
-    df.to_csv(config.DATA_DIR / "nested_triage_results.csv", index=False)
+    df.to_csv(config.DATA_DIR / f"nested_triage_results{tag}.csv", index=False)
 
     # Prompt-ready rows for the fresh LLM run, built by score_and_triage's own
     # triage_project at each fold's band (same rows/candidates as `gray` above).
@@ -182,12 +188,12 @@ def main():
         prompt_rows += [{**g, "t_accept": r["t_accept"], "t_reject": r["t_reject"]} for g in gray_rows]
     assert {(g["project"], g["nl_row"], c["lean_idx"]) for g in prompt_rows for c in g["candidates"]} == \
         {(g["project"], g["nl_row"], g["lean_idx"]) for g in gray_out}
-    pd.DataFrame(accept_out).to_csv(config.DATA_DIR / "nested_accept_tier.csv", index=False)
-    with open(config.DATA_DIR / "nested_triage_gray_zone.jsonl", "w", encoding="utf-8") as f:
+    pd.DataFrame(accept_out).to_csv(config.DATA_DIR / f"nested_accept_tier{tag}.csv", index=False)
+    with open(config.DATA_DIR / f"nested_triage_gray_zone{tag}.jsonl", "w", encoding="utf-8") as f:
         for g in prompt_rows:
             f.write(json.dumps(g, ensure_ascii=False) + "\n")
-    print(f"wrote {len(accept_out)} accept-tier edges -> nested_accept_tier.csv, "
-          f"{len(prompt_rows)} prompt rows -> nested_triage_gray_zone.jsonl")
+    print(f"wrote {len(accept_out)} accept-tier edges -> nested_accept_tier{tag}.csv, "
+          f"{len(prompt_rows)} prompt rows -> nested_triage_gray_zone{tag}.jsonl")
 
 
 if __name__ == "__main__":

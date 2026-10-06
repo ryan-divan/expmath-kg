@@ -227,7 +227,16 @@ def main():
     ap.add_argument("--score-only", action="store_true")
     ap.add_argument("--limit", type=int, default=0, help="only the first N rows (smoke test)")
     ap.add_argument("--concurrency", type=int, default=8)
+    ap.add_argument("--tag", default="", help="suffix of a nested_triage.py --fixed-band output, e.g. _fixed_0.90_0.05; "
+                                               "inputs, cache and outputs all use it")
     args = ap.parse_args()
+    if args.tag:
+        global ROWS_PATH, ACCEPT_PATH, CACHE_PATH, VERDICTS_PATH, RESULTS_PATH
+        ROWS_PATH = config.DATA_DIR / f"nested_triage_gray_zone{args.tag}.jsonl"
+        ACCEPT_PATH = config.DATA_DIR / f"nested_accept_tier{args.tag}.csv"
+        CACHE_PATH = config.DATA_DIR / f"nested_opus55_cache{args.tag}.json"
+        VERDICTS_PATH = config.DATA_DIR / f"nested_verdicts_claude_opus_5_5{args.tag}.jsonl"
+        RESULTS_PATH = config.DATA_DIR / f"nested_hybrid_results{args.tag}.csv"
 
     rows = load_rows()
     if args.dry_run:

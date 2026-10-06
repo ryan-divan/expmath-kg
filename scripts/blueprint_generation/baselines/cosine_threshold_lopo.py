@@ -64,10 +64,18 @@ def select_tau(counts, projects):
 
 
 def main():
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--fixed-tau", type=float, default=None,
+                    help="score every fold at this one tau instead of selecting it per fold")
+    args = ap.parse_args()
+    if args.fixed_tau is not None:
+        args.fixed_tau = float(TAUS[np.argmin(np.abs(TAUS - args.fixed_tau))])
+
     counts = {p: project_counts(p) for p in PROJECTS}
     rows = []
     for p in PROJECTS:
-        tau = select_tau(counts, [q for q in PROJECTS if q != p])
+        tau = args.fixed_tau if args.fixed_tau is not None else select_tau(counts, [q for q in PROJECTS if q != p])
         tp, n_pred, n_true = counts[p][tau]
         precision, recall, f1, f2 = prf(tp, n_pred - tp, n_true - tp)
         rows.append(dict(database=p, tau=tau, tp=tp, fp=n_pred - tp, fn=n_true - tp,
@@ -77,7 +85,8 @@ def main():
     pooled = prf(df.tp.sum(), df.fp.sum(), df.fn.sum())
     print(f"POOLED  P={pooled[0]:.4f} R={pooled[1]:.4f} F1={pooled[2]:.4f} F2={pooled[3]:.4f}")
     print(f"all-six tau (for transfer to a new corpus): {select_tau(counts, PROJECTS):.3f}")
-    df.to_csv(OUT_CSV, index=False)
+    out = OUT_CSV if args.fixed_tau is None else OUT_CSV.with_name(f"cosine_fixed_tau_{args.fixed_tau:.3f}_results.csv")
+    df.to_csv(out, index=False)
     return df
 
 

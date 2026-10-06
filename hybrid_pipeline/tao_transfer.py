@@ -25,7 +25,8 @@ come from analysis-main/kg.
 
     python tao_transfer.py prepare      # cosine + deterministic scores, hybrid gray zone
     python tao_transfer.py run          # LLM calls (cached, resumable)
-    python tao_transfer.py score        # all three rows
+    python tao_transfer.py judge        # optional: LLM judge on every statement (not in the paper)
+    python tao_transfer.py score        # all rows
 """
 from __future__ import annotations
 
@@ -61,6 +62,9 @@ ACCEPT_PATH = OUT / "tao_accept_tier.csv"
 GRAY_PATH = OUT / "tao_gray_zone.jsonl"
 CACHE_PATH = OUT / "tao_opus55_cache.json"
 RESULTS_PATH = OUT / "tao_results.csv"
+FIXED_BAND = None  # set by --band
+JUDGE_ROWS_PATH = OUT / "tao_judge_candidates.jsonl"
+JUDGE_CACHE_PATH = OUT / "tao_judge_opus55_cache.json"
 
 
 def neo4j_truth():
@@ -109,8 +113,11 @@ def prepare():
     lopo = [(q, frozenset({q})) for q in engine.projects]
     det = prf(*map(sum, zip(*(engine.counts(q, ex, NULL_THRESHOLD_PROB, SECOND_SLOT_THRESHOLD_PROB)
                              for q, ex in lopo))))
-    band, satisfied = Triage(engine).select_band(lopo, det[0], det[1])
-    engine.log(f"all-six triage band: t_accept={band[0]:.2f} t_reject={band[1]:.2f} (rule satisfied: {satisfied})")
+    if FIXED_BAND is None:
+        band, satisfied = Triage(engine).select_band(lopo, det[0], det[1])
+    else:
+        band, satisfied = FIXED_BAND, "fixed"
+    engine.log(f"triage band: t_accept={band[0]:.2f} t_reject={band[1]:.2f} (rule satisfied: {satisfied})")
     accept_rows, gray_rows, counts = triage_project(
         DB, S, z["truth"], z["nl_text"], z["nl_kind"], z["lean_name"], z["lean_kind"], load_jsonl_df(DB),
         t_accept=band[0], t_reject=band[1],
@@ -140,6 +147,49 @@ def run(concurrency):
     r55.usage_report(cache)
 
 
+def _judge_runner():
+    _sys.path.insert(0, str(REPO_ROOT / "llm-matching" / "baselines"))
+    import run_judge_opus55 as rj
+    rj.CACHE_PATH = JUDGE_CACHE_PATH
+    return rj
+
+
+def judge_candidates():
+    """Top-10 Lean Finder cosine candidates per statement, each with its Lean
+    statement text from Neo4j -- the input format of the six-project judge run."""
+    import dotenv
+    from neo4j import GraphDatabase
+    dotenv.load_dotenv(REPO_ROOT / ".env")
+    drv = GraphDatabase.driver(os.environ["NEO4J_URI"], auth=(os.environ["NEO4J_USER"], os.environ["NEO4J_PASSWORD"]))
+    try:
+        with drv.session(database=DB) as s:
+            stmt = {(r["m"], r["n"]): r["s"] or r["c"] or "" for r in s.run(
+                "MATCH (d:LeanDeclaration) RETURN d.module AS m, d.name AS n, d.statement AS s, d.content AS c")}
+    finally:
+        drv.close()
+    z = load_npz(DB)
+    cos = z["cos"].astype(np.float32)
+    rows = []
+    for i in range(cos.shape[0]):
+        top = np.argsort(-cos[i])[:10]
+        rows.append({"project": DB, "nl_id": str(z["nl_id"][i]), "nl_text": str(z["nl_text"][i]), "candidates": [
+            {"position": p + 1, "fl_idx": int(j), "lean_name": str(z["lean_name"][j]), "cos": float(cos[i, j]),
+             "statement": stmt.get((str(z["lean_module"][j]), str(z["lean_name"][j])), "")}
+            for p, j in enumerate(top)]})
+    return rows
+
+
+def judge(concurrency):
+    rj = _judge_runner()
+    rows = judge_candidates()
+    with open(JUDGE_ROWS_PATH, "w", encoding="utf-8") as f:
+        for r in rows:
+            f.write(json.dumps(r, ensure_ascii=False) + "\n")
+    cache = rj.load_cache()
+    rj.run(rows, cache, concurrency)
+    rj.usage_report(cache)
+
+
 def score():
     z = load_npz(DB)
     nl_id, lean_name, nl_kind = z["nl_id"], z["lean_name"], z["nl_kind"]
@@ -166,8 +216,19 @@ def score():
         hybrid |= {(int(g["nl_row"]), int(c["lean_idx"]))
                    for c, v in zip(g["candidates"], entry["verdict"]["candidates"]) if v["verdict"] == "match"}
 
+    methods = [("cosine", saved["cosine"]), ("deterministic", saved["deterministic"]), ("hybrid", hybrid)]
+    if JUDGE_CACHE_PATH.exists() and JUDGE_ROWS_PATH.exists():
+        jcache = json.loads(JUDGE_CACHE_PATH.read_text())
+        row_index = {str(n): i for i, n in enumerate(nl_id)}
+        judged = set()
+        for r in map(json.loads, open(JUDGE_ROWS_PATH, encoding="utf-8")):
+            entry = jcache.get(f"{r['project']}|{r['nl_id']}", {})
+            if entry.get("status") == "ok":
+                by_pos = {c["position"]: c["fl_idx"] for c in r["candidates"]}
+                judged |= {(row_index[r["nl_id"]], by_pos[k]) for k in entry["formalizes"]}
+        methods.append(("llm judge", judged))
     out = []
-    for name, edges in (("cosine", saved["cosine"]), ("deterministic", saved["deterministic"]), ("hybrid", hybrid)):
+    for name, edges in methods:
         pred = core(pairs(edges))
         tp, fp, fn = len(pred & truth_core), len(pred - truth_core), len(truth_core - pred)
         p, r, f1, f2 = prf(tp, fp, fn)
@@ -181,10 +242,22 @@ def score():
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("step", choices=["prepare", "run", "score"])
+    ap.add_argument("step", choices=["prepare", "run", "judge", "score"])
     ap.add_argument("--concurrency", type=int, default=8)
+    ap.add_argument("--band", type=float, nargs=2, metavar=("T_ACCEPT", "T_REJECT"), default=None,
+                    help="fixed hybrid band instead of the all-six pick; all hybrid outputs get a _fixed_* suffix")
     args = ap.parse_args()
-    {"prepare": prepare, "run": lambda: run(args.concurrency), "score": score}[args.step]()
+    if args.band:
+        global FIXED_BAND, EDGES_PATH, ACCEPT_PATH, GRAY_PATH, CACHE_PATH, RESULTS_PATH
+        FIXED_BAND = tuple(args.band)
+        tag = f"_fixed_{args.band[0]:.2f}_{args.band[1]:.2f}"
+        EDGES_PATH = OUT / f"tao_edges{tag}.json"
+        ACCEPT_PATH = OUT / f"tao_accept_tier{tag}.csv"
+        GRAY_PATH = OUT / f"tao_gray_zone{tag}.jsonl"
+        CACHE_PATH = OUT / f"tao_opus55_cache{tag}.json"
+        RESULTS_PATH = OUT / f"tao_results{tag}.csv"
+    {"prepare": prepare, "run": lambda: run(args.concurrency), "judge": lambda: judge(args.concurrency),
+     "score": score}[args.step]()
 
 
 if __name__ == "__main__":

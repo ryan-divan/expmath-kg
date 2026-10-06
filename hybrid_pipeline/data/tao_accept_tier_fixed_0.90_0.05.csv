@@ -1,0 +1,9 @@
+project,nl_row,lean_idx,lean_name,lean_kind,type_full,doc_string,a_score,rank,is_true_local_match
+tao-analysis,230,2343,Chapter9.closure_def,theorem,"∀ (X : Set Real), Eq (closure X) (setOf fun x => Chapter9.AdherentPt x X)",Definition 9\.1\.10 \(Closure\)\.  Here we identify this definition with the Mathlib version\. ,0.9428571462631226,1,True
+tao-analysis,243,2320,Chapter9.Heine_Borel,theorem,"∀ (X : Set Real),
+  Iff (And (IsClosed X) (Bornology.IsBounded X))
+    (∀ (a : Nat → Real),
+      (∀ (n : Nat), Membership.mem X (a n)) →
+        Exists fun n =>
+          And (StrictMono n)
+            (Exists fun L => And (Membership.mem X L) (Filter.Tendsto (fun j => a (n j)) Filter.atTop (nhds L))))",Theorem 9\.1\.24 / Exercise 9\.1\.13 \(Heine\-Borel theorem for the line\)\. ,1.0,1,True
