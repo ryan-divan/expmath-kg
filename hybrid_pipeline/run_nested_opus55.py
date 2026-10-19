@@ -58,6 +58,28 @@ CACHE_PATH = config.DATA_DIR / "nested_opus55_cache.json"
 VERDICTS_PATH = config.DATA_DIR / "nested_verdicts_claude_opus_5_5.jsonl"
 RESULTS_PATH = config.DATA_DIR / "nested_hybrid_results.csv"
 
+# model -> (short tag used in cache/result file names, first-party $/MTok:
+# input, output, cache write, cache read)
+MODELS = {
+    "claude-opus-5-5": ("opus55", (4.00, 20.00, 5.00, 0.20)),
+    "claude-opus-5": ("opus5", (5.00, 25.00, 6.25, 0.50)),
+}
+
+
+def configure(model="claude-opus-5-5", tag=""):
+    """Point the runner at one model and one triage output (tag). The defaults
+    reproduce the original Opus 5.5 file names; another model gets its own
+    cache, verdict and result files so runs never mix."""
+    global MODEL, PRICE_IN, PRICE_OUT, PRICE_CACHE_WRITE, PRICE_CACHE_READ
+    global ROWS_PATH, ACCEPT_PATH, CACHE_PATH, VERDICTS_PATH, RESULTS_PATH
+    short, (PRICE_IN, PRICE_OUT, PRICE_CACHE_WRITE, PRICE_CACHE_READ) = MODELS[model]
+    MODEL = model
+    ROWS_PATH = config.DATA_DIR / f"nested_triage_gray_zone{tag}.jsonl"
+    ACCEPT_PATH = config.DATA_DIR / f"nested_accept_tier{tag}.csv"
+    CACHE_PATH = config.DATA_DIR / f"nested_{short}_cache{tag}.json"
+    VERDICTS_PATH = config.DATA_DIR / f"nested_verdicts_{model.replace('-', '_')}{tag}.jsonl"
+    RESULTS_PATH = config.DATA_DIR / f"nested_hybrid_results{tag}{'' if short == 'opus55' else '_' + short}.csv"
+
 
 def row_key(row):
     return f"{row['project']}|{row['nl_row']}"
@@ -125,7 +147,7 @@ def run(rows, cache, concurrency):
     from anthropic import APIStatusError
     client, project = make_client()
     todo = [r for r in rows if cache.get(row_key(r), {}).get("status") != "ok"]
-    print(f"model {MODEL}  effort={EFFORT}  region=global  gcp_project={project}")
+    print(f"model {MODEL}  effort={EFFORT}  region=global  gcp_project={project}  cache={CACHE_PATH.name}")
     print(f"{len(todo)} call(s) to make ({len(rows) - len(todo)} already cached ok)")
     if not todo:
         return
@@ -229,14 +251,9 @@ def main():
     ap.add_argument("--concurrency", type=int, default=8)
     ap.add_argument("--tag", default="", help="suffix of a nested_triage.py --fixed-band output, e.g. _fixed_0.90_0.05; "
                                                "inputs, cache and outputs all use it")
+    ap.add_argument("--model", default="claude-opus-5-5", choices=sorted(MODELS))
     args = ap.parse_args()
-    if args.tag:
-        global ROWS_PATH, ACCEPT_PATH, CACHE_PATH, VERDICTS_PATH, RESULTS_PATH
-        ROWS_PATH = config.DATA_DIR / f"nested_triage_gray_zone{args.tag}.jsonl"
-        ACCEPT_PATH = config.DATA_DIR / f"nested_accept_tier{args.tag}.csv"
-        CACHE_PATH = config.DATA_DIR / f"nested_opus55_cache{args.tag}.json"
-        VERDICTS_PATH = config.DATA_DIR / f"nested_verdicts_claude_opus_5_5{args.tag}.jsonl"
-        RESULTS_PATH = config.DATA_DIR / f"nested_hybrid_results{args.tag}.csv"
+    configure(args.model, args.tag)
 
     rows = load_rows()
     if args.dry_run:

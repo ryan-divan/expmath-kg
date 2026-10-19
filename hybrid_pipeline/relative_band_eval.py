@@ -15,7 +15,10 @@ candidates without a cached verdict count as LLM rejects (coverage reported).
 Tao: the all-six selection (training = six projects, outer LOPO scores),
 applied unchanged.
 
-    .venv/bin/python hybrid_pipeline/relative_band_eval.py [--tol 0]
+    .venv/bin/python hybrid_pipeline/relative_band_eval.py [--tol 0] [--model claude-opus-5]
+
+Writes the selected bands to data/realized_f2_bands_<model>_tol<TOL>.json
+(build_realized_f2_rows.py reads the "absolute" entry).
 """
 from __future__ import annotations
 
@@ -114,13 +117,16 @@ def main():
     global TOL
     if "--tol" in sys.argv:
         TOL = float(sys.argv[sys.argv.index("--tol") + 1])
-    print(f"tolerance: cheapest cell within {TOL} F2 of the best")
-    six_v = load_verdicts([(DATA / "nested_triage_gray_zone_fixed_0.90_0.05.jsonl", DATA / "nested_opus55_cache_fixed_0.90_0.05.json"),
-                           (DATA / "nested_triage_gray_zone.jsonl", DATA / "nested_opus55_cache.json"),
-                           (DATA / "inner_fill_gray_zone.jsonl", DATA / "inner_fill_opus55_cache.json")])
-    tao_v = load_verdicts([(DATA / "tao_gray_zone_fixed_0.90_0.05.jsonl", DATA / "tao_opus55_cache_fixed_0.90_0.05.json"),
-                           (DATA / "tao_gray_zone.jsonl", DATA / "tao_opus55_cache.json")])
+    model = sys.argv[sys.argv.index("--model") + 1] if "--model" in sys.argv else "claude-opus-5-5"
+    short = {"claude-opus-5-5": "opus55", "claude-opus-5": "opus5"}[model]
+    print(f"model: {model}; tolerance: cheapest cell within {TOL} F2 of the best")
+    six_v = load_verdicts([(DATA / "nested_triage_gray_zone_fixed_0.90_0.05.jsonl", DATA / f"nested_{short}_cache_fixed_0.90_0.05.json"),
+                           (DATA / "nested_triage_gray_zone.jsonl", DATA / f"nested_{short}_cache.json"),
+                           (DATA / "inner_fill_gray_zone.jsonl", DATA / f"inner_fill_{short}_cache.json")])
+    tao_v = load_verdicts([(DATA / "tao_gray_zone_fixed_0.90_0.05.jsonl", DATA / f"tao_{short}_cache_fixed_0.90_0.05.json"),
+                           (DATA / "tao_gray_zone.jsonl", DATA / f"tao_{short}_cache.json")])
     eng = NestedLOPO(verbose=False)
+    selections = {}
 
     def corpus(target, excluded):
         m = eng.meta[target]
@@ -145,6 +151,7 @@ def main():
 
         # Tao: all-six selection on outer LOPO scores, applied unchanged
         cell = select([corpus(q, frozenset({q})) for q in eng.projects], kind, six_v)
+        selections[kind] = {"per_fold": choices, "all_six": [cell["t_accept"], cell["param"]]}
         z = load_npz(DB)
         model, cal, cols = eng.a_model(frozenset())
         feats, _, _ = compute_dense_features(DB)
@@ -162,6 +169,10 @@ def main():
         P, R, F1, F2 = prf(tp, fp, fn)
         print(f"  Tao with all-six pick (t_accept={cell['t_accept']}, {cell['param']}): P={P:.4f} R={R:.4f} "
               f"F1={F1:.4f} F2={F2:.4f}  calls={calls} (~${calls * COST_PER_CALL['tao']:.2f})  missing verdicts: {miss}")
+
+    out = DATA / f"realized_f2_bands_{short}_tol{TOL:g}.json"
+    out.write_text(json.dumps(selections, indent=1))
+    print(f"\nwrote {out.name}")
 
 
 if __name__ == "__main__":

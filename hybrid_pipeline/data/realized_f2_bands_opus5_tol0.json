@@ -1,0 +1,66 @@
+{
+ "relative": {
+  "per_fold": {
+   "brownian-motion": [
+    0.8,
+    0.1
+   ],
+   "carleson": [
+    0.9,
+    0.0
+   ],
+   "ergodic-theory": [
+    0.7,
+    0.0
+   ],
+   "flt": [
+    0.8,
+    0.0
+   ],
+   "pfr": [
+    0.8,
+    0.1
+   ],
+   "sphere-eversion": [
+    0.8,
+    0.0
+   ]
+  },
+  "all_six": [
+   0.9,
+   0.0
+  ]
+ },
+ "absolute": {
+  "per_fold": {
+   "brownian-motion": [
+    0.8,
+    0.05
+   ],
+   "carleson": [
+    0.9,
+    0.05
+   ],
+   "ergodic-theory": [
+    0.7,
+    0.05
+   ],
+   "flt": [
+    0.8,
+    0.05
+   ],
+   "pfr": [
+    0.8,
+    0.05
+   ],
+   "sphere-eversion": [
+    0.8,
+    0.05
+   ]
+  },
+  "all_six": [
+   0.9,
+   0.05
+  ]
+ }
+}

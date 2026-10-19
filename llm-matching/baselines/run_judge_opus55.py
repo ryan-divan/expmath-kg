@@ -59,6 +59,21 @@ CACHE_PATH = DATA_DIR / "opus55_judge_cache.json"
 RESULTS_PATH = DATA_DIR / "opus55_judge_results.csv"
 SYSTEM = bbr.V3_PERSONA + bbr.V3_TASK_INTROS[ARM] + bbr.V3_RULES
 
+# model -> (short tag for file names, first-party $/MTok: input, output, cache write, cache read)
+MODELS = {
+    "claude-opus-5-5": ("opus55", (4.00, 20.00, 5.00, 0.20)),
+    "claude-opus-5": ("opus5", (5.00, 25.00, 6.25, 0.50)),
+}
+
+
+def configure(model="claude-opus-5-5"):
+    """Select the model; each model gets its own cache and results file."""
+    global MODEL, PRICE_IN, PRICE_OUT, PRICE_CACHE_WRITE, PRICE_CACHE_READ, CACHE_PATH, RESULTS_PATH
+    short, (PRICE_IN, PRICE_OUT, PRICE_CACHE_WRITE, PRICE_CACHE_READ) = MODELS[model]
+    MODEL = model
+    CACHE_PATH = DATA_DIR / f"{short}_judge_cache.json"
+    RESULTS_PATH = DATA_DIR / f"{short}_judge_results.csv"
+
 
 def row_key(row):
     return f"{row['project']}|{row['nl_id']}"
@@ -129,7 +144,7 @@ def run(rows, cache, concurrency):
     from anthropic import APIStatusError
     client, project = make_client()
     todo = [r for r in rows if cache.get(row_key(r), {}).get("status") != "ok"]
-    print(f"model {MODEL}  effort={EFFORT}  arm={ARM}  region=global  gcp_project={project}")
+    print(f"model {MODEL}  effort={EFFORT}  arm={ARM}  region=global  gcp_project={project}  cache={CACHE_PATH.name}")
     print(f"{len(todo)} call(s) to make ({len(rows) - len(todo)} already cached ok)")
     if not todo:
         return
@@ -245,7 +260,9 @@ def main():
     ap.add_argument("--score-only", action="store_true")
     ap.add_argument("--limit", type=int, default=0, help="only the first N rows (smoke test)")
     ap.add_argument("--concurrency", type=int, default=8)
+    ap.add_argument("--model", default="claude-opus-5-5", choices=sorted(MODELS))
     args = ap.parse_args()
+    configure(args.model)
 
     rows = load_rows()
     if args.dry_run:

@@ -63,22 +63,36 @@ GRAY_PATH = OUT / "tao_gray_zone.jsonl"
 CACHE_PATH = OUT / "tao_opus55_cache.json"
 RESULTS_PATH = OUT / "tao_results.csv"
 FIXED_BAND = None  # set by --band
+MODEL = "claude-opus-5-5"  # set by --model
 JUDGE_ROWS_PATH = OUT / "tao_judge_candidates.jsonl"
 JUDGE_CACHE_PATH = OUT / "tao_judge_opus55_cache.json"
 
 
+TRUTH_SNAPSHOT = OUT / "tao_truth_snapshot.json"
+
+
 def neo4j_truth():
-    """(nl_id, lean_name) pairs of every :FORMALIZES edge, and nl_id -> subkind."""
+    """(nl_id, lean_name) pairs of every :FORMALIZES edge, and nl_id -> subkind.
+    Read from the tao-analysis database; each successful read refreshes a local
+    snapshot, which is used when the database is unavailable."""
     import dotenv
     from neo4j import GraphDatabase
+    from neo4j.exceptions import ServiceUnavailable
     dotenv.load_dotenv(REPO_ROOT / ".env")
-    drv = GraphDatabase.driver(os.environ["NEO4J_URI"], auth=(os.environ["NEO4J_USER"], os.environ["NEO4J_PASSWORD"]))
     try:
-        with drv.session(database=DB) as s:
-            rows = list(s.run("MATCH (l:LeanDeclaration)-[:FORMALIZES]->(n:NaturalLanguageEntity) "
-                              "RETURN l.name AS lean_name, n.id AS nl_id, n.subkind AS subkind"))
-    finally:
-        drv.close()
+        drv = GraphDatabase.driver(os.environ["NEO4J_URI"], auth=(os.environ["NEO4J_USER"], os.environ["NEO4J_PASSWORD"]))
+        try:
+            with drv.session(database=DB) as s:
+                rows = [dict(r) for r in s.run("MATCH (l:LeanDeclaration)-[:FORMALIZES]->(n:NaturalLanguageEntity) "
+                                               "RETURN l.name AS lean_name, n.id AS nl_id, n.subkind AS subkind")]
+        finally:
+            drv.close()
+        TRUTH_SNAPSHOT.write_text(json.dumps(rows))
+    except ServiceUnavailable:
+        if not TRUTH_SNAPSHOT.exists():
+            raise
+        print(f"Neo4j unavailable; using {TRUTH_SNAPSHOT.name}")
+        rows = json.loads(TRUTH_SNAPSHOT.read_text())
     return ({(r["nl_id"], r["lean_name"]) for r in rows},
             {r["nl_id"]: (r["subkind"] or "").lower() for r in rows})
 
@@ -140,6 +154,7 @@ def prepare():
 
 def run(concurrency):
     import run_nested_opus55 as r55
+    r55.configure(MODEL)
     r55.CACHE_PATH = CACHE_PATH
     rows = [json.loads(line) for line in open(GRAY_PATH, encoding="utf-8")]
     cache = r55.load_cache()
@@ -150,6 +165,7 @@ def run(concurrency):
 def _judge_runner():
     _sys.path.insert(0, str(REPO_ROOT / "llm-matching" / "baselines"))
     import run_judge_opus55 as rj
+    rj.configure(MODEL)
     rj.CACHE_PATH = JUDGE_CACHE_PATH
     return rj
 
@@ -246,16 +262,24 @@ def main():
     ap.add_argument("--concurrency", type=int, default=8)
     ap.add_argument("--band", type=float, nargs=2, metavar=("T_ACCEPT", "T_REJECT"), default=None,
                     help="fixed hybrid band instead of the all-six pick; all hybrid outputs get a _fixed_* suffix")
+    ap.add_argument("--model", default="claude-opus-5-5", choices=["claude-opus-5-5", "claude-opus-5"],
+                    help="LLM for the hybrid gray zone; another model gets its own cache and results file")
+    ap.add_argument("--judge-run", type=int, default=1,
+                    help="replicate number of the LLM-judge run; runs > 1 get their own cache (_run<N>)")
     args = ap.parse_args()
+    global FIXED_BAND, EDGES_PATH, ACCEPT_PATH, GRAY_PATH, CACHE_PATH, RESULTS_PATH, MODEL, JUDGE_CACHE_PATH
+    MODEL = args.model
+    short = {"claude-opus-5-5": "opus55", "claude-opus-5": "opus5"}[args.model]
+    JUDGE_CACHE_PATH = OUT / f"tao_judge_{short}{'' if args.judge_run == 1 else f'_run{args.judge_run}'}_cache.json"
+    tag = ""
     if args.band:
-        global FIXED_BAND, EDGES_PATH, ACCEPT_PATH, GRAY_PATH, CACHE_PATH, RESULTS_PATH
         FIXED_BAND = tuple(args.band)
         tag = f"_fixed_{args.band[0]:.2f}_{args.band[1]:.2f}"
         EDGES_PATH = OUT / f"tao_edges{tag}.json"
         ACCEPT_PATH = OUT / f"tao_accept_tier{tag}.csv"
         GRAY_PATH = OUT / f"tao_gray_zone{tag}.jsonl"
-        CACHE_PATH = OUT / f"tao_opus55_cache{tag}.json"
-        RESULTS_PATH = OUT / f"tao_results{tag}.csv"
+    CACHE_PATH = OUT / f"tao_{short}_cache{tag}.json"
+    RESULTS_PATH = OUT / f"tao_results{tag}{'' if short == 'opus55' else '_' + short}.csv"
     {"prepare": prepare, "run": lambda: run(args.concurrency), "judge": lambda: judge(args.concurrency),
      "score": score}[args.step]()
 

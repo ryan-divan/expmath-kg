@@ -11,6 +11,7 @@ same context the fixed (0.90, 0.05) run used. Verdicts are keyed by
 
     .venv/bin/python hybrid_pipeline/fill_inner_verdicts.py --dry-run
     .venv/bin/python hybrid_pipeline/fill_inner_verdicts.py
+    .venv/bin/python hybrid_pipeline/fill_inner_verdicts.py --model claude-opus-5   # same rows, another model
 """
 from __future__ import annotations
 
@@ -38,7 +39,25 @@ CACHE_PATH = DATA / "inner_fill_opus55_cache.json"
 LOW, HIGH = 0.05, 0.90
 
 
+def judge_existing_rows(model):
+    """Judge the already-built fill rows with another model, into its own cache.
+    The rows are the inner gray-zone candidates outside the (0.90, 0.05) gray
+    zone, so they are the same gap for any model judged on that zone."""
+    r55.configure(model)
+    short = r55.MODELS[model][0]
+    r55.CACHE_PATH = DATA / f"inner_fill_{short}_cache.json"
+    rows = [json.loads(line) for line in open(ROWS_PATH, encoding="utf-8")]
+    cache = r55.load_cache()
+    r55.run(rows, cache, 8)
+    r55.usage_report(cache)
+
+
 def main():
+    if "--model" in sys.argv:
+        model = sys.argv[sys.argv.index("--model") + 1]
+        if model != "claude-opus-5-5":
+            judge_existing_rows(model)
+            return
     verdicts = load_verdicts([(DATA / "nested_triage_gray_zone_fixed_0.90_0.05.jsonl", DATA / "nested_opus55_cache_fixed_0.90_0.05.json"),
                               (DATA / "nested_triage_gray_zone.jsonl", DATA / "nested_opus55_cache.json")])
     eng = NestedLOPO(verbose=False)
